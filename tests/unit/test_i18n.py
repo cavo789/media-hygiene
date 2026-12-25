@@ -4,16 +4,20 @@ from __future__ import annotations
 
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from configparser import ConfigParser
 from importlib.resources import files
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import polib
 import pytest
+from jinja2 import Environment
 
 from media_hygiene.console.formatting import human_number
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import _, active_locale, install, ngettext, using
 from media_hygiene.i18n.bootstrap import locale_from_argv, resolve_locale
+from media_hygiene.i18n.templates import translated_environment
 
 if TYPE_CHECKING:
     from media_hygiene.paths.locations import Locations
@@ -110,3 +114,15 @@ def test_french_catalog_is_complete() -> None:
     missing = [entry.msgid for entry in template if entry.msgid not in translated]
     assert missing == []
     assert french.fuzzy_entries() == []
+
+
+def test_the_extraction_knows_every_tag_of_the_templates() -> None:
+    """A template with an unknown tag was skipped in silence, its texts lost (0672)."""
+    mapping = ConfigParser()
+    root = Path(__file__).parents[2]
+    mapping.read(root / ".config" / "babel.cfg", encoding="utf-8")
+    jinja = mapping["jinja2: **/templates/**.j2"]
+    known = Environment(extensions=jinja["extensions"].split(", "), autoescape=True)
+    used = translated_environment("media_hygiene.review", ())
+    assert set(used.extensions) == set(known.extensions)
+    assert jinja["silent"] == "false"
