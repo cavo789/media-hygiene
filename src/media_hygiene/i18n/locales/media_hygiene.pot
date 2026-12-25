@@ -12449,7 +12449,8 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "What it means: this phone then trusts the pages of your PC, at addresses "
-"of a home network only (10.x, 172.16-31.x, 192.168.x), never a website. "
+"of a home network (10.x, 172.16-31.x, 192.168.x) or of Tailscale, a "
+"private network between your devices (100.64-127.x), never a website. "
 "Until {date}."
 msgstr ""
 
@@ -18662,7 +18663,7 @@ msgstr ""
 msgid ""
 "⚠ The phones' certificate was made by an earlier version: whoever stole "
 "its key could imitate any website to your phones, until {date}. A renewed"
-" one vouches for home addresses only."
+" one vouches for home and Tailscale addresses only."
 msgstr ""
 
 #, python-brace-format
@@ -18948,8 +18949,8 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"🔒 The phones' certificate vouches for home addresses only, never a "
-"website. Until {date}."
+"🔒 The phones' certificate vouches for home and Tailscale addresses only, "
+"never a website. Until {date}."
 msgstr ""
 
 msgid ""

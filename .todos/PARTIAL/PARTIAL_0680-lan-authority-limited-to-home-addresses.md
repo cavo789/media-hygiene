@@ -54,7 +54,8 @@ constraint (to be confirmed by the check above).
 ## Status — PARTIAL (2026-12-25)
 
 ### Done
-- A new authority vouches for 10/8, 172.16/12 and 192.168/16 only, for 5 years. Two levels: the
+- A new authority vouches for 10/8, 172.16/12 and 192.168/16 only, for 5 years; and for Tailscale's
+  100.64/10, decided by the maintainer (2026-12-25), so that 0685 needs no new certificate. Two levels: the
   root's key is never written on a disk; `issuer.key`, on the PC, carries the same limits below
   the root (Android seems to ignore limits written in the installed root: read in the sources of
   Chromium and Conscrypt, not tried on a phone).

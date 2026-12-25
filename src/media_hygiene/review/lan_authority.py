@@ -1,4 +1,4 @@
-"""The authority phones install for `mh --lan`: home addresses only (0680).
+"""The authority phones install for `mh --lan`: limited addresses only (0680).
 
 Until 0.5 `ca.key`, in the `/lan` folder, was the key of what each phone trusts: stolen,
 it could sign for any website, for 20 years. A limit written in the installed
@@ -9,8 +9,8 @@ and Android's do (read in the sources of Chromium `trust_store_android.cc` and C
 - `ca.crt`, the root a phone installs. Its key is drawn in memory, signs the issuer and
   is forgotten: it is never on a disk, nobody can steal it;
 - `issuer.crt`, whose key `issuer.key` stays on the PC and signs the page's certificate.
-  Its name constraints (home addresses, no DNS name) are below the root, where every
-  validator must apply them.
+  Its name constraints (home and Tailscale addresses, `lan_address.VOUCHED_NETWORKS`,
+  no DNS name) are below the root, where every validator must apply them.
 
 Each authority is a folder, `authority-<n>`, written whole in a draft then renamed: the
 highest number is the one in use, a crash leaves the previous one. An authority of
@@ -49,7 +49,7 @@ class Authority:
     """An authority on the disk: its folder, and whether it is limited to a home."""
 
     folder: Path
-    limited: bool  # home addresses only; False for one of before 0680
+    limited: bool  # to `VOUCHED_NETWORKS`; False for one of before 0680
 
     @property
     def ca_cert(self) -> Path:

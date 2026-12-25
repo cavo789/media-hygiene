@@ -137,6 +137,7 @@ def test_the_authority_carries_the_limits_and_five_years(tmp_path: Path) -> None
             "IP:10.0.0.0/255.0.0.0",
             "IP:172.16.0.0/255.240.0.0",
             "IP:192.168.0.0/255.255.0.0",
+            "IP:100.64.0.0/255.192.0.0",
             "DNS:media-hygiene.invalid",
         ):
             assert network in said
@@ -148,6 +149,10 @@ _JUDGED: Final = [
     ("IP:192.168.1.20", "x y", True),
     ("IP:10.0.0.7", "x y", True),
     ("IP:172.31.255.254", "x y", True),
+    ("IP:100.64.0.1", "x y", True),  # Tailscale's first and last
+    ("IP:100.127.255.254", "x y", True),
+    ("IP:100.63.255.254", "x y", False),
+    ("IP:100.128.0.1", "x y", False),
     ("IP:172.32.0.1", "x y", False),
     ("IP:93.184.216.34", "x y", False),
     ("IP:2606:2800:220:1::1", "x y", False),
@@ -158,7 +163,7 @@ _JUDGED: Final = [
 
 
 @pytest.mark.parametrize("bare", [False, True])
-def test_a_stolen_key_vouches_for_home_addresses_only(
+def test_a_stolen_key_vouches_for_home_and_tailscale_only(
     tmp_path: Path, *, bare: bool
 ) -> None:
     """A public name or address is refused, also when the root's limits are ignored."""
@@ -185,10 +190,13 @@ def test_the_root_s_key_is_nowhere_and_the_others_are_the_owner_s(
     assert not [p for p in tmp_path.iterdir() if p != folder]
 
 
-def test_an_address_not_of_a_home_stays_plain_http(tmp_path: Path) -> None:
-    """Private for Python, not a home network's: a phone would refuse its page."""
-    assert not is_home_address("198.18.0.1")
-    assert not certificates(tmp_path, "198.18.0.1")
+@pytest.mark.parametrize("address", ["198.18.0.1", "100.64.0.1"])
+def test_an_address_not_of_a_home_stays_plain_http(
+    tmp_path: Path, address: str
+) -> None:
+    """Private for Python, or Tailscale's, vouched for but not opened on (0685)."""
+    assert not is_home_address(address)
+    assert not certificates(tmp_path, address)
     assert active_authority(tmp_path) is None
 
 

@@ -20,6 +20,9 @@ office in another town). The in-laws have no Internet, so options A and C do not
 - **D (port forwarding / reverse proxy) stays refused**, said in the docs and by `mh`: the
   pages were built for a home network, not for the open Internet.
 - A and C are not wanted now.
+- 2026-12-25: the phones' authority already vouches for 100.64.0.0/10 (`lan_address.VPN_NETWORK`):
+  nothing to install again on a phone that has the renewed certificate. What is left: accept the
+  address (`private_address`, `is_home_address`, `launcher_lan.PRIVATE_IPV4`), on demand only.
 
 ## Context
 

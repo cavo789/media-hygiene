@@ -26,7 +26,7 @@ ol { margin: 0 0 12px; padding-left: 1.3em; }
   <h1>{{ _("Media Hygiene on this phone") }}</h1>
   <p>{{ _("Once per phone: install the certificate of Media Hygiene on this PC. Nothing goes to the internet.") }}</p>
   {% if limited %}
-  <p>{{ _("What it means: this phone then trusts the pages of your PC, at addresses of a home network only (10.x, 172.16-31.x, 192.168.x), never a website. Until {date}.").replace("{date}", ends) }}</p>
+  <p>{{ _("What it means: this phone then trusts the pages of your PC, at addresses of a home network (10.x, 172.16-31.x, 192.168.x) or of Tailscale, a private network between your devices (100.64-127.x), never a website. Until {date}.").replace("{date}", ends) }}</p>
   {% elif ends %}
   <p>{{ _("What it means: this phone then trusts every certificate this PC signs, until {date}. Made by an earlier version, it is not limited to your home: it can be renewed on the PC, before you install it.").replace("{date}", ends) }}</p>
   {% endif %}

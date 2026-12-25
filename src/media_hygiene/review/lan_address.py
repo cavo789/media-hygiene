@@ -13,15 +13,20 @@ from media_hygiene.services.next_command import LAUNCHER_VARIABLE
 
 LAN_ADDRESS_VARIABLE: Final = f"{LAUNCHER_VARIABLE}_LAN_ADDRESS"
 # The networks a home router uses (RFC 1918): the only addresses `mh` gives
-# (`launcher_lan.PRIVATE_IPV4`) and the phones' authority vouches for (0680).
+# (`launcher_lan.PRIVATE_IPV4`) and the page opens on.
 HOME_NETWORKS: Final = tuple(
     ipaddress.IPv4Network(network)
     for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
+# The addresses Tailscale gives (the shared range of RFC 6598). The phones' authority
+# vouches for them ahead of 0685, so that no phone has to install another one then;
+# the page itself does not open on them.
+VPN_NETWORK: Final = ipaddress.IPv4Network("100.64.0.0/10")
+VOUCHED_NETWORKS: Final = (*HOME_NETWORKS, VPN_NETWORK)
 
 
 def is_home_address(address: str) -> bool:
-    """Tell whether the phones' authority may vouch for an address.
+    """Tell whether an address is one of a home network, where the page may open.
 
     Args:
         address: An IPv4 address.
