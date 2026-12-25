@@ -99,10 +99,10 @@
 {% if apply_offered %}{% include "undo_toast.html.j2" %}{% endif %}
 <div id="closed" role="alertdialog" aria-live="assertive"><p><span id="closedText"></span>
   <a id="closedHome" href="/" hidden>⌂ {{ _("Back to the home page") }}</a></p></div>
-<script nonce="{{ page_nonce }}">
+{% script "phone" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
 {% include "phone_review.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

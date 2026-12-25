@@ -12,7 +12,7 @@ album's link (its address, its QR code, its hours) or stops it.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final, Literal
 
@@ -117,7 +117,8 @@ class AlbumLinkDoor:
         qr = segno.make(url, error="m").svg_inline(
             scale=_QR_SCALE, dark="#000", light="#fff"
         )
-        return json_response(HTTPStatus.OK, {"url": url, "qr": qr, "hours": LINK_HOURS})
+        made = json_response(HTTPStatus.OK, {"url": url, "qr": qr, "hours": LINK_HOURS})
+        return replace(made, secret=True)
 
 
 def linked(value: object, prefix: str) -> object:

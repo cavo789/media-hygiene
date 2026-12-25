@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Final
 from media_hygiene.i18n import _
 from media_hygiene.review.http import BadRequestError, Response
 from media_hygiene.review.kept import KeptConnections
+from media_hygiene.review.packing import accepts_gzip
 from media_hygiene.review.reading import HEAD_SECONDS, read_request
 from media_hygiene.review.respond import KEEP_SECONDS, Sending, write_response
 from media_hygiene.review.serving import json_response, peer_of, still_valid
@@ -133,7 +134,7 @@ class _Turns:
             and _worth_keeping(response.status)
             and self.served.kept.may_keep(address)
         )
-        sending = Sending(keep=keep, head_only=request.method == _HEAD)
+        sending = Sending(keep, request.method == _HEAD, accepts_gzip(request))
         return await write_response(self.writer, response, sending)
 
 

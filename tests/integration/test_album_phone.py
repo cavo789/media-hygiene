@@ -33,6 +33,7 @@ from media_hygiene.share.album_page import AlbumPages
 from media_hygiene.share.album_store import AlbumChange
 from media_hygiene.share.album_view import album_view
 from media_hygiene.share.albums import ALBUMS_FILE, read_albums
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.runtime import make_runtime
 
@@ -381,7 +382,7 @@ def test_adding_to_an_album_of_another_case_adds_to_it(
 
 def test_the_page_picks_the_album_from_a_list_never_a_prompt() -> None:
     """0372: a sheet of the saved albums and a field; `window.prompt` is gone."""
-    page = album_page().decode()
+    page = page_text(album_page())
     assert "window.prompt" not in page
     assert 'id="sheetAlbums"' in page
     assert 'id="sheetName"' in page
@@ -397,7 +398,7 @@ def test_the_pc_opens_an_album_as_tiles_to_pick(
 ) -> None:
     """0500: `/albums/edit` is a page of tiles to pick, its bar acts on the picking."""
     door, _home, _runtime = phone_door
-    page = _ask(door, _pc_get("/albums/edit")).body.decode()
+    page = page_text(_ask(door, _pc_get("/albums/edit")).body)
     assert page.count('"use strict";') == 1  # pick_grid.js.j2, once
     for part in ('id="setAside"', "Take out of the album", 'id="toOther"'):
         assert part in page, part
@@ -406,7 +407,7 @@ def test_the_pc_opens_an_album_as_tiles_to_pick(
     assert (
         'data-path="/api/album-change"' in page
     )  # ▶ Slideshow posts the album's own files
-    listing = album_page().decode()
+    listing = page_text(album_page())
     assert "/albums/edit" in listing  # the PC's list opens it
 
 

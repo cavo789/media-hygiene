@@ -34,6 +34,7 @@ from media_hygiene.services.home import home_page
 from media_hygiene.services.phone_review import phone_page
 from media_hygiene.services.review_file import review_page
 from media_hygiene.services.slideshow_build import show_app
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_runtime
 
 if TYPE_CHECKING:
@@ -204,7 +205,7 @@ def test_a_page_drawn_per_language_follows_it() -> None:
 
 def test_the_ai_card_is_one_shared_template() -> None:
     """0645: the home page draws the 🤖 card from `ai_card.html.j2`."""
-    page = home_page().decode()
+    page = page_text(home_page())
     assert "window.mhAiCard = " in page
     assert "window.mhAiCard(box)" in page
     assert AI_STATE_PATH in page

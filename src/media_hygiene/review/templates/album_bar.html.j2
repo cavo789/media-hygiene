@@ -14,7 +14,7 @@
    today's picking into yesterday's album; but `?album=` (0501: *Add photos* of the albums
    page) fills it once, with a way back to that album. #}
 {% if albums_path %}
-<style>
+<style nonce="{{ page_nonce }}">
   #albumSaid { font-size: .85rem; margin: 6px 0 0; }
   #albumSaid.error { color: var(--bad); font-weight: 600; }
   #albumTvLine { font-size: .85rem; margin: 6px 0 0; }
@@ -49,7 +49,7 @@
 <p id="albumSaid" role="status"></p>
 <p id="albumTvLine" hidden></p>
 <details id="albumMissing" hidden><summary></summary><ul></ul></details>
-<script nonce="{{ page_nonce }}">
+{% script "albumBar" %}
 (() => {
 {% include "combo_list.js.j2" %}
   const ALBUMS_PATH = {{ albums_path | tojson }};
@@ -193,5 +193,5 @@
   }
   fetch(ALBUMS_PATH).then(async (answer) => show(answer, await answer.json(), true)).catch(() => { /* the page says it */ });
 })();
-</script>
+{% endscript %}
 {% endif %}

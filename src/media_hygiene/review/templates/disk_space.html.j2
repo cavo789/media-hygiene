@@ -41,7 +41,7 @@
 </main>
 {% endblock %}
 {% block after %}
-<script nonce="{{ page_nonce }}">
+{% script "diskSpace" %}
 (() => {
   "use strict";
   const TEXTS = {{ {
@@ -110,5 +110,5 @@
   byId("empty").addEventListener("click", () => post("api/empty", {}, (state) => fill(TEXTS.emptied, { size: state.previews_size })));
   fetch("api/state", { cache: "no-store" }).then((answer) => answer.json()).then(draw);
 })();
-</script>
+{% endscript %}
 {% endblock %}

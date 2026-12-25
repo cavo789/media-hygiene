@@ -33,6 +33,7 @@ from media_hygiene.services.share_album import SendRequest, prepare_album
 from media_hygiene.share.album_store import AlbumChange
 from media_hygiene.share.prepare import folder_name
 from media_hygiene.tags.models import FileTags, Tag, TagSource
+from tests.support.asset_pages import page_text
 from tests.support.cli import point_mounts, run
 from tests.support.runtime import make_locations, make_runtime
 from tests.unit.test_share_sent_photo import gps_photo
@@ -180,7 +181,7 @@ class _Home:
 
 def test_the_albums_page_keeps_the_home_server_alive(tmp_path: Path) -> None:
     """0341: the page pings `/api/alive`, which reaches the home page's presence."""
-    page = album_page().decode()
+    page = page_text(album_page())
     assert PRESENCE_PATH in page
     assert 'id="mhStopped"' in page
     assert "Media Hygiene has stopped" in page

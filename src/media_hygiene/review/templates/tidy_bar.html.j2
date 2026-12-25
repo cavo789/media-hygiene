@@ -10,7 +10,7 @@
   <button id="tidyOn" class="plain" type="button">{{ _("Go on for 10 minutes") }}</button>
   <button id="tidyEnd" type="button">{{ _("Stop here") }}</button>
 </dialog>
-<script nonce="{{ page_nonce }}">
+{% script "tidyBar" %}
 document.addEventListener("DOMContentLoaded", () => {
   let timer = 0;
   const KEY = "mh-tidy";
@@ -57,4 +57,4 @@ document.addEventListener("DOMContentLoaded", () => {
   byId("tidyOn").addEventListener("click", () => { session.limit = Date.now() + MINUTES * 60000; save(); byId("tidyAsk").close(); });
   tick();
 });
-</script>
+{% endscript %}

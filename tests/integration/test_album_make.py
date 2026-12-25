@@ -20,6 +20,7 @@ from media_hygiene.services.albums import album_store
 from media_hygiene.share.album_folder_door import AlbumFolderDoor
 from media_hygiene.share.album_store import AlbumChange
 from tests.support.albums import ALBUMS, SAVED_ALBUM, saved_album
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.runtime import make_runtime
 from tests.support.sorting import PHOTOS
@@ -141,8 +142,8 @@ def test_a_phone_is_refused_by_the_door() -> None:
 
 def test_the_setting_is_on_the_albums_page_hidden_from_a_link() -> None:
     """The line is on the PC's page; a 24 h link has neither it nor the button."""
-    assert 'id="albumRoot"' in album_page().decode()
-    assert 'id="albumRoot"' not in album_page(link=True).decode()
+    assert 'id="albumRoot"' in page_text(album_page())
+    assert 'id="albumRoot"' not in page_text(album_page(link=True))
     assert 'id="folderMake"' in album_edit_page().decode()
 
 

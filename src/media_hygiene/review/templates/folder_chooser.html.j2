@@ -14,7 +14,7 @@
     <p class="mhFolderPickButtons"><button type="submit" class="plain">{{ _("Cancel") }}</button></p>
   </form>
 </dialog>
-<style>
+<style nonce="{{ page_nonce }}">
 {% with tree_id = "mhFolderPickTree" %}{% include "folder_tree.css.j2" %}{% endwith %}
   #mhFolderPick { width: min(34rem, calc(100vw - 32px)); max-height: 80vh; padding: 18px 20px; border: 1px solid var(--line, #888);
                   border-radius: 12px; color: var(--ink, inherit); background: var(--card, Canvas); }
@@ -23,7 +23,7 @@
   #mhFolderPickTree { max-height: 55vh; overflow: auto; }
   #mhFolderPick .mhFolderPickButtons { display: flex; justify-content: flex-end; margin: 14px 0 0; }
 </style>
-<script nonce="{{ page_nonce }}">
+{% script "folderChooser" %}
 (() => {
   const dialog = document.getElementById("mhFolderPick");
   const TEXTS = {{ {
@@ -64,4 +64,4 @@
     else field.focus();
   });
 })();
-</script>
+{% endscript %}

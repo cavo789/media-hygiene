@@ -106,7 +106,7 @@ function hero() {
 function station(space) {
   const cls = { here: "is-here", done: "is-done", todo: "is-todo", planned: "is-planned" }[space.mark] || "";
   const pct = space.total ? Math.round((100 * space.done) / space.total) : 0;
-  const meter = space.planned ? "" : `<span class="station-meter" aria-hidden="true"><span style="width:${esc(pct)}%"></span></span><span class="visually-hidden">${esc(fill(T.stepsDone, { done: space.done, total: space.total }))}</span>`;
+  const meter = space.planned ? "" : `<span class="station-meter" aria-hidden="true">${meterBar(pct)}</span><span class="visually-hidden">${esc(fill(T.stepsDone, { done: space.done, total: space.total }))}</span>`;
   return `<li><a class="station ${esc(cls)}" href="#${esc(space.id)}" data-go="${esc(space.id)}">
     <span class="station-dot" aria-hidden="true">${icon(space.icon)}${space.mark === "done" ? `<span class="station-check">${icon("check")}</span>` : ""}</span>
     <span class="station-text">
@@ -261,7 +261,7 @@ function viewSpace(space) {
   const pct = space.total ? Math.round((100 * space.done) / space.total) : 0;
   const twin = space.guide && space.guide.url_en !== space.guide.url ? `<a class="btn btn-sm btn-ghost" href="${esc(space.guide.url_en)}" target="_blank" rel="noopener" hreflang="en" lang="en">EN</a>` : "";
   const guide = space.guide ? `<a class="btn btn-sm" href="${esc(space.guide.url)}" target="_blank" rel="noopener">${icon("book")} ${esc(space.guide_title)}</a>${twin}` : "";
-  const progress = space.stage && !space.planned ? `<p class="space-progress"><span class="meter" aria-hidden="true"><span style="width:${esc(pct)}%"></span></span>${esc(fill(T.stepsDone, { done: space.done, total: space.total }))}</p>` : "";
+  const progress = space.stage && !space.planned ? `<p class="space-progress"><span class="meter" aria-hidden="true">${meterBar(pct)}</span>${esc(fill(T.stepsDone, { done: space.done, total: space.total }))}</p>` : "";
   const planned = space.planned ? `<div class="callout callout-warn">${icon("info")}<div><p><strong>${esc(T.backupPlanned)}</strong></p><p>${esc(T.backupPlannedText)}</p></div></div>` : "";
   const top = (TOPS[space.id] || []).map((name) => EXTRAS[name]()).join("");
   const art = POSE[space.id] ? `<span aria-hidden="true"><img class="space-art" src="${image(`meerkat-${POSE[space.id]}.webp`)}" alt="" width="400" height="400" loading="lazy" decoding="async"></span>` : "";

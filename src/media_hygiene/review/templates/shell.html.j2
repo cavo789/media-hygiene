@@ -9,12 +9,12 @@
 {% include "theme_choice.js.j2" %}
 document.documentElement.classList.add("mh-shelled"{% if shell.compact %}, "mh-shell-compact"{% endif %}{% if shell.drawer %}, "mh-shell-drawer"{% endif %});
 </script>
-<style>
+{% style "shell" %}
 {% include "shell.css.j2" %}
-</style>
+{% endstyle %}
 {% include "home_icons.svg.j2" %}
 {% include "shell_side.html.j2" %}
 {% include "shell_top.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "shell" %}
 {% include "shell.js.j2" %}
-</script>
+{% endscript %}

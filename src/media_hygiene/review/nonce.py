@@ -1,12 +1,13 @@
 """The nonce of each page's scripts: an injected `<script>` or `onerror=` never runs.
 
-Templates write `nonce="{{ page_nonce }}"` on each `<script>`: a mark drawn at each run,
-never sent as it is (0671). `write_response` replaces it, in the HTML body and in the
-Content-Security-Policy alike, by a nonce drawn for that answer; so a page rendered
-once and kept (the home page) still gets a fresh one each time. An answer the browser
-may keep and revalidate (`cacheable`: a 304 keeps the body it holds) gets the run's own
-nonce, the same as long as its ETag. A report written to the disk is served as it lies:
-its scripts are allowed by their SHA-256 (`hashed_policy`), never by `'unsafe-inline'`.
+Templates write `nonce="{{ page_nonce }}"` on each `<script>` and `<style>`: a mark
+drawn at each run, never sent as it is (0671). `write_response` replaces it, in the HTML
+body and in the Content-Security-Policy alike, by a nonce drawn for that answer; so a
+page rendered once and kept (the home page) still gets a fresh one each time. An answer
+the browser may keep and revalidate (`cacheable`: a 304 keeps the body it holds) gets
+the run's own nonce, the same as long as its ETag. A report written to the disk is
+served as it lies: its scripts are allowed by their SHA-256 (`hashed_policy`), never by
+`'unsafe-inline'`.
 """
 
 from __future__ import annotations
@@ -25,13 +26,20 @@ NONCE_MARK: Final = f"mh-nonce-{secrets.token_hex(_SIZE)}"  # never leaves the p
 _RUN_NONCE: Final = secrets.token_urlsafe(_SIZE)
 NONCED: Final = f"'nonce-{NONCE_MARK}'"  # what a policy's `script-src` names
 # Itself only (+ manifest, worker: the phone's app, 0432); `places` adds scripts, tiles.
-# Styles stay inline: the console pages (Rich) and `style="…"` attributes need it.
+# A style by its nonce too, never `style="…"` (0672): a script sets `node.style.x`.
 REVIEW_POLICY: Final = (
-    f"default-src 'none'; script-src {NONCED}; style-src 'unsafe-inline'; "
+    f"default-src 'none'; script-src {NONCED}; style-src {NONCED}; "
     "img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
     "manifest-src 'self'; worker-src 'self'"
 )
+# A report keeps its own `<style>` and `style="…"` (one file, opened from the disk;
+# older ones too): served, its scripts alone are held; `'self'`: the frame's own files.
+_STYLES: Final = f"style-src {NONCED}"
+REPORT_POLICY: Final = REVIEW_POLICY.replace(
+    _STYLES, "style-src 'self' 'unsafe-inline'"
+)
 _HTML: Final = "text/html"
+_PLAIN: Final = "text/plain"  # shown by the browser in a `<pre style="…">` of its own
 _SCRIPT: Final = re.compile(
     rb"<script\b(?P<attributes>[^>]*)>(?P<code>.*?)</script>", re.DOTALL
 )
@@ -49,11 +57,14 @@ def sealed(response: Response) -> tuple[bytes, str]:
     """
     if NONCE_MARK not in response.policy:
         return response.body, response.policy
+    policy = response.policy
+    if response.content_type.startswith(_PLAIN):
+        policy = policy.replace(_STYLES, "style-src 'unsafe-inline'")
     nonce = _RUN_NONCE if response.cacheable else secrets.token_urlsafe(_SIZE)
     body = response.body
     if response.content_type.startswith(_HTML):
         body = body.replace(NONCE_MARK.encode(), nonce.encode())
-    return body, response.policy.replace(NONCE_MARK, nonce)
+    return body, policy.replace(NONCE_MARK, nonce)
 
 
 def hashed_policy(policy: str, page: bytes) -> str:

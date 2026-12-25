@@ -10,6 +10,7 @@ import pytest
 from media_hygiene import review as templates
 from media_hygiene.review.place import DecisionsPlace
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.pick_pages import PICK_PARTS
 from tests.support.search_page import serve_search
 from tests.support.visible_controls import visible_controls
@@ -35,7 +36,7 @@ def _pages(cli: CliRunner, monkeypatch: pytest.MonkeyPatch) -> tuple[str, str]:
     answers = serve_search(
         cli, monkeypatch, [("GET /library", None), ("GET /browse", None)]
     )
-    return answers[0].body.decode(), answers[1].body.decode()
+    return page_text(answers[0].body), page_text(answers[1].body)
 
 
 def test_both_pages_are_built_from_the_same_parts(
@@ -135,7 +136,7 @@ def test_the_events_view_is_part_of_the_search_page(
 def _review(template: str) -> str:
     """A review page, as rendered for its server."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    return review_page(template, place, ("/api/decide", "/api/file")).decode()
+    return page_text(review_page(template, place, ("/api/decide", "/api/file")))
 
 
 @pytest.mark.parametrize("template", ["review.html.j2", "unwanted_review.html.j2"])

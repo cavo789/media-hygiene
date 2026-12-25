@@ -9,6 +9,7 @@ from media_hygiene.report.burst_decisions import BurstStatus
 from media_hygiene.report.decisions import read_decisions
 from media_hygiene.review.place import DecisionsPlace
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.review import (
     BURST,
     JSON_HEADERS,
@@ -109,7 +110,7 @@ def test_reasons_stay_in_the_page_never_in_the_file(locations: Locations) -> Non
 def test_the_contact_sheet_is_offered_before_the_blind_validation() -> None:
     """0520: the sheet first; Enter, flip, double click and Z are wired."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    text = review_page("review.html.j2", place, ("/api/decide", "/api/file")).decode()
+    text = page_text(review_page("review.html.j2", place, ("/api/decide", "/api/file")))
     assert text.index('id="sheetOpen"') < text.index('id="obvious"')
     assert "unseen" in text  # the fast path says it validates without looking
     assert 'event.key === "Enter" && board' in text  # Enter: the screen, then the next

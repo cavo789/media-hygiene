@@ -19,12 +19,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page_name }} — media-hygiene</title>
 <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+{% include "page_files.html.j2" %}
 {% block head %}{% endblock %}
-<style>
+{% style "frame" %}
 {% include "theme.css.j2" %}
 {% include "page_frame.css.j2" %}
+{% endstyle %}
+{% style "page" %}
 {% block style %}{% endblock %}
-</style>
+{% endstyle %}
 {% include "view_state.html.j2" %}
 </head>
 <body>

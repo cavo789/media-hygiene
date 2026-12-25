@@ -25,6 +25,7 @@ _ASKED: Final = {
     "review/templates/shrink.js.j2": 1,  # hours of encoding start (0586's one question)
     "share/templates/album_edit.js.j2": 1,  # all taken out: the album removed
     "review/templates/home.js.j2": 1,  # every paired device forgotten (0683)
+    "review/templates/home_lan_renew.js.j2": 1,  # the phones' authority renewed
 }
 
 

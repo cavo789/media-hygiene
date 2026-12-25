@@ -23,9 +23,11 @@ from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
-from media_hygiene.review.dev_reload import TEMPLATES_HEADER, templates_tag
+from media_hygiene.review.dev_reload import templates_line
 from media_hygiene.review.http import HEADER_ENCODING
 from media_hygiene.review.nonce import sealed
+from media_hygiene.review.packing import packed
+from media_hygiene.review.page_files import KEPT_S
 
 if TYPE_CHECKING:
     from media_hygiene.review.http import FilePart, Response
@@ -41,15 +43,16 @@ RUN_TAG: Final = f'"{_RUN}"'  # the ETag of every cacheable answer
 # poll saw it gone. Read by `home_link.html.j2`, `home_run.js.j2`, `apply_now.html.j2`.
 RUN_HEADER: Final = "X-Media-Hygiene-Run"
 # A `max_age` this long: the answer never changes under its name (0673).
-IMMUTABLE_S: Final = 365 * 24 * 60 * 60
+IMMUTABLE_S: Final = KEPT_S
 
 
 @dataclass(frozen=True, slots=True)
 class Sending:
-    """How an answer is sent: the connection kept after it, its head alone (`HEAD`)."""
+    """How an answer is sent: the connection kept, its head alone (`HEAD`), gzip."""
 
     keep: bool = False
     head_only: bool = False
+    gzip: bool = False  # the browser takes a compressed text (`packing`, 0672)
 
 
 _CLOSED: Final = Sending()
@@ -79,17 +82,19 @@ async def write_response(
     )
     part = response.part
     body, policy = sealed(response)
+    body, encoding = await packed(response, body, asked=sending.gzip)
     length = len(body) if part is None else part.length
     keep = sending.keep and (part is None or length <= CHUNK)
     head = (
         f"HTTP/1.1 {status.value} {status.phrase}",
         f"Content-Type: {response.content_type}",
         *(() if status in _NO_BODY else (f"Content-Length: {length}",)),
+        *encoding,
         f"Cache-Control: {cache[0]}",
         *cache[1:],
         *_connection_head(keep=keep),
         f"{RUN_HEADER}: {_RUN}",
-        *_templates_line(),
+        *templates_line(),
         "X-Content-Type-Options: nosniff",
         f"Referrer-Policy: {response.referrer}",
         f"Content-Security-Policy: {policy}",
@@ -118,16 +123,6 @@ def _connection_head(*, keep: bool) -> tuple[str, ...]:
     if not keep:
         return ("Connection: close",)
     return "Connection: keep-alive", f"Keep-Alive: timeout={_TOLD_SECONDS}"
-
-
-def _templates_line() -> tuple[str, ...]:
-    """The developer's templates tag (0771), none in the shipped image.
-
-    Returns:
-        The header line, or nothing.
-    """
-    tag = templates_tag()
-    return (f"{TEMPLATES_HEADER}: {tag}",) if tag else ()
 
 
 def _immutable(max_age: int) -> str:

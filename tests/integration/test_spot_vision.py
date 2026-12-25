@@ -30,6 +30,7 @@ from media_hygiene.services.home_tags_models import TagFigures, TagsPhase
 from media_hygiene.services.spot_fill import fill_spots
 from media_hygiene.services.spot_vision import pick_landmarks
 from media_hygiene.services.spot_vision_work import landmark_work
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.runtime import make_locations, make_runtime
 from tests.support.tagging import write_tags_config
@@ -304,10 +305,10 @@ def test_a_file_set_aside_or_a_video_is_never_asked_about(
 
 def test_the_home_page_offers_it_flagged_on_the_pc_only() -> None:
     """The dialog, the 🤖 button and the card; a phone gets no path to run it."""
-    page = home_page(runs=frozenset({SPOTS_PATH})).decode()
+    page = page_text(home_page(runs=frozenset({SPOTS_PATH})))
     assert 'id="spotsDlg"' in page
     assert SPOTS_PATH in page
     assert "🤖" in page
     assert "spots-here" in page
     assert "window.mhAiCard" in page
-    assert SPOTS_PATH not in home_page(remote=True).decode()
+    assert SPOTS_PATH not in page_text(home_page(remote=True))

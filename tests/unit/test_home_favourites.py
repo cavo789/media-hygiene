@@ -21,6 +21,7 @@ from media_hygiene.review.home_favourites_api import favourites_response
 from media_hygiene.review.http import Request
 from media_hygiene.review.lan_paths import READ_PATHS
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -104,7 +105,7 @@ def test_the_home_app_routes_it_and_a_phone_cannot(tmp_path: Path) -> None:
     assert reply.status is HTTPStatus.OK
     assert read_favourites(runtime.locations.config_file) == ("import",)
     assert FAVOURITES_PATH not in READ_PATHS
-    phone = home_page(remote=True).decode()
+    phone = page_text(home_page(remote=True))
     assert "const canStar = () => !REMOTE" in phone
 
 
@@ -116,5 +117,5 @@ def test_the_family_title_is_the_setting_else_our_photos(tmp_path: Path) -> None
         '[home]\nfamily_title = "Chez nous"\n', encoding="utf-8"
     )
     assert home_state(make_runtime(locations)).family_title == "Chez nous"
-    phone = home_page(remote=True).decode()
+    phone = page_text(home_page(remote=True))
     assert "S.family_title || T.familyTitle" in phone

@@ -96,7 +96,7 @@
 </main>
 {% endblock %}
 {% block after %}
-<script nonce="{{ page_nonce }}">
+{% script "shrink" %}
 {% include "shrink.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from media_hygiene.review.step_watch import WATCH, StepState, step_state
 from media_hygiene.services.home import home_page
 from media_hygiene.services.step_progress import PROGRESS_FILE
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,7 +40,7 @@ def test_nothing_running_nothing_to_resume(tmp_path: Path) -> None:
 
 def test_the_page_resumes_and_shows_the_pace() -> None:
     """The home page follows a running step on load, with its stage, bar and rate."""
-    page = home_page().decode()
+    page = page_text(home_page())
     assert ".includes(step.state)) resumeStep(step.id);" in page
     assert "<progress max=" in page
     assert '"perSecond"' in page

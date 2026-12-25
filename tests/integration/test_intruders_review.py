@@ -15,6 +15,7 @@ from media_hygiene.search.chosen import Selection
 from media_hygiene.services.chosen_place import chosen_store
 from media_hygiene.services.intruders_reviewing import IntrudersDeskOnDisk
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.json_calls import answer, call
 from tests.support.runtime import make_runtime
@@ -154,9 +155,9 @@ def test_a_pick_needs_a_json_body_that_is_a_pick(
 def test_the_page_renders_with_its_route() -> None:
     """The page names its route; the texts carry no "(s)"."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    text = review_page(
-        "intruders_review.html.j2", place, ("/api/intruders", "/api/file")
-    ).decode()
+    text = page_text(
+        review_page("intruders_review.html.j2", place, ("/api/intruders", "/api/file"))
+    )
     assert '"api/intruders"' in text
     assert "(s)" not in text
 
@@ -201,9 +202,9 @@ def test_the_state_lists_each_file_for_the_live_counts(
 def test_the_buttons_sit_in_the_bar_with_the_sentence() -> None:
     """0510: the buttons and the sentence in the sticky bar, Set aside red, last."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    text = review_page(
-        "intruders_review.html.j2", place, ("/api/intruders", "/api/file")
-    ).decode()
+    text = page_text(
+        review_page("intruders_review.html.j2", place, ("/api/intruders", "/api/file"))
+    )
     top = text[text.index('id="bar"') : text.index("<main")]
     assert 'id="sentence"' in top
     assert '<button type="button" id="pick" class="danger" disabled>' in top

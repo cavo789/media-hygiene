@@ -28,6 +28,8 @@ let S = null;
 let wired = false;
 
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// A bar's fill: an attribute of the drawing, as the CSP refuses `style="…"` (0672).
+const meterBar = (pct) => `<svg width="100%" height="100%" focusable="false"><rect width="${esc(pct)}%" height="100%"></rect></svg>`;
 const icon = (name) => `<svg class="i" aria-hidden="true" focusable="false"><use href="#i-${esc(name)}"></use></svg>`;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

@@ -27,6 +27,7 @@ from media_hygiene.services.pages_here import pages_here
 from media_hygiene.services.phone_here import PhoneHere
 from media_hygiene.services.phone_plan import PhoneCase
 from media_hygiene.services.slideshow_selection import TvSlot
+from tests.support.asset_pages import page_text
 from tests.support.indexed_photos import indexed_photos
 from tests.support.runtime import make_locations, make_runtime
 
@@ -115,13 +116,13 @@ def test_served_with_the_slideshow_the_way_home_and_apply(
         assert page.status is HTTPStatus.OK
         assert b'id="showBar"' in page.body
         assert b'id="applyNow"' in page.body
-        assert (
-            b'const UNDO_PATH = "api/undo-run"' in page.body
+        assert 'const UNDO_PATH = "api/undo-run"' in page_text(
+            page.body
         )  # the toast's Undo (0757)
         assert b'id="mhUndoToast"' in page.body
         assert phone.call("GET", "/api/undo-run").status is HTTPStatus.OK
         assert b'id="homeLink" href="/" data-shared="1"' in page.body
-        assert b"const SERVED = true" in page.body
+        assert "const SERVED = true" in page_text(page.body)
         assert b'"/api/state"' not in page.body  # relative: answered under /phone/
         state = json.loads(phone.call("GET", "/api/state").body)
         assert [tile["name"] for tile in state["tiles"]] == ["IMG_0.jpg", "IMG_1.jpg"]

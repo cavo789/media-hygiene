@@ -34,6 +34,7 @@ from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
 from media_hygiene.services.phone_free import read_ticked
 from media_hygiene.services.phone_plan import PHONE_REVIEW, PhoneCase
 from media_hygiene.services.phone_review import PhoneReview, serve_phone_review
+from tests.support.asset_pages import page_text
 from tests.support.cli import point_mounts
 from tests.support.pick_pages import PICK_PARTS
 from tests.support.review import JSON_HEADERS, PAGE, Call, send_call, serve_app_and_call
@@ -384,7 +385,7 @@ def test_the_page_picks_as_browse_does_without_a_delete_key(
 ) -> None:
     """The shared grid, once; its keys listed, but no Delete: the red button deletes."""
     thread, port, _results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     asyncio.run(send_call(port, Call("POST", "/api/stop", b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     for part in PICK_PARTS:
@@ -424,7 +425,7 @@ def test_the_page_says_it_is_alive_or_its_server_ends_under_it(
     """
     monkeypatch.setattr(presence, "LEAVING_GRACE_SECONDS", 0.05)
     thread, port, results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     leaving = Call("POST", presence.PRESENCE_PATH, b'{"leaving": true}', JSON_HEADERS)
     asyncio.run(send_call(port, leaving))
     thread.join(timeout=10)
@@ -440,7 +441,7 @@ def test_from_home_the_way_back_ends_the_page_deleting_nothing(
     """0332: the link posts `/api/stop`, as Leave everything: nothing printed."""
     monkeypatch.setenv(LAUNCHER_STEPS_VARIABLE, "1")
     thread, port, results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     stopped = asyncio.run(send_call(port, Call("POST", STOP_PATH, b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     assert page.count('id="homeLink"') == 1
@@ -485,7 +486,7 @@ def test_after_delete_the_tab_follows_the_address_whatever_mh(
 ) -> None:
     """0338: without the relay (an older mh), the page still watches its address."""
     thread, port, _ = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     asyncio.run(send_call(port, Call("POST", STOP_PATH, b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     assert 'id="homeLink"' not in page

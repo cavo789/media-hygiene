@@ -20,6 +20,7 @@ from media_hygiene.review.home_paths import HOME_PATHS
 from media_hygiene.review.http import Request
 from media_hygiene.review.lan_paths import READ_PATHS
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -116,6 +117,6 @@ def test_the_routes_are_the_pc_s_and_the_page_can_edit() -> None:
     """Reach `HomeApp`; never a phone's. The page's edit mode is there."""
     assert {TILES_PATH, SAMPLES_PATH} <= HOME_PATHS
     assert not {TILES_PATH, SAMPLES_PATH} & READ_PATHS
-    page = home_page().decode()
+    page = page_text(home_page())
     assert "function tilesBlock()" in page
     assert TILES_PATH in page

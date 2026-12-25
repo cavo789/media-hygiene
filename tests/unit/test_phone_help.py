@@ -14,6 +14,7 @@ from media_hygiene.cli.menu_catalog_share import DRIVE_HELP, TV_HELP
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import using
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 from tests.unit.test_documentation import DOCUMENTATION, anchors
 
@@ -72,7 +73,7 @@ def test_the_phone_view_gets_the_anchor(tmp_path: Path, locale: Locale) -> None:
         state = home_state(make_runtime(make_locations(tmp_path)))
         anchor = TV_HELP.fr if locale is Locale.FR else TV_HELP.en
         assert state.tv_help.endswith(f"commands/slideshow/{anchor}")
-        assert "S.tv_help" in home_page(remote=True).decode()
+        assert "S.tv_help" in page_text(home_page(remote=True))
 
 
 def test_the_remote_on_a_phone_opens_the_gestures() -> None:

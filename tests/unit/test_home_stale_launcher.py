@@ -13,6 +13,7 @@ from media_hygiene.services import launcher_stamp
 from media_hygiene.services.home import home_page
 from media_hygiene.services.launcher_stamp import LAUNCHER_STAMP_VARIABLE
 from media_hygiene.services.next_command import LAUNCHER_VARIABLE
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -55,7 +56,7 @@ def test_the_same_stamp_or_no_mh_gets_no_banner(
 
 def test_the_banner_offers_the_update_step_as_a_button() -> None:
     """Drawn first on the home view, its button runs the step `update`."""
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     assert "function staleBanner()" in page
     button = '<button class="btn btn-primary" type="button" data-run="update">'
     assert "${esc(S.stale)}</p>" + button in page

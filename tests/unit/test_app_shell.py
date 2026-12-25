@@ -33,6 +33,7 @@ from media_hygiene.review.lan import LanAccess
 from media_hygiene.review.lan_app import LanApp
 from media_hygiene.review.nonce import REVIEW_POLICY
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 
 _ADDRESS: Final = "192.168.1.20"
 _PORT: Final = 8088
@@ -117,8 +118,8 @@ def test_the_policy_lets_the_manifest_and_the_worker_load() -> None:
 
 def test_the_phone_page_links_the_app_and_both_share_the_splash() -> None:
     """The tags name the shell's paths; the startup screen is the same file."""
-    phone = home_page(remote=True).decode()
-    pc = home_page().decode()
+    phone = page_text(home_page(remote=True))
+    pc = page_text(home_page())
     assert f'rel="manifest" href="{MANIFEST_PATH}"' in phone
     assert f'href="{ICON_PATH.format(size=ICON_SIZES[0])}"' in phone
     assert f'register("{WORKER_PATH}")' in phone

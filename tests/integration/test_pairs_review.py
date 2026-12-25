@@ -16,6 +16,7 @@ from media_hygiene.scan.progress import NullProgress
 from media_hygiene.services.audit import AuditService
 from media_hygiene.services.pairs_reviewing import open_pairs_review
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.pairs import IPHONE, SUMMER, clean_swapped_and_skipped
 from tests.support.review import JSON_HEADERS, PAGE, Call, serve_app_and_call
@@ -198,7 +199,7 @@ def test_the_page_renders_with_its_routes_and_both_plural_forms() -> None:
     """The page names its routes and gets both forms of a count, never "(s)"."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
     page = review_page("pairs_review.html.j2", place, ("/api/pairs", "/api/file"))
-    text = page.decode()
+    text = page_text(page)
     assert '"api/pairs"' in text
     texts = json.loads(text.split("const T = ", 1)[1].split("\n", 1)[0].rstrip(";"))
     assert texts["files"] == [
@@ -229,7 +230,7 @@ def test_the_page_offers_k_with_its_warning() -> None:
     """The keyboard help names K; the decided state says what a link is."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
     page = review_page("pairs_review.html.j2", place, ("/api/pairs", "/api/file"))
-    text = page.decode()
+    text = page_text(page)
     texts = json.loads(text.split("const T = ", 1)[1].split("\n", 1)[0].rstrip(";"))
     assert "an edit saved in place shows under both" in texts["link"]
     assert "K is not possible" in texts["noLink"]

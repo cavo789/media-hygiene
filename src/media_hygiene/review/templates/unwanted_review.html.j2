@@ -114,7 +114,7 @@
 {% block after %}
 {% include "undo_toast.html.j2" %}
 {% include "pick_viewer.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "unwantedPick" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
@@ -132,8 +132,8 @@ function placeCards(nodes) { // the grid of photos under the group's title and s
 pickMoves = false;      // ←/→ change the group, Space keeps or sets aside the framed photo
 delete VIEWER_KEYS.a;   // no album here
 {% include "unwanted_review.js.j2" %}
-</script>
-<script nonce="{{ page_nonce }}">
+{% endscript %}
+{% script "unwanted" %}
 {% include "strictness.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

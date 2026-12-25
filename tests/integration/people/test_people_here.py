@@ -24,6 +24,7 @@ from media_hygiene.services.people_here import (
     people_here,
 )
 from media_hygiene.services.subject_answers import Answering
+from tests.support.asset_pages import page_text
 from tests.support.faces import FakeRecipe
 from tests.support.runtime import make_runtime
 
@@ -123,8 +124,8 @@ def test_new_photos_open_the_page_which_analyses_them_itself(
         )
         opened = asyncio.run(page.handle(Request("GET", "/people/", _PC)))
     assert opened.status is HTTPStatus.OK
-    assert b"const NEW_PHOTOS = 1;" in opened.body
-    assert b'const SCAN_PATH = "/api/people"' in opened.body
+    assert "const NEW_PHOTOS = 1;" in page_text(opened.body)
+    assert 'const SCAN_PATH = "/api/people"' in page_text(opened.body)
     assert b'id="newPhotosStop"' in opened.body
 
 

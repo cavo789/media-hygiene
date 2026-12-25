@@ -10,6 +10,7 @@ from media_hygiene.cli.menu_steps import build_menu, full_catalog
 from media_hygiene.paths.quarantines import Quarantines
 from media_hygiene.services.home import home_page
 from media_hygiene.services.status import read_status
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -65,7 +66,7 @@ def test_the_folders_panel_lists_each_drive_quarantine(
 
 def test_the_cycle_comes_first_and_the_audit_lives_on_the_clean_stage() -> None:
     """Cycle, then the compact next step; the in-page audit on Clean only (0483)."""
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     home = page[page.index("function viewHome()") : page.index("// ---- Spaces")]
     assert home.index("STAGES.map(station)") < home.index("${hero()}")
     assert "auditPanel()" not in home

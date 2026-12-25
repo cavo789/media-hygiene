@@ -178,12 +178,12 @@
 {% endblock %}
 {% block after %}
 {% include "pick_large.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "slideshow" %}
 {% include "slideshow.js.j2" %}
 {% include "slideshow_story.js.j2" %}
 {% include "slideshow_pace.js.j2" %}
 {% include "slideshow_avoid.js.j2" %}
-</script>
+{% endscript %}
 {# In the home server (0417) the remote says it is alive: the home page's tab may leave for it. #}
 {% set presence_probe = not (presence_kept | default(false)) %}{% include "presence.html.j2" %}
 {% endblock %}

@@ -12,6 +12,7 @@ from media_hygiene.share.album_follow import Lookup
 from media_hygiene.share.album_shown import note_shown
 from media_hygiene.share.album_store import AlbumsPlace, AlbumStore
 from media_hygiene.share.albums import Album, AlbumsFile, read_albums, write_albums
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -93,6 +94,6 @@ def _no_lookup(tmp_path: Path) -> Lookup:
 
 def test_the_phone_reads_the_date_not_its_own_storage() -> None:
     """The shortcuts come from the list; nothing kept on a phone any more."""
-    page = home_page(remote=True).decode()
+    page = page_text(home_page(remote=True))
     assert "album.last_shown" in page
     assert "tvRecent" not in page

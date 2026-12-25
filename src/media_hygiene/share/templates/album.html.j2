@@ -47,7 +47,8 @@
 <meta name="color-scheme" content="light dark">
 <title>{{ page_name }} — media-hygiene</title>
 <link rel="icon" type="image/png" href="{{ header.assets }}images/favicon.png">
-<style>
+{% include "page_files.html.j2" %}
+{% style "album" %}
 {% include "theme.css.j2" %}
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--mk-font-text); }
@@ -110,7 +111,7 @@
   #albumRootForm { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px 12px; }
   #albumRootForm input { flex: 1; min-width: 12em; padding: 4px 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
   html[data-phone] .pc-only, html:not([data-phone]) .phone-only { display: none !important; }
-</style>
+{% endstyle %}
 {% include "view_state.html.j2" %}
 </head>
 <body>
@@ -151,11 +152,11 @@
 </div>
 {% include "busy_say.html.j2" %}
 {% include "undo_toast.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "album" %}
 (() => {
 {% include "album.js.j2" %}
 })();
-</script>
+{% endscript %}
 {# Served by the home server in the home page's tab: its pings keep that server running (0341);
    the bar's way back, a plain link (home_link.html.j2 includes presence.html.j2). #}
 {% if not link and not guest %}{% include "home_link.html.j2" %}{% endif %}

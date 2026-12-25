@@ -9,7 +9,7 @@
    `move_dialog.js.j2`; the dialog's look is the rule dialog's. The dialog is a column (0549):
    the title, the name and the `menu` stay put, only `.moveBody` (folders + result) scrolls,
    so Close is always in view; the name's list is outside it, never clipped. #}
-<style>
+<style nonce="{{ page_nonce }}">
   #moveDlg { max-width: min(32rem, 94vw); color: var(--text); background: var(--card);
              border: 1px solid var(--line); border-radius: 10px; }
   #moveDlg::backdrop { background: rgb(0 0 0 / 50%); }

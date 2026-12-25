@@ -23,7 +23,7 @@
     </p>
   </form>
 </dialog>
-<style>
+<style nonce="{{ page_nonce }}">
   #personAct { max-width: min(46rem, calc(100vw - 32px)); padding: 18px 20px; border: 1px solid var(--line, #888);
                border-radius: 12px; color: var(--ink, inherit); background: var(--card, Canvas); }
   #personAct::backdrop { background: rgb(0 0 0 / 45%); }
@@ -40,7 +40,7 @@
   .personMenu .panelBody { position: absolute; z-index: 5; display: grid; gap: 4px; padding: 6px;
                            border: 1px solid var(--line, #888); border-radius: 8px; background: var(--card, Canvas); }
 </style>
-<script nonce="{{ page_nonce }}">
+{% script "personMenu" %}
 (() => {
   const PATHS = {{ person_menu | tojson }};
   const T = {{ {
@@ -195,4 +195,4 @@
   }
   window.mhPersonMenu = { menu };
 })();
-</script>
+{% endscript %}

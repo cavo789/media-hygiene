@@ -1,7 +1,7 @@
 {# *📐 Where and how to sort* (0533): the target, a named layout with the tree it gives on
    the user's photos, the same for the files the sort is less sure of. Saved in `[classify]`
    of config.toml, read back and shown. Script: `search_sort_setup.js.j2`. #}
-<style>
+<style nonce="{{ page_nonce }}">
   #setupDlg { width: min(44rem, 94vw); color: var(--text); background: var(--card);
               border: 1px solid var(--line); border-radius: 10px; }
   #setupDlg::backdrop { background: rgb(0 0 0 / 50%); }

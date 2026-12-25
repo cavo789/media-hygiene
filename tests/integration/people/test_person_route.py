@@ -26,6 +26,7 @@ from media_hygiene.review.http import Request, Response
 from media_hygiene.services import people_models
 from media_hygiene.services.page_undo import PageUndo
 from media_hygiene.share.album_route import WithAlbums
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.faces import FakeRecipe, face_of
 from tests.support.json_calls import JSON, answer, call
@@ -224,14 +225,16 @@ def test_the_page_answers_on_the_loopback_only_and_from_any_page(
         page = call(person, f"GET {path}")
         assert page.status is HTTPStatus.OK
         # The naming combo reaches the page's script, not only the album bar's.
-        assert page.body.decode().count("function comboAttach(") == 2
-        assert 'id="confirmGuesses"' in page.body.decode()  # one click: the ≈ names
-        assert "function guessedName(" in page.body.decode()  # unnamed seed: its ≈ name
-        assert '<option value="todo" selected>' in page.body.decode()
-        assert 'data-size="xl"' in page.body.decode()  # tiles big enough for children
-        assert "function pathNames(" in page.body.decode()  # 📁 the names of the path
+        assert page_text(page.body).count("function comboAttach(") == 2
+        assert 'id="confirmGuesses"' in page_text(page.body)  # one click: the ≈ names
+        assert "function guessedName(" in page_text(
+            page.body
+        )  # unnamed seed: its ≈ name
+        assert '<option value="todo" selected>' in page_text(page.body)
+        assert 'data-size="xl"' in page_text(page.body)  # tiles big enough for children
+        assert "function pathNames(" in page_text(page.body)  # 📁 the names of the path
         for part in PICK_PARTS:  # the shared parts of a page of photos to pick
-            assert page.body.decode().count(part) == 1, part
+            assert page_text(page.body).count(part) == 1, part
     far = Request("GET", "/person", {"host": "example.com"}, b"")
     assert asyncio.run(person.handle(far)).status is HTTPStatus.FORBIDDEN
     assert call(person, "POST /person/api/like", {"key": "x"}).status is (
@@ -292,7 +295,7 @@ def test_each_photo_found_opens_the_page_again_on_itself(person: PersonApp) -> N
     assert isinstance(files, list)
     assert {file["path"] for file in files} == {file["where"] for file in files}
     assert "C:\\Family\\IMG_1.png" in {file["path"] for file in files}
-    page = call(person, "GET /person").body.decode()
+    page = page_text(call(person, "GET /person").body)
     assert '"/person?path=" + encodeURIComponent(file.path)' in page
 
 
@@ -380,17 +383,21 @@ def test_the_large_view_and_the_people_page_lead_to_person(
     person: PersonApp, doors: list[EndingDoor]
 ) -> None:
     """Who is on the photo (`#viewerWho`, asked when opened), the people page's link."""
-    page = call(person, "GET /person").body.decode()
+    page = page_text(call(person, "GET /person").body)
     assert 'id="viewerWho"' in page
     assert "/person/api/photo" in page  # pick_who.js.j2: one request per photo opened
     assert "&face=" in page
     home = asyncio.run(doors[-1].handle(Request("GET", "/", JSON, b"")))
     assert b'id="personPage" href="/person"' in home.body
-    assert b"function pathPickLine(" in home.body  # 📁 pick the faces a path names
-    assert (
-        b'data-key="mh-people-view"' in home.body
+    assert "function pathPickLine(" in page_text(
+        home.body
+    )  # 📁 pick the faces a path names
+    assert 'data-key="mh-people-view"' in page_text(
+        home.body
     )  # S M L XL and the panel, as /person
-    assert b'personLink").remove()' not in home.body  # 👤 in its large view too
+    assert 'personLink").remove()' not in page_text(
+        home.body
+    )  # 👤 in its large view too
 
 
 def test_the_person_verb_refuses_a_path_that_is_not_a_photo(cli: CliRunner) -> None:

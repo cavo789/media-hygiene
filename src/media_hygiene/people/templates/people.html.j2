@@ -151,7 +151,7 @@
 {% endblock %}
 {% block after %}
 {% include "pick_viewer.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "people" %}
 "use strict";
 const TEXTS = {{ texts | tojson }};
 const GROUPS_PATH = {{ groups_path | tojson }};
@@ -169,7 +169,7 @@ const SAMPLE = {{ sample_prefix | tojson }};
 {% include "pick_bar_panel.js.j2" %}
 {% if new_photos or turn_photos %}{% include "people_new_photos.js.j2" %}{% endif %}
 load();
-</script>
+{% endscript %}
 {% include "undo_toast.html.j2" %}
 {% include "person_menu.html.j2" %}
 {% endblock %}

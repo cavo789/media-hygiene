@@ -28,9 +28,20 @@ the contract; a new page that fails one of them is a bug, not a case for an exem
   `#bar`/`#side` under the measured top bar (`tests/unit/test_page_frame.py`,
   `test_shell_pages.py`, `test_page_headers.py`). An exemption in a test's exclusion list is a
   divergence to justify in the test, never a default.
-- ✅ DO: `nonce="{{ page_nonce }}"` on every `<script>` (`review/nonce.py`); the CSP allows
-  `'self'`, the fonts, and the one tile host of `places` — no inline handler (`onclick=`), no
-  `'unsafe-inline'`, no other host. Loopback `Host` only, `POST` bodies JSON only, the device
+- ✅ DO: a page's code goes in `{% script "name" %}…{% endscript %}` and `{% style "name" %}…
+  {% endstyle %}` (0672, `i18n/page_tags.py`): files the browser keeps a year, named after their
+  content, the same for everyone. In a script, a value of the page is written `{{ x | tojson }}`
+  (it stays in the page, `mhData.<name>[n]`) and nothing else of the page is
+  (`tests/unit/test_page_files.py`); one name once per page. Plain tags for what must be inline
+  only: a few lines, the TV's `/screen`, a page seen before pairing, a report (one file). A test
+  reads a served page through `page_text` (`tests/support/asset_pages.py`), else its scripts are
+  not there and a `not in` proves nothing.
+- ✅ DO: `nonce="{{ page_nonce }}"` on every inline `<script>` and `<style>` (`review/nonce.py`);
+  the CSP allows them, `'self'` for pictures, the fonts, and the one tile host of `places` — no
+  inline handler (`onclick=`), no `style="…"` in a template or in `innerHTML` (a class, an SVG
+  attribute, or `node.style.x = …`), no `'unsafe-inline'` (the reports' styles alone), no other host.
+- ✅ DO: an answer holding a code or a link that opens something is `Response(secret=True)`:
+  never compressed (`review/packing.py`). Loopback `Host` only, `POST` bodies JSON only, the device
   address read from the socket (`Request.peer`), never from a header.
 - ✅ DO: one declaration per top-level JS name on a page (`tests/unit/test_page_script_names.py`:
   the scripts of a page share one scope). Templates stay under 400 lines; one over it is in

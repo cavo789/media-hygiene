@@ -28,6 +28,7 @@ from media_hygiene.review.docs_app import docs_response
 from media_hygiene.review.http import Request, Response
 from media_hygiene.review.nonce import REVIEW_POLICY
 from media_hygiene.review.shared_routes import asset_or_page
+from tests.support.asset_pages import page_text
 from tests.unit.test_docs_site import nav_pages
 
 if TYPE_CHECKING:
@@ -175,7 +176,7 @@ def test_a_page_asks_nothing_outside(served: Path) -> None:
     assert reply.status is HTTPStatus.OK
     assert reply.policy == REVIEW_POLICY
     assert "default-src 'none'" in reply.policy
-    html = reply.body.decode()
+    html = page_text(reply.body)
     assert not re.search(r'\ssrc="(?!/)', html)
     assert 'lang="fr"' in html
     assert 'href="/docs/en/start/02-keep-the-cache/"' in html  # its twin

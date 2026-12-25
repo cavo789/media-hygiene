@@ -169,7 +169,7 @@
   <p id="drawSaid" aria-live="polite"></p>
   <button id="drawCancel" class="plain" type="button">{{ _("Close") }}</button>
 </dialog>
-<script nonce="{{ page_nonce }}">
+{% script "person" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
@@ -179,5 +179,5 @@
 {% include "path_names.js.j2" %}
 {% include "person_paths.js.j2" %}
 {% include "person_draw.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

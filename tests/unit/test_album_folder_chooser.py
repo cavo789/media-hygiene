@@ -8,6 +8,7 @@ from typing import Final
 
 from media_hygiene.search.album_root_desk import ALBUM_ROOT_FOLDERS
 from media_hygiene.services.album_pages import album_edit_page, album_page
+from tests.support.asset_pages import page_text
 from tests.support.page_render import render_page
 
 _SOURCES: Final = Path(__file__).parents[2] / "src" / "media_hygiene"
@@ -15,7 +16,7 @@ _SOURCES: Final = Path(__file__).parents[2] / "src" / "media_hygiene"
 
 def test_the_albums_page_offers_the_librarys_tree_as_a_chooser() -> None:
     """The page draws the tree with the library's own `folder_tree.js.j2`."""
-    page = album_page().decode()
+    page = page_text(album_page())
     assert 'id="albumRootTree"' in page
     assert "window.mhPickFolder" in page
     assert "function folderBranch(" in page  # the library's tree, not a copy

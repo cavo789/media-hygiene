@@ -2,7 +2,8 @@
 
 Only the files of `media_hygiene/assets/` are served, with the type of their
 extension; a path leaving that folder (`../`), or an unknown extension, is 404. They
-change only with the image: the browser keeps them a day without asking.
+change only with the image: the browser keeps them a day without asking. Under
+`/assets/app/`, the pages' own scripts and styles (`page_files`, 0672).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from typing import Final
 from urllib.parse import unquote
 
 from media_hygiene.review.http import ContentType, Response
+from media_hygiene.review.page_files import page_file_response
 from media_hygiene.review.report_files import read_found
 
 ASSETS_PREFIX: Final = "/assets/"
@@ -50,14 +52,17 @@ def asset_file(path: str, root: Path = ASSETS_DIR) -> Path | None:
 
 
 async def asset_response(path: str) -> Response:
-    """Serve an image or a font of the home page.
+    """Serve an image or a font of the home page, a script or a style of a page.
 
     Args:
         path: The path asked for.
 
     Returns:
-        The file, kept a day by the browser; 404 otherwise.
+        The file, kept a day by the browser (a page's own: a year); 404 otherwise.
     """
+    drawn = page_file_response(path)
+    if drawn is not None:
+        return drawn
     target = asset_file(path)
     body = await read_found(target)
     if target is None or body is None:

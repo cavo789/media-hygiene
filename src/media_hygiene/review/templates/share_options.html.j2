@@ -17,7 +17,7 @@
   <span class="panelRow"><button id="shareSave" class="plain writes" type="button">{{ _("Save") }}</button></span>
   <p id="shareSaid" role="status"></p>
 </details>
-<script nonce="{{ page_nonce }}">
+{% script "shareOptions" %}
 (() => {
   if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) return;
   const PATH = "/api/setting-share";
@@ -47,4 +47,4 @@
       .finally(() => { $("shareSave").disabled = false; });
   });
 })();
-</script>
+{% endscript %}

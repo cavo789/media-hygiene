@@ -2,7 +2,7 @@
    asked, no event folder. The dialog shows the tiles month by month, then those that stay
    (already in their month, no date); the button states how many move. Its script is
    `month_dialog.js.j2`; the look of its list is the move dialog's (`.sources`). #}
-<style>
+<style nonce="{{ page_nonce }}">
   #monthDlg { max-width: min(36rem, 94vw); max-height: 92dvh; box-sizing: border-box; color: var(--text);
               background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
   #monthDlg::backdrop { background: rgb(0 0 0 / 50%); }

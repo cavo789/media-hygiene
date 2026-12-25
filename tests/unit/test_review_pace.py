@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final
 import pytest
 
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from media_hygiene.review.place import DecisionsPlace
@@ -21,7 +22,7 @@ def _page(template: str) -> str:
     place: DecisionsPlace = SimpleNamespace(  # type: ignore[assignment]
         argument="decisions.json", host="C:\\decisions.json"
     )
-    return review_page(template, place, ("/api/decide", "/api/file")).decode()
+    return page_text(review_page(template, place, ("/api/decide", "/api/file")))
 
 
 def test_the_pace_leaves_idle_gaps_out_and_waits_ten_cases() -> None:

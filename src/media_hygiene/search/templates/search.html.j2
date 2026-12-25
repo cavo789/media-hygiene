@@ -332,7 +332,7 @@
     <button id="whyClose" type="button">{{ _("Close") }} (Esc)</button>
   </div>
 </div>
-<script nonce="{{ page_nonce }}">
+{% script "search" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
@@ -354,5 +354,5 @@
 {% include "search_events.js.j2" %}
 {% include "search_events_found.js.j2" %}
 {% include "search_events_late.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

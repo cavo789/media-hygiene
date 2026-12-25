@@ -78,7 +78,7 @@
 {% endblock %}
 {% block after %}
 {% include "undo_toast.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "intruders" %}
 {% include "intruders_review.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

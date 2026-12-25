@@ -137,7 +137,7 @@
 {% block after %}
 {% include "undo_toast.html.j2" %}
 {% include "pick_large.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "near" %}
 {% include "near_review.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

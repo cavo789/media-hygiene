@@ -12,6 +12,7 @@ from media_hygiene.cli.menu_catalog_share import share_area
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import using
 from media_hygiene.services.album_pages import album_page
+from tests.support.asset_pages import page_text
 from tests.unit.test_documentation import DOCUMENTATION
 
 _CHAPTER: Final = "reference-albums"
@@ -24,7 +25,7 @@ _HOME_DRAW: Final = (
 def test_the_page_names_the_chapter_in_its_language(locale: Locale) -> None:
     """The address the empty state links to is the chapter of the page's language."""
     with using(locale):
-        page = album_page().decode()
+        page = page_text(album_page())
     prefix = "fr/" if locale is Locale.FR else ""
     assert f"{prefix}{_CHAPTER}/" in page
     assert (DOCUMENTATION / locale.value / f"{_CHAPTER}.md").is_file()
@@ -32,7 +33,7 @@ def test_the_page_names_the_chapter_in_its_language(locale: Locale) -> None:
 
 def test_the_page_wears_the_shared_bar_with_a_plain_way_back() -> None:
     """0342, 0492: the home page's frame, its way back a plain link; ← Albums below."""
-    page = album_page().decode()
+    page = page_text(album_page())
     assert page.count('id="mhShellSide"') == 1
     assert 'data-space="share" aria-current="page"' in page
     assert 'id="homeLink" href="/" data-shared="1"' in page
@@ -45,7 +46,7 @@ def test_the_page_pings_the_server_and_says_when_it_stopped() -> None:
 
     A paired phone's `POST /api/alive` passes `lan_app` (0416, `test_home_lan`).
     """
-    page = album_page().decode()
+    page = page_text(album_page())
     assert '"/api/alive"' in page
     assert 'id="mhStopped"' in page
 

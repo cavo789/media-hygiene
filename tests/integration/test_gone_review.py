@@ -19,6 +19,7 @@ from media_hygiene.scan.progress import NullProgress
 from media_hygiene.services.audit import AuditService
 from media_hygiene.services.gone_reviewing import files_gone, open_gone_review
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.review import JSON_HEADERS, PAGE, Call, serve_app_and_call
 from tests.support.runtime import make_runtime
@@ -154,9 +155,9 @@ def test_a_review_resumes_and_keeps_the_other_keys(locations: Locations) -> None
 def test_the_page_renders_with_its_route() -> None:
     """The page names its route; the texts carry no "(s)"."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    text = review_page(
-        "gone_review.html.j2", place, ("/api/gone", "/api/file")
-    ).decode()
+    text = page_text(
+        review_page("gone_review.html.j2", place, ("/api/gone", "/api/file"))
+    )
     assert '"api/gone"' in text
     assert "(s)" not in text
 

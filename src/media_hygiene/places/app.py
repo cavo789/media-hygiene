@@ -51,8 +51,8 @@ FOLDER_PATH: Final = "/api/folder"  # POST: save, forget or ignore a folder (023
 PAGE_REFERRER: Final = "strict-origin"
 # Leaflet and the theme's fonts from the page's origin; the tiles from their server.
 PAGE_POLICY: Final = (
-    "default-src 'none'; script-src 'self' " + NONCED + "; "
-    "style-src 'self' 'unsafe-inline'; img-src 'self' {tiles}; font-src 'self'; "
+    f"default-src 'none'; script-src 'self' {NONCED}; "
+    f"style-src 'self' {NONCED}; img-src 'self' {{tiles}}; font-src 'self'; "
     "connect-src 'self'; frame-ancestors 'none'"
 )
 _GET, _POST = "GET", "POST"

@@ -51,10 +51,10 @@
 {% endblock %}
 {% block after %}
 {% include "pick_viewer.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "importPick" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
 {% include "import_pick.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

@@ -1,7 +1,7 @@
 {# *Role of this folder* (0532): none, protected, preferred, backup or excluded, each with
    its consequence. Saved in `[folders]` of config.toml, read back from the disk and shown;
    a role clashing with another is refused with the reason. Script: `search_folders.js.j2`. #}
-<style>
+<style nonce="{{ page_nonce }}">
   #roleDlg { max-width: min(32rem, 94vw); color: var(--text); background: var(--card);
              border: 1px solid var(--line); border-radius: 10px; }
   #roleDlg::backdrop { background: rgb(0 0 0 / 50%); }
