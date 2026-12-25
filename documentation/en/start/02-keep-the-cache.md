@@ -74,6 +74,10 @@ older file).
 - **An audit stopped halfway** (Ctrl+C, `docker stop`, the PC switched off) keeps what it
   already checked: the cache saves its work every few seconds, and the next audit goes on from
   there.
+- **Windows crashed, or Docker was stopped, while `mh` was writing?** The next page or command
+  puts the index back in order by itself; the console may say *"mh was interrupted last time: the
+  index was put back in order."* Only the work not yet saved is done again. Right after the
+  crash, a page may still refuse the index: reload it ten seconds later.
 - **Start again from scratch**: `docker volume rm media-hygiene-cache`. Nothing is lost: the next
   audit just reads everything again.
 - **After an update** of the tool, the first audit may read your photos once more, when the new

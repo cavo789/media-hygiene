@@ -14210,6 +14210,9 @@ msgstr ""
 msgid "mh slideshow"
 msgstr ""
 
+msgid "mh was interrupted last time: the index was put back in order."
+msgstr ""
+
 msgid ""
 "mh was not loaded from its file mh.ps1: load it as step 0 of the guides "
 "says, then try again."

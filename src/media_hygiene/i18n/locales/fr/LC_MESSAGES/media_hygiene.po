@@ -16958,6 +16958,9 @@ msgstr "mh retient : {folders}, langue {locale}, fuseau horaire {zone}."
 msgid "mh slideshow"
 msgstr "mh slideshow"
 
+msgid "mh was interrupted last time: the index was put back in order."
+msgstr "mh a été interrompu la dernière fois : l'index a été remis en ordre."
+
 msgid ""
 "mh was not loaded from its file mh.ps1: load it as step 0 of the guides "
 "says, then try again."

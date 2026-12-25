@@ -17,6 +17,7 @@ from media_hygiene.config.face_refs import split_key
 from media_hygiene.config.people_files import FOLDER
 from media_hygiene.config.people_parsed import parsed_file
 from media_hygiene.config.photo_ref import content_id
+from media_hygiene.index.read_only import connect_read_only
 from media_hygiene.paths.locations import Locations
 
 if TYPE_CHECKING:
@@ -84,7 +85,7 @@ def index_ids(paths: Iterable[str]) -> dict[str, str]:
         return {}
     found: dict[str, str] = {}
     with contextlib.suppress(sqlite3.Error):
-        connection = sqlite3.connect(f"file:{index}?mode=ro", uri=True)
+        connection = connect_read_only(index)
         try:
             for path in paths:
                 row = connection.execute(_ROW, (path,)).fetchone()
