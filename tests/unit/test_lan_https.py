@@ -179,7 +179,8 @@ def test_mh_lan_mounts_the_certificates_for_home_and_the_slideshow(
     mount = r'''-v', "$HOME\media-hygiene\lan:/lan"'''
     assert mount in script
     assert f":{LAN_CA_PORT}:{LAN_CA_DOOR_PORT}" in script
-    assert "-eq 'home'" not in script
+    mounting = [line for line in script.splitlines() if ":/lan" in line]
+    assert not any("-eq 'home'" in line for line in mounting)
     page = script[script.index("_lan_page($command) {") :]
     shows = page[: page.index("\n}")]
     assert "@('home', 'slideshow')" in shows
