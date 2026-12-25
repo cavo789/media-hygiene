@@ -113,10 +113,10 @@ docker run --rm -it `
   annuler pour l'instant.*). *Historique et annulation* montre l'exécution encore annulable (des
   7 derniers jours, ou la plus récente) et la quarantaine par exécution ; *Réglages* vos dossiers, la mise à jour, Windows, l'IA locale,
   la vie privée, les actions avancées et *À propos*.
-- **Ce que la page montre déjà reste dans la console** : vos dossiers (chacun trouvé ou non, la
-  quarantaine de chaque disque) sont dans *Vos dossiers* de la barre latérale, sur chaque page
-  qui la porte, et des *Réglages* :
-  la page ne propose donc pas `mh folders` ; ni `mh home`, `mh status`, `mh menu` (cette page
+- **Vos dossiers, même sur un disque pas branché** : *Réglages*, *Voir vos dossiers* montre ce
+  que `mh folders` affiche ([ce que `mh` a vu, et quand](launcher.md#changer-vos-dossiers--mh-folders)).
+  *Vos dossiers* de la barre latérale ne liste que ceux que cette page peut lire.
+- **Ce que la page montre déjà reste dans la console** : la page ne propose ni `mh home`, `mh status`, `mh menu` (cette page
   même), ni `mh open` et `mh reports` (le lien *Tous les rapports* de la page ouvre le même
   index, toujours à jour). `mh menu` et `mh --help` les gardent.
 

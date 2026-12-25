@@ -1838,6 +1838,13 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Checked by mh on this computer: {when}. A disk plugged in or a NAS "
+"powered on since then shows once mh checks again, when it starts this "
+"page."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Checked on Docker Hub once a day at most; {setting} in config.toml turns "
 "it off."
 msgstr ""
@@ -2961,6 +2968,12 @@ msgid "Edits carried over"
 msgstr ""
 
 msgid "Effective settings"
+msgstr ""
+
+msgid ""
+"Either this mh is older than its image (type mh update, then start mh "
+"again), or this page was started without mh. In a terminal, mh folders "
+"shows the list."
 msgstr ""
 
 msgid "Empty"
@@ -8052,6 +8065,11 @@ msgid ""
 " put back with 'undo', in the terminal."
 msgstr ""
 
+msgid ""
+"Read-only: this page shows what mh saw of your folders and changes "
+"nothing."
+msgstr ""
+
 msgid "Read-only: this page shows what the command prints, as in the terminal."
 msgstr ""
 
@@ -9637,6 +9655,11 @@ msgstr ""
 msgid "Stop here"
 msgstr ""
 
+msgid ""
+"Stop mh and start it again: it writes the list anew. In a terminal, mh "
+"folders shows it."
+msgstr ""
+
 msgid "Stop sharing"
 msgstr ""
 
@@ -10601,6 +10624,9 @@ msgid "The link"
 msgstr ""
 
 msgid "The link opens nothing any more."
+msgstr ""
+
+msgid "The list of folders mh handed to this page cannot be read."
 msgstr ""
 
 msgid "The local model of [classify.ai] also describes the photos"
@@ -14183,6 +14209,9 @@ msgstr ""
 msgid "mh forgets it; its photos do not move."
 msgstr ""
 
+msgid "mh handed no list of folders to this page."
+msgstr ""
+
 msgid ""
 "mh import --phone copies only the new photos and videos of a phone "
 "plugged in over USB; --to <folder> chooses where, --only <folder of DCIM>"
@@ -15019,6 +15048,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "taken {taken} (EXIF: what the search finds by)"
+msgstr ""
+
+msgid "the NAS answered"
+msgstr ""
+
+msgid "the NAS did not answer, or refused the password (powered off?)"
 msgstr ""
 
 msgid "the PowerShell window of mh (in the taskbar)"

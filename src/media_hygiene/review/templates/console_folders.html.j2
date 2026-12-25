@@ -1,0 +1,45 @@
+{% extends "page_frame.html.j2" %}
+{# `mh folders` in the page (0813): the list `mh` handed when it started the page, read again
+   each time; without it, why. Read-only: `mh folders add` and `remove` are the home page's. #}
+{% set page_name = _("Your folders") %}
+{% set keys_safe = _("Read-only: this page shows what mh saw of your folders and changes nothing.") %}
+{% block style %}
+  main table { border-collapse: collapse; width: 100%; background: var(--card); }
+  main th, main td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  main code { overflow-wrap: anywhere; user-select: all; }
+  main h2 { margin: 16px 0 6px; font-size: 1.05em; }
+  main .error, main .absent { color: var(--bad); font-weight: 600; }
+{% endblock %}
+{% block bar %}
+  <strong>{{ page_name }}</strong>
+{% endblock %}
+{% macro listed(title, folders) %}
+{% if folders %}
+  <h2>{{ title }}</h2>
+  <table>
+    <thead><tr><th scope="col">{{ _("Folder") }}</th><th scope="col">{{ _("State") }}</th></tr></thead>
+    <tbody>
+{% for folder in folders %}
+      <tr><td><code>{{ folder.path }}</code></td><td{% if folder.state not in fine %} class="absent"{% endif %}>{{ states[folder.state] }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endmacro %}
+{% block content %}
+<main>
+{% if handed %}
+  <p>{{ _("Checked by mh on this computer: {when}. A disk plugged in or a NAS powered on since then shows once mh checks again, when it starts this page.").format(when=checked) }}</p>
+{{ listed(_("Your photo folders:"), handed.photos) }}
+{{ listed(_("Your backups, compared, never changed:"), handed.backups) }}
+{{ listed(_("The quarantine:"), handed.quarantines) }}
+  <p class="muted">💡 {{ _("Add or remove a photo folder: mh folders add <folder>, mh folders remove <folder>. A backup, compared, never changed: mh folders add --backup <folder>.") }}</p>
+{% elif unreadable %}
+  <p class="error" role="alert">{{ _("The list of folders mh handed to this page cannot be read.") }}</p>
+  <p>💡 {{ _("Stop mh and start it again: it writes the list anew. In a terminal, mh folders shows it.") }}</p>
+{% else %}
+  <p class="error" role="alert">{{ _("mh handed no list of folders to this page.") }}</p>
+  <p>💡 {{ _("Either this mh is older than its image (type mh update, then start mh again), or this page was started without mh. In a terminal, mh folders shows the list.") }}</p>
+{% endif %}
+</main>
+{% endblock %}

@@ -35,4 +35,7 @@ L'outil tourne dans un conteneur : il ne voit que les dossiers que vous lui donn
   allé chaque fichier, et `undo` le suit). Gardez la quarantaine d'un disque montée jusqu'à ce que
   ses exécutions soient purgées ou annulées : sinon `undo` et `purge <exécution>` refusent, en
   nommant le disque à brancher, et `purge` garde ces exécutions.
+- **`/cache/from-mh`** est le dossier où `mh` dépose la liste de vos dossiers pour la page
+  d'accueil (`$HOME\media-hygiene\from-mh` sur votre PC, en lecture seule ici) :
+  [`mh folders`](commands/launcher.md#changer-vos-dossiers--mh-folders).
 - **Lancements durcis** : l'image fonctionne aussi avec `--read-only --tmpfs /tmp`.

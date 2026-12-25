@@ -2260,6 +2260,16 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Checked by mh on this computer: {when}. A disk plugged in or a NAS "
+"powered on since then shows once mh checks again, when it starts this "
+"page."
+msgstr ""
+"Vérifié par mh sur cet ordinateur : {when}. Un disque branché ou un NAS "
+"allumé depuis apparaît quand mh vérifie à nouveau, au démarrage de cette "
+"page."
+
+#, python-brace-format
+msgid ""
 "Checked on Docker Hub once a day at most; {setting} in config.toml turns "
 "it off."
 msgstr ""
@@ -3624,6 +3634,15 @@ msgstr "Modifications reprises"
 
 msgid "Effective settings"
 msgstr "Réglages effectifs"
+
+msgid ""
+"Either this mh is older than its image (type mh update, then start mh "
+"again), or this page was started without mh. In a terminal, mh folders "
+"shows the list."
+msgstr ""
+"Soit ce mh est plus ancien que son image (tapez mh update, puis relancez "
+"mh), soit cette page a été lancée sans mh. Dans un terminal, mh folders "
+"affiche la liste."
 
 msgid "Empty"
 msgstr "Vide"
@@ -9644,6 +9663,13 @@ msgstr ""
 "Lecture seule : cette page ne fait que lire le journal et ne change rien."
 " Une exécution se remet en place avec « undo », dans le terminal."
 
+msgid ""
+"Read-only: this page shows what mh saw of your folders and changes "
+"nothing."
+msgstr ""
+"Lecture seule : cette page montre ce que mh a vu de vos dossiers et ne "
+"modifie rien."
+
 msgid "Read-only: this page shows what the command prints, as in the terminal."
 msgstr ""
 "Lecture seule : cette page montre ce qu'écrit la commande, comme dans le "
@@ -11513,6 +11539,13 @@ msgstr "Arrêter après cette photo"
 msgid "Stop here"
 msgstr "Arrêter ici"
 
+msgid ""
+"Stop mh and start it again: it writes the list anew. In a terminal, mh "
+"folders shows it."
+msgstr ""
+"Arrêtez mh puis relancez-le : il réécrit la liste. Dans un terminal, mh "
+"folders l'affiche."
+
 msgid "Stop sharing"
 msgstr "Arrêter le partage"
 
@@ -12682,6 +12715,9 @@ msgstr "Le lien"
 
 msgid "The link opens nothing any more."
 msgstr "Le lien n'ouvre plus rien."
+
+msgid "The list of folders mh handed to this page cannot be read."
+msgstr "La liste de dossiers que mh a transmise à cette page est illisible."
 
 msgid "The local model of [classify.ai] also describes the photos"
 msgstr "Le modèle local de [classify.ai] décrit aussi les photos"
@@ -16922,6 +16958,9 @@ msgstr "mh backup n'a jamais tourné."
 msgid "mh forgets it; its photos do not move."
 msgstr "mh l'oublie ; ses photos ne bougent pas."
 
+msgid "mh handed no list of folders to this page."
+msgstr "mh n'a transmis aucune liste de dossiers à cette page."
+
 msgid ""
 "mh import --phone copies only the new photos and videos of a phone "
 "plugged in over USB; --to <folder> chooses where, --only <folder of DCIM>"
@@ -17847,6 +17886,12 @@ msgstr ""
 #, python-brace-format
 msgid "taken {taken} (EXIF: what the search finds by)"
 msgstr "pris le {taken} (EXIF : ce que la recherche utilise)"
+
+msgid "the NAS answered"
+msgstr "le NAS a répondu"
+
+msgid "the NAS did not answer, or refused the password (powered off?)"
+msgstr "le NAS n'a pas répondu, ou a refusé le mot de passe (éteint ?)"
 
 msgid "the PowerShell window of mh (in the taskbar)"
 msgstr "la fenêtre PowerShell de mh (dans la barre des tâches)"

@@ -14,6 +14,7 @@ from media_hygiene.cli.commands import commands
 from media_hygiene.cli.menu_catalog import catalog, named
 from media_hygiene.cli.menu_entry import FieldKind, Kind, Space
 from media_hygiene.cli.review_modes import ReviewMode
+from media_hygiene.review.step_watch import served_here
 from media_hygiene.services.launcher_host import HOST_COMMANDS
 from tests.unit.test_documentation import DOCUMENTATION, anchors
 
@@ -27,7 +28,7 @@ EVERY_VERB = sorted({command[0] for command in commands()} | set(HOST_COMMANDS))
 STILL_IN_THE_WINDOW = frozenset({
     "album", "apply", "audit", "classify", "clean", "clean-delete", "config-tidy",
     "crosscheck", "explorer", "explorer-remove", "folders-add", "folders-remove",
-    "import", "import-folder", "inventory", "launcher", "nas-add",
+    "import", "import-folder", "launcher", "nas-add",
     "phone", "phone-free", "purge", "push", "push-to", "restore", "share", "shortcut",
     "sort", "tags", "undo", "update", "upkeep", "xmp",
 })  # fmt: skip
@@ -174,7 +175,11 @@ def test_the_steps_leaving_the_page_only_shrink() -> None:
     leaving = {
         step.name
         for step in ACTIVE
-        if step.web and step.kind is not Kind.PAGE and not step.inline
+        if step.web
+        and step.kind is not Kind.PAGE
+        and not step.inline
+        # A page of the home server answers it (`inventory` 0567, `folders` 0813).
+        and served_here(tuple(step.command.split())) is None
     }
     assert leaving == STILL_IN_THE_WINDOW, (
         "update STILL_IN_THE_WINDOW (and the count of 0513): new steps run in the page"

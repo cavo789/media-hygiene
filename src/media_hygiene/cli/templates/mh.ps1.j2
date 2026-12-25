@@ -120,7 +120,7 @@ function global:{{ function }} {
     $shared = _{{ function }}_removable $hosts
     if ($null -eq $shared) { $global:LASTEXITCODE = 1; return }
     $marks = @($shared.labels)
-    $nas = {% if script.nas %}_{{ function }}_nas_mount $command{% else %}@{ mounts = @(); backups = @(); volumes = @() }{% endif %}  # 0245
+    $nas = {% if script.nas %}_{{ function }}_nas_mount $command{% else %}@{ mounts = @(); backups = @(); volumes = @(); shares = @() }{% endif %}  # 0245
     $tty = @(if ($command -notin @({{ listed(script.commands.data) }})) { '-it' })
     # The home page in the background, its id in this file (`_{{ function }}_watch`, 0355).
     $detach = "$global:MediaHygieneDetach"
@@ -162,6 +162,9 @@ function global:{{ function }} {
         if (-not $detach -or "{{ volume.host }}" -notmatch '^[A-Za-z]:' -or (Test-Path -LiteralPath "{{ volume.host }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}:ro" }
 {% endfor %}
     )
+    # The home page lists every folder, a disk not plugged in included: `{{ function }}` alone knows them (0813).
+    $handed = @()
+    if ($command -eq 'home' -and (_{{ function }}_hand $nas)) { $handed = @('-v', "{{ kept.handed.host }}:{{ kept.handed.point }}:ro") }
     $status = 1
     $follow = $false
     $browser = $null
@@ -205,6 +208,7 @@ function global:{{ function }} {
 {% endfor %}
                 @page `
                 @share `
+                @handed `
                 @marks `
                 {{ image }} @rest @backups @($nas.backups)
         }

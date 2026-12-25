@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Final
 from media_hygiene.errors import MountError
 from media_hygiene.paths.docker_run import PUBLISHED_IMAGE, Shell, running_image
 from media_hygiene.paths.mount_kind import MountKind
+from media_hygiene.services.folders_handed import HandOver, hand_over
 from media_hygiene.services.launcher_folders import checked_folders, container_point
 from media_hygiene.services.launcher_memory import LOCALE_VARIABLE
 from media_hygiene.services.next_command import TOOL_KINDS
@@ -46,6 +47,7 @@ class KeptRun:  # pylint: disable=too-many-instance-attributes  # one per templa
     quarantine: str  # the host folder of the quarantine, inside double quotes
     image: str
     pullable: bool  # the published image; a local build has nothing to pull
+    handed: HandOver  # the list of folders `mh` hands to the home page (0813)
     # The data mounts not given back with `--photos` (a `-v` folder, a named volume):
     # kept, never removed by `mh`, so removing the last `--photos` still leaves photos.
     fixed: int = 0
@@ -93,6 +95,7 @@ def kept_run(script: LauncherScript) -> KeptRun:
         ),
         image=image,
         pullable=image == PUBLISHED_IMAGE,
+        handed=hand_over(shell, script.tools[TOOL_KINDS.index(MountKind.CACHE)].point),
         fixed=len(script.data) - len(photos),
         backups=(
             *(quoted(volume.host, shell) for volume in script.backups),

@@ -105,10 +105,10 @@ docker run --rm -it `
   instead of its text (*Nothing to undo yet.*). *History and undo* shows the run still undoable
   (of the last 7 days, or the newest one) and the quarantine run by run; *Settings* your folders, the update, Windows, the local AI,
   privacy, the advanced actions and *About*.
-- **What the page already shows stays in the console**: your folders (each found or not, the
-  quarantine of each drive) are in *Your folders* of the sidebar, on every page that wears it,
-  and of *Settings*, so the page
-  does not offer `mh folders`; nor `mh home`, `mh status`, `mh menu` (this page itself), nor
+- **Your folders, a disk not plugged in included**: *Settings*, *See your folders* shows what
+  `mh folders` prints ([what `mh` saw, and when](launcher.md#change-your-folders-mh-folders)).
+  *Your folders* of the sidebar lists only those this page can read.
+- **What the page already shows stays in the console**: the page does not offer `mh home`, `mh status`, `mh menu` (this page itself), nor
   `mh open` and `mh reports` (the page's *Every report* link opens the same index, always
   current). `mh menu` and `mh --help` keep them.
 

@@ -99,6 +99,16 @@ def test_the_setting_on_serves_an_original_photo_and_video(name: str) -> None:
 
 
 @pytest.mark.parametrize("originals", [False, True])
+def test_the_folders_of_the_pc_never_reach_a_phone(*, originals: bool) -> None:
+    """0813: the host paths `mh` handed stay on the PC, the phone paired or not."""
+    app, fake = _app(originals=originals)
+    refused = _ask(app, "/console/folders/")
+    assert refused.status == HTTPStatus.FORBIDDEN
+    _ask(app, "/console/folders/", ("GET", False))
+    assert not fake.seen  # never passed to the home page, which holds the list
+
+
+@pytest.mark.parametrize("originals", [False, True])
 def test_a_phone_never_starts_the_audit(*, originals: bool) -> None:
     """0427: the audit follows a change made on the PC; its progress is still read."""
     app, fake = _app(originals=originals)

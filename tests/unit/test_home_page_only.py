@@ -17,13 +17,11 @@ if TYPE_CHECKING:
 
     import pytest
 
-_CONSOLE_ONLY: Final = frozenset(
-    {"folders", "home", "status", "menu", "open", "reports"}
-)
+_CONSOLE_ONLY: Final = frozenset({"home", "status", "menu", "open", "reports"})
 
 
-def test_the_six_steps_are_marked_console_only() -> None:
-    """Exactly the six steps the page repeats carry `web=False`."""
+def test_the_five_steps_are_marked_console_only() -> None:
+    """Exactly the five steps the page repeats carry `web=False` (0813: not folders)."""
     hidden = {step.name for step in full_catalog().steps if not step.web}
     assert hidden == _CONSOLE_ONLY
 

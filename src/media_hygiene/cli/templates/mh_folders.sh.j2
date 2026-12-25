@@ -69,15 +69,55 @@ _{{ f }}_list() {
 # A quarantine is made by the first clean: missing on a disk that is there (a WSL
 # /mnt/<drive>, else /), it is not "not found" (review of 2026-10-16).
 _{{ f }}_state() {
+    case "$(_{{ f }}_known "$@")" in
+        {{ kept.handed.states.FOUND.value }}) printf '    %s: %s\n' "$1" "{{ update.found }}" ;;
+        {{ kept.handed.states.UNBORN.value }}) printf '    %s: %s\n' "$1" "{{ update.unborn }}" ;;
+        *) printf '    %s: %s\n' "$1" "{{ update.absent }}" ;;
+    esac
+}
+
+# The state of a folder in one word, the same for `{{ f }} folders` and for the page (0813).
+_{{ f }}_known() {
     local root=/
     [[ "$1" =~ ^(/mnt/[a-zA-Z])(/|$) ]] && root="${BASH_REMATCH[1]}"
     if [[ -d "$1" ]]; then
-        printf '    %s: %s\n' "$1" "{{ update.found }}"
+        printf '{{ kept.handed.states.FOUND.value }}'
     elif [[ "${2:-}" == quarantine && -d "$root" ]]; then
-        printf '    %s: %s\n' "$1" "{{ update.unborn }}"
+        printf '{{ kept.handed.states.UNBORN.value }}'
     else
-        printf '    %s: %s\n' "$1" "{{ update.absent }}"
+        printf '{{ kept.handed.states.ABSENT.value }}'
     fi
+}
+
+# Folders and their states as a JSON list: `quarantine` or nothing first, then the folders.
+_{{ f }}_json() {
+    local kind="$1" folder text comma=""
+    shift
+    printf '['
+    for folder in "$@"; do
+        text="${folder//\\/\\\\}"
+        text="${text//\"/\\\"}"
+        text="${text//$'\n'/\\n}"
+        text="${text//$'\t'/\\t}"
+        printf '%s{"path": "%s", "state": "%s"}' "$comma" "$text" "$(_{{ f }}_known "$folder" "$kind")"
+        comma=", "
+    done
+    printf ']'
+}
+
+# The folders of this very file and their states, for the page of the home server (0813): the
+# container does not see a disk not plugged in. Host paths only, in a folder mounted read-only
+# in the cache; the file is written beside, then moved into place. A failure never stops
+# the page, which says it.
+_{{ f }}_hand() {
+    local file="{{ kept.handed.host }}/{{ kept.handed.name }}"
+    mkdir -p "{{ kept.handed.host }}" 2>/dev/null || return 1
+    {
+        printf '{"version": {{ kept.handed.version }}, "checked": "%s",\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        printf '"photos": %s,\n' "$(_{{ f }}_json "" {{ kept.shown | join(" ") }})"
+        printf '"backups": %s,\n' "$(_{{ f }}_json "" {{ kept.backups | join(" ") }})"
+        printf '"quarantines": %s}\n' "$(_{{ f }}_json quarantine {{ kept.quarantine }}{% for volume in script.drives %} "{{ volume.host }}"{% endfor %})"
+    } 2>/dev/null > "$file.new" && mv -f "$file.new" "$file" 2>/dev/null
 }
 
 # Run `launcher` again with these --photos and --backup folders, into a file beside this one; it
@@ -100,6 +140,7 @@ _{{ f }}_rewrite() {
     # shellcheck disable=SC1090  # the file just written
     source "$file"
     if [[ -n "$quiet" ]]; then return 0; fi
+    _{{ f }}_hand || true  # a home page open meanwhile lists the new folders (0813)
     path="$file"
     printf '%s\n' "{{ host.texts.saved }}"
     _{{ f }}_list

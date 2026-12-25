@@ -139,6 +139,8 @@
 {% for volume in script.backups %}
     if [[ -z "${_{{ function }}_detach:-}" || "{{ volume.host }}" != /* || -d "{{ volume.host }}" ]]; then data+=(-v "{{ volume.host }}:{{ volume.point.as_posix() }}:ro"); fi
 {% endfor %}
+    # The home page lists every folder, a disk not plugged in included: `{{ function }}` alone knows them (0813).
+    if [[ "$command" == home ]] && _{{ function }}_hand; then data+=(-v "{{ kept.handed.host }}:{{ kept.handed.point }}:ro"); fi
     if [[ -n "$long" ]]; then
         read -r -a awake <<< "$(_{{ function }}_awake "$command")"
         _{{ function }}_title "{{ function }} $command..."

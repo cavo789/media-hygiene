@@ -49,13 +49,14 @@ function global:_{{ f }}_nas_volume([string]$unc, [string]$address, [string]$sha
 
 # The NAS backups of one command: their -v and --backup options, the volumes to remove.
 function global:_{{ f }}_nas_mount([string]$command) {
-    $made = @{ mounts = @(); backups = @(); volumes = @() }
+    $made = @{ mounts = @(); backups = @(); volumes = @(); shares = @() }
 {% for share in script.nas %}
     $unc = '{{ share.unc }}'
     $volume = _{{ f }}_nas_volume $unc '{{ share.host }}' '{{ share.share }}' (_{{ f }}_nas_credential $unc '{{ share.credential }}')
     if ($volume) {
         $made.mounts += '-v', "${volume}:{{ share.point.as_posix() }}:ro"
         $made.volumes += $volume
+        $made.shares += $unc
         if ($command -in @({{ listed(script.commands.backups) }})) { $made.backups += '--backup', $unc }
     }
 {% endfor %}
