@@ -3,7 +3,7 @@
 A phone installs an app (0432) only from a secure page. `mh --lan` mounts a folder of
 the user's home as `/lan` (`Locations.lan_dir`, never `/config`, never `/cache`: a cache
 restored would force installing the authority again on every phone). The first time,
-an authority is created there (`lan_authority`: home addresses only, 0680); a server
+an authority is created there (`lan_authority`: limited addresses, 0680); a server
 certificate signed by it names the PC's address. When the address changes, only the
 server certificate is issued again: the phones keep trusting the authority, which is
 renewed only when the user asks on the PC (`renew_authority`). `openssl`, already in the
@@ -45,7 +45,7 @@ def certificates(folder: Path, address: str) -> bool:
 
     Returns:
         True when both are there; False without the folder, when `openssl` failed, or
-        for an address the authority may not vouch for.
+        for an address that is not of a home network.
     """
     try:
         remove_replaced(folder)  # a renewal cut short

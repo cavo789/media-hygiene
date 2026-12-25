@@ -30,7 +30,7 @@ def authority_shown(lan: LanAccess) -> dict[str, object]:
         lan: The run's access.
 
     Returns:
-        `authority`: its `id`, `limited` (home addresses only), `ends` (a date) and
+        `authority`: its `id`, `limited` (home and Tailscale only), `ends` (a date) and
         `leftover` (a former key could not be deleted); `renew`: where to ask. Nothing
         without HTTPS.
     """

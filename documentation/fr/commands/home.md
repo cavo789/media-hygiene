@@ -387,9 +387,12 @@ télé ne peut pas installer de certificat.
 Installer une autorité de certification sur un téléphone est un acte de confiance : le téléphone
 accepte alors toute page signée par elle. Celle que `mh` crée est donc limitée :
 
-- **des adresses du domicile seulement** (`10.x`, `172.16–31.x`, `192.168.x`), jamais le nom d'un
-  site web : qui volerait sa clé pourrait imiter une page de votre réseau domestique, pas votre
-  banque ;
+- **des adresses du domicile et de Tailscale seulement** (`10.x`, `172.16–31.x`, `192.168.x`, et
+  `100.64–127.x`), jamais le nom d'un site web : qui volerait sa clé pourrait imiter une page de
+  votre réseau domestique ou de votre réseau Tailscale, pas votre banque. Tailscale est un réseau
+  privé entre vos propres appareils ; ses adresses y sont pour que vos téléphones n'aient pas
+  besoin d'un autre certificat si `mh` le prend en charge un jour. Aujourd'hui, `mh` **n'ouvre
+  pas** sa page sur ces adresses ;
 - **cinq ans** ; la carte du PC et la page du téléphone donnent la date ;
 - la clé de ce que le téléphone installe (`ca.crt`) n'est **gardée nulle part** : elle signe une
   fois, en mémoire. La clé qui signe la page, `issuer.key`, reste dans

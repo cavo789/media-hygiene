@@ -356,8 +356,11 @@ certificate.
 Installing a certificate authority on a phone is an act of trust: the phone then accepts every
 page signed by it. So the one `mh` makes is limited:
 
-- **home addresses only** (`10.x`, `172.16–31.x`, `192.168.x`), never a website's name: whoever
-  stole its key could imitate a page of your home network, not your bank;
+- **home and Tailscale addresses only** (`10.x`, `172.16–31.x`, `192.168.x`, and `100.64–127.x`),
+  never a website's name: whoever stole its key could imitate a page of your home network or of
+  your Tailscale network, not your bank. Tailscale is a private network between your own devices;
+  its addresses are there so that your phones need no other certificate if `mh` supports it one
+  day. Today `mh` **does not open** its page on them;
 - **five years**; the PC's card and the phone's page give the date;
 - the key of what the phone installs (`ca.crt`) is **kept nowhere**: it signs once, in memory. The
   key that signs the page, `issuer.key`, stays in `C:\Users\<you>\media-hygiene\lan\authority-1\`.

@@ -1,4 +1,4 @@
-"""Make an authority limited to home addresses, in a draft put in use whole (0680).
+"""Make an authority limited to private networks, in a draft put in use whole (0680).
 
 `lan_authority` says why there is a root without a key and an issuer below it.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import shutil
 from typing import TYPE_CHECKING, Final
 
-from media_hygiene.review.lan_address import HOME_NETWORKS
+from media_hygiene.review.lan_address import VOUCHED_NETWORKS
 from media_hygiene.review.lan_authority import (
     CA_CERT,
     ISSUER_CERT,
@@ -24,14 +24,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 CA_NAME: Final = "Media Hygiene (this PC)"
-ISSUER_NAME: Final = "Media Hygiene (home addresses only)"
+ISSUER_NAME: Final = "Media Hygiene (home and Tailscale only)"
 CA_DAYS: Final = 1825  # five years; the PC's card and the phone's page say the end
 DRAFT: Final = ".authority.new"
 # One DNS name that never exists (RFC 2606) is permitted: every other one is refused.
 # With addresses alone, RFC 5280 would leave the DNS names free.
 _NO_NAME: Final = "media-hygiene.invalid"
 LIMITS: Final = "nameConstraints=critical," + ",".join(
-    [f"permitted;IP:{n.network_address}/{n.netmask}" for n in HOME_NETWORKS]
+    [f"permitted;IP:{n.network_address}/{n.netmask}" for n in VOUCHED_NETWORKS]
     + [f"permitted;DNS:{_NO_NAME}"]
 )
 _SIGNS: Final = ("-addext", "keyUsage=critical,keyCertSign,cRLSign")

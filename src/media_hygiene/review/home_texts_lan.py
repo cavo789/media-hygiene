@@ -108,13 +108,13 @@ def lan_certificate_texts() -> dict[str, str]:
     """
     return {
         "lanCaLimited": _(
-            "🔒 The phones' certificate vouches for home addresses only, never a "
-            "website. Until {date}."
+            "🔒 The phones' certificate vouches for home and Tailscale "
+            "addresses only, never a website. Until {date}."
         ),
         "lanCaFormer": _(
             "⚠ The phones' certificate was made by an earlier version: whoever stole "
             "its key could imitate any website to your phones, until {date}. A renewed "
-            "one vouches for home addresses only."
+            "one vouches for home and Tailscale addresses only."
         ),
         "lanCaLeftover": _(
             "⚠ The former key could not be deleted: delete the file ca.key of the "
