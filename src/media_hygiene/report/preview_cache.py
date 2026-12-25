@@ -5,7 +5,8 @@ pixels and the way previews are made (`_VERSION`): a file changed since gets a n
 one. Written under a temporary name, then renamed, so a crash never leaves half a
 JPEG. A picture that cannot be decoded is kept as an empty file for a day: a read that
 failed for a moment (a share busy, a file still being copied) raises what a damaged
-picture raises, so the marker is not trusted for good. A cache folder that cannot be
+picture raises, so the marker is not trusted for good, nor in its first seconds (the
+page's second try, 0313). A cache folder that cannot be
 written only means the preview is rendered again next time. Without a persistent
 `/cache`, nothing is kept.
 """
@@ -44,6 +45,8 @@ _PARTIAL: Final = ".part"
 _TRIMMED_SHARE: Final = 0.8
 # An empty preview (no picture) is believed this long, then the picture is tried again.
 FAILED_RETRY_S: Final = 24 * 3600
+# But not at once: a page asks a failed picture again after a moment (0313).
+FAILED_DOUBT_S: Final = 10.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,16 +88,17 @@ def render_kept(edge: int, folder: Path | None, source: Path) -> bytes | None:
     Returns:
         The JPEG bytes, or None when the picture cannot be decoded.
     """
-    return cached_preview(PreviewJob(source, edge, folder))
+    return cached_preview(PreviewJob(source, edge, folder), doubting=True)
 
 
-def cached_preview(job: PreviewJob) -> bytes | None:
+def cached_preview(job: PreviewJob, *, doubting: bool = False) -> bytes | None:
     """Read the preview from the cache, or render it and keep it there.
 
     Runs in a worker process.
 
     Args:
         job: The picture, the size and the cache folder.
+        doubting: Try again a picture that failed a moment ago (a served page).
 
     Returns:
         The JPEG bytes, or None when the picture cannot be decoded.
@@ -111,7 +115,13 @@ def cached_preview(job: PreviewJob) -> bytes | None:
         if kept:
             os.utime(target)  # used now: trimmed last
             return kept
-        if time.time() - target.stat().st_mtime < FAILED_RETRY_S:
+        age = time.time() - target.stat().st_mtime
+        if doubting and age < FAILED_DOUBT_S:  # once more; the marker keeps its time
+            image = jpeg_preview(job.source, job.edge)
+            if image:
+                keep_preview(target, image)
+            return image
+        if age < FAILED_RETRY_S:
             return None  # empty: this version could not be shown lately
     image = jpeg_preview(job.source, job.edge)
     keep_preview(target, image or b"")

@@ -1,0 +1,28 @@
+{# The picture of a tile, on every page of photos to pick (0313): asked again once after a
+   short delay when it fails (a share busy, a server that starts), then its icon, whose
+   tooltip says why; mh's window names the file (`review/preview_failure.py`).
+   Included by `pick_grid.js.j2`. #}
+const PICTURE_RETRY_MS = 1500;
+const PICTURE_FAILED = {{ _("The PC's copy could not be read, twice: the window of mh says why.") | tojson }};
+
+// A tile without a picture: an icon or a few words, and why in its tooltip.
+function noPicture(text, why) {
+  const node = element("div", "empty", text);
+  if (why) node.title = why;
+  return node;
+}
+
+function cardPicture(src, name, text = "📷") {
+  const picture = element("img");
+  let again = false;
+  picture.loading = "lazy";
+  picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
+  picture.alt = name;
+  picture.src = src;
+  picture.addEventListener("error", () => {
+    if (again) { picture.replaceWith(noPicture(text, PICTURE_FAILED)); return; }
+    again = true;
+    window.setTimeout(() => { picture.src = src; }, PICTURE_RETRY_MS);
+  });
+  return picture;
+}

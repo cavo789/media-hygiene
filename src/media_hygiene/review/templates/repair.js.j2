@@ -18,14 +18,7 @@ function listing() {
 }
 
 function picture(src, name) {
-  if (!src) return element("div", "empty", "∅");
-  const image = element("img");
-  image.loading = "lazy";
-  image.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-  image.alt = name;
-  image.src = src;
-  image.addEventListener("error", () => image.replaceWith(element("div", "empty", "📷")));
-  return image;
+  return src ? cardPicture(src, name) : noPicture("∅");
 }
 
 function card(file, index) {

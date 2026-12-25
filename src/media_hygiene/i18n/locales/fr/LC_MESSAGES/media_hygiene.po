@@ -6966,6 +6966,9 @@ msgstr "Aucun classeur de classify dans /reports."
 msgid "No config.toml created: the container cannot write to {folder}."
 msgstr "Aucun config.toml créé : le conteneur ne peut pas écrire dans {folder}."
 
+msgid "No copy of it is left on the PC to show."
+msgstr "Il n'en reste pas de copie à montrer sur le PC."
+
 msgid "No damaged file known. 🔒 Nothing was changed."
 msgstr "Aucun fichier abîmé connu. 🔒 Rien n'a été modifié."
 
@@ -11788,6 +11791,11 @@ msgid ""
 msgstr ""
 "Le PC lance le diaporama ; la télé l'ouvre à son favori, ce téléphone "
 "devient la télécommande."
+
+msgid "The PC's copy could not be read, twice: the window of mh says why."
+msgstr ""
+"La copie du PC n'a pas pu être lue, à deux reprises : la fenêtre de mh dit "
+"pourquoi."
 
 msgid "The TV is paired: it shows the photo now."
 msgstr "La télé est appairée : elle montre la photo maintenant."
@@ -17193,9 +17201,6 @@ msgstr "aucune photo de cet appareil n'a été prise à ces dates"
 #, python-brace-format
 msgid "no photo of {name} is ticked"
 msgstr "aucune photo de {name} n'est cochée"
-
-msgid "no preview"
-msgstr "pas d'aperçu"
 
 msgid "no preview kept"
 msgstr "pas d'aperçu gardé"

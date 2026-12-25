@@ -11,6 +11,7 @@ from media_hygiene.report.preview_cache import PreviewPool
 from media_hygiene.report.thumbnails import REVIEW_EDGE
 from media_hygiene.review.http import ContentType, Response
 from media_hygiene.review.originals import original_response
+from media_hygiene.review.preview_failure import say_not_shown
 from media_hygiene.review.respond import IMMUTABLE_S
 from media_hygiene.review.slow_log import Laps, timed_call
 from media_hygiene.review.versioned import kept_for_good
@@ -90,6 +91,7 @@ class Pictures:
         laps.steps += [("queue", laps.since() - worked), ("render", worked)]
         laps.said()
         if image is None:
+            await say_not_shown(photo.path)
             return Response(HTTPStatus.NOT_FOUND)
         if tag and (await asyncio.to_thread(still_this_version, photo)) is True:
             return Response(HTTPStatus.OK, image, ContentType.JPEG, max_age=IMMUTABLE_S)

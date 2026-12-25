@@ -14,6 +14,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
+from urllib.parse import urljoin, urlsplit
 
 from media_hygiene.review.apply_api import ApplyStep
 from media_hygiene.review.ending import Ending
@@ -124,6 +125,20 @@ def test_served_with_the_slideshow_the_way_home_and_apply(
         assert b'"/api/state"' not in page.body  # relative: answered under /phone/
         state = json.loads(phone.call("GET", "/api/state").body)
         assert [tile["name"] for tile in state["tiles"]] == ["IMG_0.jpg", "IMG_1.jpg"]
+
+
+def test_the_tiles_pictures_answer_under_the_prefix(tmp_path: Path) -> None:
+    """0313: a tile's picture and original, resolved from `/phone/` as by a browser."""
+    for phone in _phone(tmp_path):
+        phone.ask_mh()
+        phone.call("GET", "/")
+        for tile in json.loads(phone.call("GET", "/api/state").body)["tiles"]:
+            for address in (tile["preview"], tile["original"]):
+                path = urlsplit(urljoin(f"http://pc{PHONE_PAGE}", address)).path
+                assert path.startswith(PHONE_PAGE), address
+                shown = phone.call("GET", path.removeprefix("/phone"))
+                assert shown.status is HTTPStatus.OK
+                assert shown.body.startswith(b"\xff\xd8") or shown.part is not None
 
 
 def test_on_the_tv_shows_the_tiles_chosen(tmp_path: Path) -> None:

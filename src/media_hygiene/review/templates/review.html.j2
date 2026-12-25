@@ -350,10 +350,7 @@ pickMoves = false;      // ←/→/Space change the series, ↑/↓ move the fra
     const state = shotState(item, shot, rank);
     const figure = document.createElement("figure");
     figure.className = "shot " + state.css;
-    const image = document.createElement("img");
-    image.src = shot.preview;
-    image.alt = shot.name;
-    image.draggable = false; // a drag draws a rectangle (pick_band.js.j2)
+    const image = cardPicture(shot.preview, shot.name);
     const text = shot.best && state.css !== "suggested" ? state.text + " · " + sharpestOf(shot) : state.text;
     const name = line("strong", shot.name);
     const caption = document.createElement("figcaption");

@@ -24,13 +24,8 @@ function card(file, index) {
   const tile = tiles[index];
   const node = element("article");
   const frame = element("div", "turned");
-  const image = element("img");
-  image.loading = "lazy";
-  image.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-  image.alt = tile.name;
-  image.src = tile.preview;
+  const image = cardPicture(tile.preview, tile.name);
   image.style.transform = `rotate(${tile.turn}deg)`;
-  image.addEventListener("error", () => image.replaceWith(element("div", "empty", "📷")));
   frame.append(image);
   const meta = element("div", "meta");
   meta.append(

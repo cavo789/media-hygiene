@@ -368,6 +368,7 @@ async function toTv(button, here = false) {
   const page = here ? state.screen : state.page;
   if (remote) remote.location = page; else window.location = page;
 }
+{% include "pick_picture.js.j2" %}
 {% include "pick_slideshow.js.j2" %}
 {% include "pick_bar_panel.js.j2" %}
 {% include "tile_view.js.j2" %}

@@ -200,6 +200,10 @@ of the left column:
   <date>: it is nowhere else. Deleted from the phone, it is lost for good* (a purge older than
   this version gives no date: *purged since*).
 
+A tile left with 📷 has no picture to show: hold the mouse over it to read why. When the PC's copy
+could not be read, the page has already asked for it twice, and the window of `mh` names the file and
+the reason (*No preview of …*).
+
 A ticked file carries a red *🗑️ leaves the phone* label. To change what is ticked, the page works
 as [the folders of `library`](library.md#walk-through-your-folders):
 

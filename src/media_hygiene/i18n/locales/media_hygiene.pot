@@ -5797,6 +5797,9 @@ msgstr ""
 msgid "No config.toml created: the container cannot write to {folder}."
 msgstr ""
 
+msgid "No copy of it is left on the PC to show."
+msgstr ""
+
 msgid "No damaged file known. 🔒 Nothing was changed."
 msgstr ""
 
@@ -9873,6 +9876,9 @@ msgstr ""
 msgid ""
 "The PC starts the show; the TV opens it at its bookmark, this phone "
 "becomes the remote."
+msgstr ""
+
+msgid "The PC's copy could not be read, twice: the window of mh says why."
 msgstr ""
 
 msgid "The TV is paired: it shows the photo now."
@@ -14420,9 +14426,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "no photo of {name} is ticked"
-msgstr ""
-
-msgid "no preview"
 msgstr ""
 
 msgid "no preview kept"

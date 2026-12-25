@@ -11,6 +11,7 @@ from media_hygiene.report.preview_cache import (
     FAILED_RETRY_S,
     PreviewJob,
     cached_preview,
+    render_kept,
     trim_previews,
 )
 
@@ -90,6 +91,25 @@ def test_a_failure_is_tried_again_a_day_later(tmp_path: Path) -> None:
     image = cached_preview(job)
     assert image is not None
     assert kept.read_bytes() == image
+
+
+def test_a_failure_of_a_moment_is_tried_again_at_once(tmp_path: Path) -> None:
+    """The page's second try (0313) finds the picture; a bad one keeps its marker."""
+    folder = tmp_path / "previews"
+    job = PreviewJob(photo(tmp_path), _EDGE, folder)
+    cached_preview(job)
+    (kept,) = folder.iterdir()
+    kept.write_bytes(b"")
+    image = render_kept(_EDGE, folder, job.source)
+    assert image is not None
+    assert kept.read_bytes() == image
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"not a picture")
+    assert render_kept(_EDGE, folder, video) is None
+    (marker,) = (path for path in folder.iterdir() if path != kept)
+    first = marker.stat().st_mtime_ns
+    assert render_kept(_EDGE, folder, video) is None
+    assert marker.stat().st_mtime_ns == first  # its day is not started again
 
 
 def test_trimmed_least_recently_used_first(tmp_path: Path) -> None:
