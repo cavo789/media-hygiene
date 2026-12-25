@@ -1651,6 +1651,13 @@ msgstr "Et refaire la page qui les rassemble tous."
 msgid "Android"
 msgstr "Android"
 
+msgid ""
+"Android: Settings, search for User certificates (or Trusted credentials >"
+" User), remove Media Hygiene (this PC)."
+msgstr ""
+"Android : Paramètres, cherchez Certificats utilisateur (ou Identifiants "
+"de confiance > Utilisateur), supprimez Media Hygiene (this PC)."
+
 msgid "Animals"
 msgstr "Animaux"
 
@@ -2138,6 +2145,13 @@ msgstr "Catégories"
 
 msgid "Category"
 msgstr "Catégorie"
+
+msgid ""
+"Certificate renewed, read back from the disk: now install it on each "
+"phone."
+msgstr ""
+"Certificat renouvelé, relu depuis le disque : installez-le maintenant sur"
+" chaque téléphone."
 
 msgid ""
 "Chains the steps without showing the files; each names its page before it"
@@ -3493,6 +3507,14 @@ msgid ""
 msgstr ""
 "Chacun a d'abord été prouvé sur le PC par son contenu : dans votre "
 "photothèque, dans le dossier de l'import, ou mis de côté avant."
+
+msgid ""
+"Each phone must install the new certificate: until then, its browser "
+"shows a warning instead of this page. The phones stay paired."
+msgstr ""
+"Chaque téléphone devra installer le nouveau certificat : d'ici là, son "
+"navigateur affiche un avertissement à la place de cette page. Les "
+"téléphones restent appairés."
 
 msgid "Each photo"
 msgstr "Chaque photo"
@@ -7648,6 +7670,9 @@ msgstr "Pas ouverte par mh ? Tapez la commande vous-même ; cette page est ferm�
 msgid "Not readable"
 msgstr "Illisible"
 
+msgid "Not renewed: the phones' certificate stays as it was."
+msgstr "Pas renouvelé : le certificat des téléphones reste tel quel."
+
 #, python-brace-format
 msgid "Not restored: {reasons}"
 msgstr "Pas remis : {reasons}"
@@ -8283,13 +8308,11 @@ msgstr ""
 "demander."
 
 msgid ""
-"Once per phone: install the certificate of Media Hygiene on this PC. The "
-"phone then trusts the page of your PC, and only it. Nothing goes to the "
-"internet."
+"Once per phone: install the certificate of Media Hygiene on this PC. "
+"Nothing goes to the internet."
 msgstr ""
 "Une fois par téléphone : installez le certificat de Média Hygiène de ce "
-"PC. Le téléphone fait alors confiance à la page de votre PC, et à elle "
-"seule. Rien ne part sur internet."
+"PC. Rien ne part sur internet."
 
 msgid ""
 "Once per video: a few frames are decoded and hashed, to find the same "
@@ -9789,6 +9812,9 @@ msgstr ""
 #, python-brace-format
 msgid "Renames not seen made: {count}. Type mh push again."
 msgstr "Renommages non constatés : {count}. Tapez mh push à nouveau."
+
+msgid "Renew the certificate"
+msgstr "Renouveler le certificat"
 
 #, python-brace-format
 msgid "Replacing a duplicate copy by a link to the kept file: {path}"
@@ -11794,8 +11820,8 @@ msgstr ""
 
 msgid "The PC's copy could not be read, twice: the window of mh says why."
 msgstr ""
-"La copie du PC n'a pas pu être lue, à deux reprises : la fenêtre de mh dit "
-"pourquoi."
+"La copie du PC n'a pas pu être lue, à deux reprises : la fenêtre de mh "
+"dit pourquoi."
 
 msgid "The TV is paired: it shows the photo now."
 msgstr "La télé est appairée : elle montre la photo maintenant."
@@ -13722,6 +13748,10 @@ msgstr ""
 msgid "Their size, their quality, and whether they keep the GPS position."
 msgstr "Leur taille, leur qualité, et si elles gardent la position GPS."
 
+#, python-brace-format
+msgid "Then install the new one on each phone, from {url}"
+msgstr "Installez ensuite le nouveau sur chaque téléphone, depuis {url}"
+
 msgid ""
 "Then look for faces in the photos not looked at yet (as 'people' does), "
 "after saying how long it takes and asking."
@@ -14863,6 +14893,27 @@ msgstr "Ce qu'a fait chaque exécution"
 msgid "What is left stays in the quarantine; run 'purge' again later."
 msgstr "Ce qui reste demeure en quarantaine ; relancez 'purge' plus tard."
 
+#, python-brace-format
+msgid ""
+"What it means: this phone then trusts every certificate this PC signs, "
+"until {date}. Made by an earlier version, it is not limited to your home:"
+" it can be renewed on the PC, before you install it."
+msgstr ""
+"Ce que cela signifie : ce téléphone fait alors confiance à tout "
+"certificat signé par ce PC, jusqu'au {date}. Créé par une version "
+"précédente, il n'est pas limité à votre domicile : il peut être renouvelé"
+" sur le PC, avant de l'installer."
+
+#, python-brace-format
+msgid ""
+"What it means: this phone then trusts the pages of your PC, at addresses "
+"of a home network only (10.x, 172.16-31.x, 192.168.x), never a website. "
+"Until {date}."
+msgstr ""
+"Ce que cela signifie : ce téléphone fait alors confiance aux pages de "
+"votre PC, à des adresses de réseau domestique seulement (10.x, "
+"172.16-31.x, 192.168.x), jamais à un site web. Jusqu'au {date}."
+
 msgid "What next:"
 msgstr "Et maintenant :"
 
@@ -15407,6 +15458,9 @@ msgstr "Oui, tous les oublier"
 #, python-brace-format
 msgid "Yes, it is {name}"
 msgstr "Oui, c'est {name}"
+
+msgid "Yes, renew it"
+msgstr "Oui, le renouveler"
 
 #, python-brace-format
 msgid "Yes, this face is {name}"
@@ -16490,6 +16544,13 @@ msgstr "comment faire"
 
 msgid "iPhone, iPad"
 msgstr "iPhone, iPad"
+
+msgid ""
+"iPhone, iPad: Settings > General > VPN and device management, remove the "
+"profile Media Hygiene (this PC)."
+msgstr ""
+"iPhone, iPad : Réglages > Général > VPN et gestion de l'appareil, "
+"supprimez le profil Media Hygiene (this PC)."
 
 msgid "if the cache is ever lost: mh restore."
 msgstr "si le cache est un jour perdu : mh restore."
@@ -22062,6 +22123,25 @@ msgstr "◀ Masquer le panneau"
 msgid "⚙ Settings"
 msgstr "⚙ Réglages"
 
+msgid ""
+"⚠ The former key could not be deleted: delete the file ca.key of the "
+"folder media-hygiene\\lan, or the authority folder with the lower number."
+msgstr ""
+"⚠ L'ancienne clé n'a pas pu être supprimée : supprimez le fichier ca.key "
+"du dossier media-hygiene\\lan, ou le dossier authority au plus petit "
+"numéro."
+
+#, python-brace-format
+msgid ""
+"⚠ The phones' certificate was made by an earlier version: whoever stole "
+"its key could imitate any website to your phones, until {date}. A renewed"
+" one vouches for home addresses only."
+msgstr ""
+"⚠ Le certificat des téléphones a été créé par une version précédente : "
+"qui volerait sa clé pourrait imiter n'importe quel site web auprès de vos"
+" téléphones, jusqu'au {date}. Une fois renouvelé, il ne vaut que pour des"
+" adresses du domicile."
+
 #, python-brace-format
 msgid "⚠ {count} wrong codes from {address} at {time}"
 msgstr "⚠ {count} codes erronés depuis {address} à {time}"
@@ -22409,6 +22489,14 @@ msgid "🔒 The phone is only read: nothing on it is deleted, moved or renamed."
 msgstr ""
 "🔒 Le téléphone est seulement lu : rien n'y est supprimé, déplacé ni "
 "renommé."
+
+#, python-brace-format
+msgid ""
+"🔒 The phones' certificate vouches for home addresses only, never a "
+"website. Until {date}."
+msgstr ""
+"🔒 Le certificat des téléphones ne vaut que pour des adresses du domicile,"
+" jamais pour un site web. Jusqu'au {date}."
 
 msgid ""
 "🔒 The sentence of the vision model sometimes describes intimate scenes; "

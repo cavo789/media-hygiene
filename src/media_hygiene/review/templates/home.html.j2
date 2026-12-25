@@ -103,6 +103,11 @@
           <ul class="lan-phones" id="lanNewList"></ul>
         </div>
         <p class="lan-line" id="lanCaLine" hidden>{{ texts.lanCa }} <strong class="lan-url" id="lanCa"></strong> <a id="lanCaHow" href="#" target="_blank" rel="noopener">{{ texts.lanCaHow }}</a></p>
+        <div id="lanAuthority" hidden>
+          <p class="lan-note" id="lanAuthorityNote"></p>
+          <p class="lan-note lan-problem" id="lanLeftover" hidden>{{ texts.lanCaLeftover }}</p>
+          <button type="button" id="lanRenew">{{ texts.lanRenew }}</button>
+        </div>
         <div id="lanPhones" hidden>
           <p class="lan-line">{{ texts.lanPhones }}</p>
           <p class="lan-note" id="lanExpired" hidden></p>
@@ -209,6 +214,7 @@
 {% include "home_tile_edit.js.j2" %}
 {% include "home_scope.js.j2" %}
 {% include "home_lan_switch.js.j2" %}
+{% include "home_lan_renew.js.j2" %}
 {% include "home_imports.js.j2" %}
   start();
 })();

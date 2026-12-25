@@ -56,6 +56,7 @@ def lan_pairing_texts() -> dict[str, str]:
         "lanNewTitle": _("Paired during this run"),
         "lanNewPaired": _("A new device is paired: {name} at {time}."),
         **lan_device_texts(),
+        **lan_certificate_texts(),
     }
 
 
@@ -96,4 +97,47 @@ def lan_device_texts() -> dict[str, str]:
         ),
         "lanForgetYes": _("Yes, forget them all"),
         "lanForgotAll": _("Every device is forgotten, read back from the disk."),
+    }
+
+
+def lan_certificate_texts() -> dict[str, str]:
+    """The texts of the phones' certificate on the PC's card (0680).
+
+    Returns:
+        By key, in the language in use.
+    """
+    return {
+        "lanCaLimited": _(
+            "🔒 The phones' certificate vouches for home addresses only, never a "
+            "website. Until {date}."
+        ),
+        "lanCaFormer": _(
+            "⚠ The phones' certificate was made by an earlier version: whoever stole "
+            "its key could imitate any website to your phones, until {date}. A renewed "
+            "one vouches for home addresses only."
+        ),
+        "lanCaLeftover": _(
+            "⚠ The former key could not be deleted: delete the file ca.key of the "
+            "folder media-hygiene\\lan, or the authority folder with the lower number."
+        ),
+        "lanRenew": _("Renew the certificate"),
+        "lanRenewSure": _(
+            "Each phone must install the new certificate: until then, its browser "
+            "shows a warning instead of this page. The phones stay paired."
+        ),
+        "lanRenewAndroid": _(
+            "Android: Settings, search for User certificates (or Trusted credentials > "
+            "User), remove Media Hygiene (this PC)."
+        ),
+        "lanRenewIphone": _(
+            "iPhone, iPad: Settings > General > VPN and device management, remove the "
+            "profile Media Hygiene (this PC)."
+        ),
+        "lanRenewThen": _("Then install the new one on each phone, from {url}"),
+        "lanRenewYes": _("Yes, renew it"),
+        "lanRenewed": _(
+            "Certificate renewed, read back from the disk: now install it on each "
+            "phone."
+        ),
+        "lanRenewFailed": _("Not renewed: the phones' certificate stays as it was."),
     }

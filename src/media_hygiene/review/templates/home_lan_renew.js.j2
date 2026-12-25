@@ -1,0 +1,26 @@
+// The phones' certificate (0680): what it vouches for and until when, as read from the disk;
+// renewed by a confirmed click on the PC only, the steps per phone said before.
+const lanAuthority = { lan: null, wired: false };
+function showAuthority(lan) {
+  lanAuthority.lan = lan;
+  const held = lan.authority;
+  $("#lanAuthority").hidden = !held;
+  if (!held) return;
+  $("#lanAuthorityNote").textContent = fill(held.limited ? T.lanCaLimited : T.lanCaFormer, { date: held.ends });
+  $("#lanAuthorityNote").classList.toggle("lan-problem", !held.limited);
+  $("#lanLeftover").hidden = !held.leftover;
+  if (lanAuthority.wired) return;
+  lanAuthority.wired = true;
+  $("#lanRenew").addEventListener("click", renewAuthority);
+}
+async function renewAuthority() {
+  const lan = lanAuthority.lan;
+  const lines = [T.lanRenewSure, T.lanRenewAndroid, T.lanRenewIphone, fill(T.lanRenewThen, { url: lan.ca })];
+  if (!await window.mhAsk({ title: T.lanRenew, lines, yes: T.lanRenewYes, danger: true })) return;
+  const button = $("#lanRenew");
+  button.disabled = true;
+  const reply = await post(lan.renew, { id: lan.authority.id }).catch(() => null);
+  button.disabled = false;
+  if (reply && reply.body && reply.body.authority) showAuthority({ ...lan, ...reply.body });
+  if (reply && reply.ok) toast(T.lanRenewed, "ok"); else toast(T.lanRenewFailed);
+}

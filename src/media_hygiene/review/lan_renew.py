@@ -1,0 +1,74 @@
+"""*Renew the certificate* on the PC's card of `mh --lan` (0680).
+
+The card says what the authority the phones installed may vouch for, and until when. It
+is renewed only here, by a click confirmed on the PC (`lan_pc`: the loopback only), as
+every phone must then install the new one: never silently, never from a phone.
+"""
+
+from __future__ import annotations
+
+import json
+from http import HTTPStatus
+from typing import TYPE_CHECKING, Final
+
+from media_hygiene.review.lan_authority import active_authority, remove_replaced
+from media_hygiene.review.lan_paths import LAN_PATH
+from media_hygiene.review.lan_tls import lan_folder, renew_authority
+from media_hygiene.review.serving import json_response, refused_post
+
+if TYPE_CHECKING:
+    from media_hygiene.review.http import Request, Response
+    from media_hygiene.review.lan import LanAccess
+
+RENEW_PATH: Final = f"{LAN_PATH}/renew"
+
+
+def authority_shown(lan: LanAccess) -> dict[str, object]:
+    """What the PC's card says of the authority, read from the disk.
+
+    Args:
+        lan: The run's access.
+
+    Returns:
+        `authority`: its `id`, `limited` (home addresses only), `ends` (a date) and
+        `leftover` (a former key could not be deleted); `renew`: where to ask. Nothing
+        without HTTPS.
+    """
+    folder = lan_folder() if lan.secure else None
+    authority = None if folder is None else active_authority(folder)
+    if folder is None or authority is None:
+        return {}
+    shown = {
+        "id": authority.fingerprint,
+        "limited": authority.limited,
+        "ends": authority.ends().date().isoformat(),
+        "leftover": not remove_replaced(folder),
+    }
+    return {"authority": shown, "renew": RENEW_PATH}
+
+
+def renew_answer(lan: LanAccess, request: Request) -> Response:
+    """Renew the authority the card shows, then what the disk holds.
+
+    Args:
+        lan: The run's access.
+        request: The `POST`, from the loopback: `{"id": …}`, the authority shown.
+
+    Returns:
+        `authority_shown`; 409 when another one is in use by now (a second click, an
+        old tab), 500 when the former one was kept, 400 for a bad body.
+    """
+    refused = refused_post(request)
+    if refused is not None:
+        return refused
+    try:
+        asked = json.loads(request.body)["id"]
+    except ValueError, KeyError, TypeError:
+        return json_response(HTTPStatus.BAD_REQUEST, {})
+    folder = lan_folder() if lan.secure else None
+    authority = None if folder is None else active_authority(folder)
+    if folder is None or authority is None or authority.fingerprint != asked:
+        return json_response(HTTPStatus.CONFLICT, authority_shown(lan))
+    if not renew_authority(folder, lan.address):
+        return json_response(HTTPStatus.INTERNAL_SERVER_ERROR, authority_shown(lan))
+    return json_response(HTTPStatus.OK, authority_shown(lan))

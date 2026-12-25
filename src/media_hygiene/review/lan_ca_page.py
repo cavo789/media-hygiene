@@ -2,7 +2,7 @@
 
 A phone that does not trust the PC's authority yet cannot open the HTTPS page. This
 door, published on `LAN_CA_PORT`, serves only the steps to install it and `ca.crt`
-(never `ca.key`); every other address goes on to the HTTPS page. Under the slideshow
+(never a key); every other address goes on to the HTTPS page. Under the slideshow
 it serves the TV's pages instead (`slideshow/tv_door`), the steps at `PHONE_STEPS`.
 """
 
@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.review.http import ContentType, Response
-from media_hygiene.review.lan_tls import CA_CERT
+from media_hygiene.review.lan_authority import active_authority
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -50,22 +50,38 @@ class CaDoor:
         if request.method != "GET":
             return Response(HTTPStatus.METHOD_NOT_ALLOWED)
         if request.path == CA_DOWNLOAD:
-            body = (self.folder / CA_CERT).read_bytes()
-            return Response(HTTPStatus.OK, body, ContentType.CA_CERT)
+            return _authority(self.folder)
         if self.screen is not None:  # the slideshow: every other path is the TV's
             if request.path == PHONE_STEPS:
-                return steps_page(self.secure_origin)
+                return steps_page(self.folder, self.secure_origin)
             return await self.screen(request)
         if request.path == _STEPS_PATH:
-            return steps_page(self.secure_origin)
+            return steps_page(self.folder, self.secure_origin)
         location = f"Location: {self.secure_origin}{request.path}"
         return Response(HTTPStatus.SEE_OTHER, headers=(location,))
 
 
-def steps_page(secure_origin: str) -> Response:
+def _authority(folder: Path) -> Response:
+    """What a phone installs.
+
+    Args:
+        folder: The `/lan` folder.
+
+    Returns:
+        `ca.crt` of the authority in use; 404 without one.
+    """
+    authority = active_authority(folder)
+    if authority is None:
+        return Response(HTTPStatus.NOT_FOUND)
+    body = authority.ca_cert.read_bytes()
+    return Response(HTTPStatus.OK, body, ContentType.CA_CERT)
+
+
+def steps_page(folder: Path, secure_origin: str) -> Response:
     """The steps to install the authority on Android and on an iPhone.
 
     Args:
+        folder: The `/lan` folder: what its authority may vouch for, and until when.
         secure_origin: The HTTPS page to go on to once it is installed.
 
     Returns:
@@ -74,5 +90,11 @@ def steps_page(secure_origin: str) -> Response:
     template = translated_environment(_PACKAGE, escaped=("html", "j2")).get_template(
         _TEMPLATE
     )
-    page = template.render(download=CA_DOWNLOAD, secure=f"{secure_origin}/")
+    authority = active_authority(folder)
+    page = template.render(
+        download=CA_DOWNLOAD,
+        secure=f"{secure_origin}/",
+        limited=authority is not None and authority.limited,
+        ends="" if authority is None else authority.ends().date().isoformat(),
+    )
     return Response(HTTPStatus.OK, page.encode(), ContentType.HTML)

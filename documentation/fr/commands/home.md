@@ -346,7 +346,7 @@ diaporama.
 | Charge | Un appareil garde au plus 48 connexions ouvertes, et les portes du réseau domestique 128 en tout ; au-delà, la connexion est fermée aussitôt et la carte du PC le dit (*⛔ 52 connexions refusées de 192.168.1.37 à 14:02*). Un téléphone qui charge une page de vignettes en utilise 6, une télé autant : ils n'atteignent jamais ces plafonds. Une requête y a 5 s pour envoyer ses premières lignes (30 s pour un contenu), un téléphone 10 s pour établir le HTTPS. La page du PC lui-même n'est jamais plafonnée. Sous Docker Desktop, tous les appareils peuvent apparaître sous une seule adresse (celle de la passerelle) : les 48 sont alors partagées entre eux, assez pour plusieurs téléphones et une télé à la fois. |
 | Où | L'adresse privée du PC seulement (`10.x`, `172.16–31.x`, `192.168.x`) : jamais toutes les interfaces, jamais Internet ; `mh` n'ouvre aucun port sur votre box. |
 | Comment | HTTPS (`https://192.168.1.20:8088`), signé par une autorité de certification que `mh` crée sur votre PC : le téléphone l'installe une fois (ci-dessous) ; le code et le cookie ne circulent jamais en clair. |
-| Gardé | `C:\Users\<vous>\media-hygiene\lan\` contient cette autorité et le certificat de la page (`ca.key` n'en sort jamais). Supprimé, `mh` en crée une nouvelle : réinstallez-la sur chaque téléphone. |
+| Gardé | `C:\Users\<vous>\media-hygiene\lan\` contient cette autorité et le certificat de la page ; ses clés n'en sortent jamais ([ce dont elle répond, comment la renouveler ou la révoquer](#le-certificat-des-téléphones--ce-dont-il-répond-le-renouveler-le-révoquer)). |
 | La fois suivante | Un téléphone appairé ouvre la page directement. La carte du PC liste les **téléphones appairés pour de bon** (Android, iPhone… et la date) avec **Oublier ce téléphone** : son cookie n'ouvre plus rien. `phones.json` (dans le dossier `lan`) ne garde qu'un hash du jeton de chaque téléphone. |
 | Qui est venu, et quand | Chaque appareil de la carte montre sa date de **dernière visite** et son adresse, et ses 30 derniers jours : **pages ouvertes** et **images vues** (des nombres seulement, jamais quelles photos ; `activity.json`, écrit toutes les quelques minutes et à l'arrêt de mh). Tapez un nom (*Téléphone de Léa*) puis **Renommer**. Un téléphone **pas vu depuis 90 jours** est oublié au démarrage suivant, et la carte dit lequel (les TV restent appairées pour de bon). **Oublier tous les appareils** demande d'abord dans une fenêtre de la page (Échap ou **Annuler** les gardent tous), puis oublie d'un coup téléphones et TV : chacun devra retaper un code. Un appareil oublié pendant qu'il est connecté est refusé à sa requête suivante. Si le dossier `lan` est restauré depuis une copie plus ancienne, sa liste s'applique dès lors ; un dossier neuf et vide veut dire appairer à nouveau. |
 
@@ -374,11 +374,52 @@ puis :
   VPN et gestion de l'appareil*, puis activez **Media Hygiene** dans *Réglages › Général ›
   Informations › Réglages des certificats*.
 
+La page dit, au-dessus du bouton, ce que signifie l'installer et jusqu'à quand il est valable.
+
 Touchez ensuite **C'est fait : ouvrir Média Hygiène**, et appairez avec le code comme plus haut.
 Quand l'adresse du PC change, `mh` signe pour elle un nouveau certificat avec la même autorité :
 rien à réinstaller. Demandez à votre box une **réservation DHCP** du PC pour garder la même
 adresse, et le favori du téléphone. Le [diaporama](slideshow.md) reste en HTTP simple : une
 télé ne peut pas installer de certificat.
+
+### Le certificat des téléphones : ce dont il répond, le renouveler, le révoquer
+
+Installer une autorité de certification sur un téléphone est un acte de confiance : le téléphone
+accepte alors toute page signée par elle. Celle que `mh` crée est donc limitée :
+
+- **des adresses du domicile seulement** (`10.x`, `172.16–31.x`, `192.168.x`), jamais le nom d'un
+  site web : qui volerait sa clé pourrait imiter une page de votre réseau domestique, pas votre
+  banque ;
+- **cinq ans** ; la carte du PC et la page du téléphone donnent la date ;
+- la clé de ce que le téléphone installe (`ca.crt`) n'est **gardée nulle part** : elle signe une
+  fois, en mémoire. La clé qui signe la page, `issuer.key`, reste dans
+  `C:\Users\<vous>\media-hygiene\lan\authority-1\`. Ni [`mh backup`](backup.md) ni
+  [`mh push`](push.md) ne la copient. Ne copiez pas vous-même le dossier `lan` sur un partage ou
+  dans un dossier synchronisé.
+
+**Créée par une version précédente (0.5 ou avant)**, l'autorité n'a pas cette limite et dure
+20 ans : qui aurait copié `ca.key` pourrait imiter n'importe quel site web auprès de vos
+téléphones. Elle continue de fonctionner, rien ne change tout seul, et la carte du PC le dit
+(*⚠ Le certificat des téléphones a été créé par une version précédente*).
+
+**La renouveler**, sur le PC seulement : **Renouveler le certificat** sur la carte *Sur votre
+téléphone*. Une question est posée d'abord, car chaque téléphone a ensuite besoin de son nouveau
+certificat (les téléphones restent appairés) :
+
+1. Sur le téléphone, supprimez l'ancien. **Android** : dans *Paramètres*, cherchez *Certificats
+   utilisateur* (ou *Identifiants de confiance › Utilisateur*), puis *Media Hygiene (this PC)* ›
+   *Supprimer*. **iPhone, iPad** : *Réglages › Général › VPN et gestion de l'appareil*, le profil
+   *Media Hygiene (this PC)* › *Supprimer*.
+2. Installez le nouveau [comme la première fois](#une-fois-par-téléphone--installer-le-certificat).
+
+L'ancienne autorité fonctionne jusqu'à ce que la nouvelle soit écrite en entier, puis sa clé est
+supprimée. Interrompu (une coupure de courant), le renouvellement laisse soit l'ancienne, soit la
+nouvelle, jamais un mélange : la carte dit laquelle.
+
+**La révoquer** (un téléphone donné, une clé copiée, plus de `mh --lan`) : supprimez le certificat
+**de chaque téléphone**, étape 1 ci-dessus. Cela seul met fin à la confiance du téléphone. Sur le
+PC, arrêtez `mh` et supprimez le dossier `lan` : le prochain `mh --lan` crée une nouvelle autorité,
+à installer et à appairer à nouveau.
 
 ### Média Hygiène comme une app sur le téléphone
 

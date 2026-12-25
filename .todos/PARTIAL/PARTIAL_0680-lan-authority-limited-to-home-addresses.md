@@ -50,3 +50,21 @@ The risk is to the phones, well beyond the photos.
 Before: a stolen key lets someone impersonate any site to the family's phones for 20 years.
 After: at worst, a device of the home network — and only where the phone enforces the
 constraint (to be confirmed by the check above).
+
+## Status — PARTIAL (2026-12-25)
+
+### Done
+- A new authority vouches for 10/8, 172.16/12 and 192.168/16 only, for 5 years. Two levels: the
+  root's key is never written on a disk; `issuer.key`, on the PC, carries the same limits below
+  the root (Android seems to ignore limits written in the installed root: read in the sources of
+  Chromium and Conscrypt, not tried on a phone).
+- `openssl verify` refuses a public name, a public IPv4 and an IPv6, accepts home addresses.
+- *Renew the certificate* on the PC's card, never silently; the former authority works until then.
+- No key in the `mh backup` archive nor in `mh push` (tests). Docs EN + FR.
+
+### Not done
+- Tried on a real phone. **Reason:** needs the maintainer, Android and an iPhone if at hand:
+  1. New `lan` folder: install the certificate, open the page without a warning, pair.
+  2. Existing authority: renew on the PC, remove the old certificate from the phone, install the
+     new one, check the phone is still paired; correct the removal steps in the docs if needed.
+- Key permissions (0600) on a Windows folder. **Reason:** checked on Linux only.
