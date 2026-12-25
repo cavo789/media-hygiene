@@ -11,7 +11,7 @@
    - `window.mhPlaceholders(grid, count)`: placeholder tiles while a grid loads, so the grid
      never moves; `mhPlaceholders.clear(grid)` takes them away when the answer is an error. #}
 <div id="mhSay" aria-live="polite"></div>
-<style>
+<style nonce="{{ page_nonce }}">
   #mhSay { position: fixed; z-index: 70; left: 50%; bottom: 72px; transform: translateX(-50%);
            width: min(560px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
   #mhSay .mhSayItem { pointer-events: auto; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px 10px 14px;
@@ -32,7 +32,7 @@
   @keyframes mhPulse { 50% { opacity: .2; } }
   @media (prefers-reduced-motion: reduce) { button.mhBusy::after, .mhPlaceholder { animation: none; } }
 </style>
-<script nonce="{{ page_nonce }}">
+{% script "busySay" %}
 (() => {
   const SAY_FADE_MS = 6000;  // long enough to read two lines
   const BUSY_LATE_MS = 10000;  // after it, one line says what is waited for
@@ -106,4 +106,4 @@
     grid.removeAttribute("aria-busy");
   };
 })();
-</script>
+{% endscript %}

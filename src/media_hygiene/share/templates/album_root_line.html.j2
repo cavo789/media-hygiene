@@ -11,7 +11,7 @@
   <button type="submit">{{ _("Save") }}</button>
 </form>
 {% include "folder_chooser.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "albumRoot" %}
 (() => {
   if (document.documentElement.hasAttribute("data-phone")) return;
   const PATH = {{ paths.album_root | tojson }};
@@ -73,4 +73,4 @@
   });
   fetch(PATH).then((answer) => answer.json()).then((state) => { fillMounts(state.mounts || []); show(state); }).catch(() => { /* the page says it */ });
 })();
-</script>
+{% endscript %}

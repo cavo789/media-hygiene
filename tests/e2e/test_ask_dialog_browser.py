@@ -102,6 +102,11 @@ def test_the_large_view_shows_the_tile_at_once_then_the_sharp_preview(
     assert _walk(tmp_path, "sharp_walk.py", "search.html.j2") == ""
 
 
+def test_a_failed_tile_is_asked_again_once_then_says_why(tmp_path: Path) -> None:
+    """404 once: shown at the second try; 404 twice: 📷 and its tooltip (0313)."""
+    assert _walk(tmp_path, "retry_walk.py", "phone_review.html.j2") == ""
+
+
 def test_the_places_map_opens_on_every_country_and_ignores_zero_zero(
     tmp_path: Path,
 ) -> None:

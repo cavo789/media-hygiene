@@ -32,6 +32,7 @@ from media_hygiene.services.slideshow_here import SlideshowHere
 from media_hygiene.services.slideshow_selection import TvSlot
 from media_hygiene.share.album_api import MAX_ADDED, AlbumAsked
 from media_hygiene.share.album_pickers import SearchPicker
+from tests.support.asset_pages import page_text
 from tests.support.indexed_photos import indexed_photos
 from tests.support.runtime import make_locations, make_runtime
 from tests.support.slideshow_serving import search_in
@@ -165,7 +166,7 @@ def test_an_album_started_from_the_home_page_tells_no_selection(
 def test_the_burst_review_offers_the_tv_and_its_albums_show_there() -> None:
     """▶ Slideshow ▾ in the burst review's bar (0660), not in the others."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    page = review_page("review.html.j2", place, ("/decide", "/file")).decode()
+    page = page_text(review_page("review.html.j2", place, ("/decide", "/file")))
     assert 'id="showBar"' in page
     assert 'data-paired="/api/tv-paired"' in page
     assert 'id="tvSend"' not in page

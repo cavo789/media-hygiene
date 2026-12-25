@@ -38,11 +38,7 @@
     const photo = photos[rank];
     const figure = document.createElement("figure");
     figure.className = "shot " + role(rank);
-    const image = document.createElement("img");
-    image.src = photo.preview;
-    image.alt = photo.name;
-    image.loading = "lazy";
-    image.draggable = false; // a drag draws a rectangle (pick_band.js.j2)
+    const image = cardPicture(photo.preview, photo.name);
     const link = line("a", T.original, "original");
     link.href = photo.original;
     link.target = "_blank";

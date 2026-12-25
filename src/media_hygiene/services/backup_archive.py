@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.errors import MediaHygieneError
 from media_hygiene.i18n import _
+from media_hygiene.index.read_only import connect_read_only
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -68,7 +69,7 @@ def copy_index(source: Path, target: Path) -> None:
         target: The copy, created.
     """
     with (
-        sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True) as live,
+        connect_read_only(source) as live,
         sqlite3.connect(target) as copy,
     ):
         live.backup(copy)

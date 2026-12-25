@@ -25,9 +25,12 @@ from media_hygiene.actions.kinds import ActionKind, Phase, Status
 from media_hygiene.actions.runs import summarize
 from media_hygiene.errors import JournalError, MountError
 from media_hygiene.index.repository import FactsRepository
+from media_hygiene.paths.docker_run import TOOL_HOME
 from media_hygiene.paths.mounts import MountTable
 from media_hygiene.plan.backup_gone import GoneReason
 from media_hygiene.plan.push_entries import Stat
+from media_hygiene.review.lan_authority import CA_KEY
+from media_hygiene.review.lan_tls import certificates
 from media_hygiene.services.nas_cover import read_cover
 from media_hygiene.services.push_journal import push_run, record_pending
 from media_hygiene.services.push_lines import plan_lines
@@ -417,3 +420,19 @@ def test_a_broken_photo_never_replaces_its_backup(locations: Locations) -> None:
     assert copy.read_bytes() == good
     assert any(line.startswith("broken\t") for line in lines)
     assert not proof.missing  # a broken one is not missing
+
+
+def test_no_key_of_the_phones_certificate_is_pushed(locations: Locations) -> None:
+    """A home folder given as photos holds `media-hygiene/lan` (0680): left out.
+
+    By the plan, and by robocopy, whose `/XD` gets the same names.
+    """
+    home = locations.data_dir / PHOTOS
+    lan = home / TOOL_HOME / "lan"
+    lan.mkdir(parents=True)
+    assert certificates(lan, "192.168.1.20")
+    (lan / CA_KEY).write_text("the key of an authority of before", encoding="utf-8")
+    (home / "a.jpg").write_bytes(b"a photo")
+    prepared = prepare_push(mounted(locations), TARGET, anyway=False)
+    assert [entry.path for entry in prepared.plan.copies] == ["C/Family Photos/a.jpg"]
+    assert TOOL_HOME in prepared.excluded

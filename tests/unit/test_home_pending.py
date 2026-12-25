@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from media_hygiene.cli.home_pending import home_pending
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -49,7 +50,7 @@ def test_nothing_waits_without_a_file_or_with_a_broken_one(tmp_path: Path) -> No
 
 def test_the_page_offers_apply_all() -> None:
     """The banner and its one button, the home page's `apply` step."""
-    page = home_page().decode()
+    page = page_text(home_page())
     assert "function pendingBanner()" in page
     assert '"applyAll"' in page
 

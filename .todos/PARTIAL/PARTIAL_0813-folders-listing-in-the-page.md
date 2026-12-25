@@ -35,3 +35,19 @@ disk is not plugged in (0359). "Not found" is the very answer the page must give
 - `mh.ps1` hands the configured folder list to the container as a small JSON file in `/cache`
   (not an environment variable: no length limit, accents and spaces kept, readable when
   debugging). Still needs one `mh` run on Windows to verify.
+
+## Status — PARTIAL (2026-12-25)
+
+### Done
+- Settings › *See your folders* opens `/console/folders/`: photos, backups, quarantines, each with
+  its state and when `mh` checked it. Refused to a phone or a guest (tests).
+- `mh` (PowerShell and bash) writes `$HOME\media-hygiene\from-mh\folders.json` at each start of the
+  home page and after `folders add`/`remove`, mounted read-only on `/cache/from-mh`: `/cache` is a
+  Docker volume, the host cannot write into it. A missing or malformed list is said on the page.
+- Docs EN + FR (`launcher.md`, `home.md`, `reference-mount-points.md`; there is no `folders.md`).
+
+### Not done
+- One run on Windows PowerShell 5.1. **Reason:** needs the maintainer; only the syntax and the JSON
+  were checked, in a PowerShell 7 container. With an image holding this change: `mh update`, a new
+  window, `mh`, then Settings › *See your folders*, the USB stick unplugged. If the page says no list
+  was handed: `Get-Content -Encoding UTF8 "$HOME\media-hygiene\from-mh\folders.json"`.

@@ -108,10 +108,10 @@
 {% endblock %}
 {% block after %}
 <script nonce="{{ page_nonce }}" src="leaflet.js"></script>
-<script nonce="{{ page_nonce }}">
+{% script "places" %}
 {% include "places_map.js.j2" %}
 {% include "places_list.js.j2" %}
 {% include "places_edit.js.j2" %}
 })();
-</script>
+{% endscript %}
 {% endblock %}

@@ -38,6 +38,7 @@ from media_hygiene.review.lan_phone_model import GUEST
 from media_hygiene.review.lan_phones_api import for_good
 from media_hygiene.review.lan_show import phone_step
 from media_hygiene.review.local_app import PAGE_PATH
+from media_hygiene.review.page_files import page_file_response
 from media_hygiene.review.serving import json_response
 from media_hygiene.review.shared_routes import asset_or_page
 from media_hygiene.review.step_watch import STEP_PATH
@@ -118,7 +119,7 @@ class LanApp:  # pylint: disable=too-many-instance-attributes  # one per door
         return await pc_answer(self, request)
 
     def _public(self, request: Request) -> Response | None:
-        """Answer what needs no pairing: the code, the app's manifest, icons, worker.
+        """Answer what needs no pairing: the code, the app's shell, the pages' files.
 
         Args:
             request: A request of the home network's door.
@@ -130,7 +131,8 @@ class LanApp:  # pylint: disable=too-many-instance-attributes  # one per door
             return None
         if request.path.startswith(PAIR_PREFIX):
             return self._pair(request)
-        return shell_response(request.path)  # nothing private
+        # Nothing private: an album's link opens a page before any pairing (0672).
+        return page_file_response(request.path) or shell_response(request.path)
 
     def _pair(self, request: Request) -> Response:
         """Check the code; the right one pairs the phone, for good under HTTPS.

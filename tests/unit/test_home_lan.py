@@ -54,6 +54,7 @@ from media_hygiene.services.launcher import (
     render_script,
 )
 from media_hygiene.services.launcher_lan import lan_command
+from tests.support.asset_pages import page_text
 from tests.support.host_bash import run_bash
 from tests.support.runtime import make_locations, make_runtime, output_of
 
@@ -333,15 +334,15 @@ def test_a_paired_phone_keeps_the_server_alive() -> None:
     unpaired = _phone("/api/alive", paired=False, method="POST")
     assert _ask(app, unpaired).status == HTTPStatus.FORBIDDEN
     assert len(fake.seen) == 1
-    assert "wirePresence();  //" in home.home_page(remote=True).decode()
+    assert "wirePresence();  //" in page_text(home.home_page(remote=True))
 
 
 def test_the_phones_page_opens_search() -> None:
     """The phone's home page goes to search (its folders too); the PC's runs it."""
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert '"mh library": "/library"' in phone
     assert "mh browse" not in phone  # 0465: the verb is gone
-    assert "const PHONE_PAGES = {};" in home.home_page().decode()
+    assert "const PHONE_PAGES = {};" in page_text(home.home_page())
 
 
 def test_a_post_from_another_origin_is_refused() -> None:
@@ -374,10 +375,10 @@ def test_the_window_says_the_address_and_the_code(
 
 def test_the_phones_page_runs_no_step() -> None:
     """Drawn for a phone: no presence, no Quit, each step said to run on the PC."""
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert "const REMOTE = true;" in phone
     assert "const RELAYS = false;" in phone
-    assert "const REMOTE = false;" in home.home_page(relays_steps=True).decode()
+    assert "const REMOTE = false;" in page_text(home.home_page(relays_steps=True))
     assert 'id="lanCard"' in phone
 
 
@@ -450,7 +451,7 @@ def test_bash_refuses_mh_slideshow_lan(tmp_path: Path) -> None:
 
 def test_the_albums_open_from_the_share_area_and_the_phones_home() -> None:
     """The share area's panel and the phone's home view both open `/albums` (0297)."""
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert '"albums": "/albums"' in phone
     assert "albums: () =>" in phone
     assert "${EXTRAS.albums()}" in phone
@@ -510,7 +511,7 @@ def test_without_a_problem_nothing_is_wrapped(monkeypatch: pytest.MonkeyPatch) -
 
 def test_the_pc_page_holds_the_problem_lines() -> None:
     """The card's lines for no network, a public one, the firewall prompt."""
-    page = home.home_page().decode()
+    page = page_text(home.home_page())
     for name in ("lanNone", "lanPublic", "lanPair"):
         assert f'id="{name}"' in page
     assert "Private network" in page
@@ -612,7 +613,7 @@ def test_both_doors_listen_under_mh_lan(monkeypatch: pytest.MonkeyPatch) -> None
 
     async def ask(port: int) -> None:
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
-        writer.write(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+        writer.write(b"GET / HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
         await writer.drain()
         await reader.read()
         writer.close()

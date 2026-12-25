@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Media Hygiene</title>
-<style>
+<style nonce="{{ page_nonce }}">
 :root { color-scheme: light dark; --ink: #0b2239; --muted: #4a5a6a; --surface: #ffffff; --page: #f3f6fa; --accent: #3d85c6; }
 @media (prefers-color-scheme: dark) { :root { --ink: #e8eef5; --muted: #a9b6c3; --surface: #16222e; --page: #0d1620; --accent: #7fb3e6; } }
 body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: var(--page); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
@@ -24,7 +24,12 @@ ol { margin: 0 0 12px; padding-left: 1.3em; }
 <body>
 <main>
   <h1>{{ _("Media Hygiene on this phone") }}</h1>
-  <p>{{ _("Once per phone: install the certificate of Media Hygiene on this PC. The phone then trusts the page of your PC, and only it. Nothing goes to the internet.") }}</p>
+  <p>{{ _("Once per phone: install the certificate of Media Hygiene on this PC. Nothing goes to the internet.") }}</p>
+  {% if limited %}
+  <p>{{ _("What it means: this phone then trusts the pages of your PC, at addresses of a home network only (10.x, 172.16-31.x, 192.168.x), never a website. Until {date}.").replace("{date}", ends) }}</p>
+  {% elif ends %}
+  <p>{{ _("What it means: this phone then trusts every certificate this PC signs, until {date}. Made by an earlier version, it is not limited to your home: it can be renewed on the PC, before you install it.").replace("{date}", ends) }}</p>
+  {% endif %}
   <a class="button" href="{{ download }}" download>{{ _("Download the certificate") }}</a>
   <p class="warn">{{ _("Downloading it is not enough: install it as a CA certificate, below. Not as a VPN and app certificate, nor as a Wi-Fi one.") }}</p>
   <h2>{{ _("Android") }}</h2>

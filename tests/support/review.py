@@ -86,7 +86,8 @@ class Call:
     def encode(self) -> bytes:
         """Render the request as sent on the wire."""
         length = (f"Content-Length: {len(self.body)}",) if self.body else ()
-        lines = (f"{self.method} {self.path} HTTP/1.1", *self.headers, *length)
+        line = f"{self.method} {self.path} HTTP/1.1"
+        lines = (line, *self.headers, *length, "Connection: close")
         return ("\r\n".join(lines) + "\r\n\r\n").encode() + self.body
 
 

@@ -14,6 +14,7 @@ import asyncio
 import json
 import queue
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Final
 
 from typer.testing import CliRunner
@@ -22,6 +23,7 @@ from media_hygiene.cli.app import build_app
 from media_hygiene.errors import PageClosed
 from media_hygiene.review import presence
 from media_hygiene.review.ending import STOP_PATH
+from media_hygiene.review.http import Request, Response
 from media_hygiene.review.phone_app import PhoneApp
 from media_hygiene.review.phone_file import PHONE_DECISIONS, read_phone_decisions
 from media_hygiene.review.phone_session import PhonePages, PhoneSession
@@ -32,6 +34,7 @@ from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
 from media_hygiene.services.phone_free import read_ticked
 from media_hygiene.services.phone_plan import PHONE_REVIEW, PhoneCase
 from media_hygiene.services.phone_review import PhoneReview, serve_phone_review
+from tests.support.asset_pages import page_text
 from tests.support.cli import point_mounts
 from tests.support.pick_pages import PICK_PARTS
 from tests.support.review import JSON_HEADERS, PAGE, Call, send_call, serve_app_and_call
@@ -117,7 +120,7 @@ def test_the_page_ticks_the_pc_s_files_never_a_set_aside(locations: Locations) -
     assert "lost for good" in aside.warning
     assert aside.preview == ""  # a generic tile
     assert state.tiles[0].held == _LIBRARY
-    assert state.tiles[0].preview.startswith("/preview/")
+    assert state.tiles[0].preview.startswith("preview/")
     assert state.tiles[0].original.endswith(".jpg")
     assert aside.original == ""
     saved, _stamp = read_phone_decisions(locations.reports_dir / PHONE_DECISIONS)
@@ -157,12 +160,35 @@ def test_each_tick_is_saved_read_back_and_a_forged_one_refused(
 def test_the_preview_shows_the_library_s_file(locations: Locations) -> None:
     """The tile of a file the library holds: a JPEG of the PC's file."""
     session = _session(locations)
-    path = session.state().tiles[0].preview
+    path = f"/{session.state().tiles[0].preview}"
     (shown,) = serve_app_and_call(
         lambda pool: PhoneApp(session, PAGE, pool), [Call("GET", path)]
     )
     assert shown.status == 200
     assert shown.body.startswith(b"\xff\xd8")
+
+
+def test_a_burst_of_previews_all_answered(locations: Locations) -> None:
+    """0313: every tile's picture asked at once, as a scrolled page does: all shown."""
+    folder = "Vacances"
+    names = [f"{folder}/{rank}.jpg" for rank in range(40)]
+    for rank, name in enumerate(names):
+        write_shot(locations.data_dir / "c/Photos/Phone/A72" / name, Shot(rank))
+    plan = tuple(_line(PhoneCase.DESTINATION, name, name) for name in names)
+    session = _session(locations, plan)
+    app = PhoneApp(session, PAGE, ThreadPoolExecutor(2))
+
+    async def burst() -> list[Response]:
+        paths = [f"/{tile.preview}".partition("?")[0] for tile in session.state().tiles]
+        local = {"host": "127.0.0.1"}
+        return await asyncio.gather(
+            *(app.handle(Request("GET", path, local)) for path in paths)
+        )
+
+    with app.executor:
+        shown = asyncio.run(burst())
+    assert [reply.status for reply in shown] == [200] * len(names)
+    assert all(reply.body.startswith(b"\xff\xd8") for reply in shown)
 
 
 def test_delete_needs_a_tick_and_the_file_read_back(locations: Locations) -> None:
@@ -278,9 +304,9 @@ def test_a_set_aside_tile_shows_its_quarantine_copy(locations: Locations) -> Non
     session = _aside_session(locations, "C:\\Photos\\burst_2.jpg")
     tile = session.state().tiles[0]
     assert "still recoverable with mh undo" in tile.warning
-    assert tile.preview.startswith("/preview/")
+    assert tile.preview.startswith("preview/")
     (shown,) = serve_app_and_call(
-        lambda pool: PhoneApp(session, PAGE, pool), [Call("GET", tile.preview)]
+        lambda pool: PhoneApp(session, PAGE, pool), [Call("GET", f"/{tile.preview}")]
     )
     assert shown.status == 200
     assert shown.body.startswith(b"\xff\xd8")
@@ -348,7 +374,7 @@ def test_the_large_view_shows_the_pc_s_original(locations: Locations) -> None:
     session = _session(locations)
     tile = session.state().tiles[0]
     (shown,) = serve_app_and_call(
-        lambda pool: PhoneApp(session, PAGE, pool), [Call("GET", tile.original)]
+        lambda pool: PhoneApp(session, PAGE, pool), [Call("GET", f"/{tile.original}")]
     )
     assert shown.status == 200
     assert shown.body == (locations.data_dir / "c/Photos/2025/IMG_1.jpg").read_bytes()
@@ -359,7 +385,7 @@ def test_the_page_picks_as_browse_does_without_a_delete_key(
 ) -> None:
     """The shared grid, once; its keys listed, but no Delete: the red button deletes."""
     thread, port, _results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     asyncio.run(send_call(port, Call("POST", "/api/stop", b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     for part in PICK_PARTS:
@@ -399,7 +425,7 @@ def test_the_page_says_it_is_alive_or_its_server_ends_under_it(
     """
     monkeypatch.setattr(presence, "LEAVING_GRACE_SECONDS", 0.05)
     thread, port, results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     leaving = Call("POST", presence.PRESENCE_PATH, b'{"leaving": true}', JSON_HEADERS)
     asyncio.run(send_call(port, leaving))
     thread.join(timeout=10)
@@ -415,7 +441,7 @@ def test_from_home_the_way_back_ends_the_page_deleting_nothing(
     """0332: the link posts `/api/stop`, as Leave everything: nothing printed."""
     monkeypatch.setenv(LAUNCHER_STEPS_VARIABLE, "1")
     thread, port, results = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     stopped = asyncio.run(send_call(port, Call("POST", STOP_PATH, b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     assert page.count('id="homeLink"') == 1
@@ -460,7 +486,7 @@ def test_after_delete_the_tab_follows_the_address_whatever_mh(
 ) -> None:
     """0338: without the relay (an older mh), the page still watches its address."""
     thread, port, _ = _serve(locations, monkeypatch)
-    page = asyncio.run(send_call(port, Call("GET", "/"))).body.decode()
+    page = page_text(asyncio.run(send_call(port, Call("GET", "/"))).body)
     asyncio.run(send_call(port, Call("POST", STOP_PATH, b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     assert 'id="homeLink"' not in page

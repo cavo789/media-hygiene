@@ -7,6 +7,7 @@ from typing import Final
 from jinja2 import ChoiceLoader, Environment, PackageLoader, select_autoescape
 
 from media_hygiene.i18n import _, ngettext
+from media_hygiene.i18n.page_tags import PageTags, page_json
 from media_hygiene.review.dev_reload import enabled
 from media_hygiene.review.nonce import NONCE_MARK
 from media_hygiene.theme import avatar_data_uri, theme_tokens
@@ -35,10 +36,13 @@ def translated_environment(package: str, escaped: tuple[str, ...]) -> Environmen
             )
         ),
         autoescape=select_autoescape(enabled_extensions=escaped),
-        extensions=["jinja2.ext.i18n"],
+        extensions=["jinja2.ext.i18n", PageTags],
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=True,
+    )
+    environment.filters["tojson"] = (
+        page_json  # a script's data stays in its page (0672)
     )
     environment.globals["theme_tokens"] = theme_tokens
     environment.globals["avatar_data_uri"] = avatar_data_uri

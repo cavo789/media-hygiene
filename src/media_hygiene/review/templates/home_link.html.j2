@@ -6,13 +6,16 @@
    sessionStorage). Included by each page, from any package.
    The page's presence, and its "Media Hygiene has stopped" overlay: presence.html.j2 (0341). #}
 {% include "presence.html.j2" %}
-<div id="homeClosed" hidden role="alertdialog" aria-live="assertive"
-     style="position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center;
-            padding: 16px; background: rgba(0, 0, 0, .55); font: 16px/1.5 var(--mk-font-text);">
-  <p style="max-width: 520px; padding: 20px 24px; border-radius: 12px; background: var(--mk-surface); color: var(--mk-ink);">
+<style nonce="{{ page_nonce }}">
+  #homeClosed { position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center;
+                padding: 16px; background: rgba(0, 0, 0, .55); font: 16px/1.5 var(--mk-font-text); }
+  #homeClosed p { max-width: 520px; padding: 20px 24px; border-radius: 12px; background: var(--mk-surface); color: var(--mk-ink); }
+</style>
+<div id="homeClosed" hidden role="alertdialog" aria-live="assertive">
+  <p>
     {{ _("This page is closed. The home page comes back here when mh opens it.") }}</p>
 </div>
-<script nonce="{{ page_nonce }}">
+{% script "homeLink" %}
 (() => {
   const POLL_MS = 250;
   // A poll answered by nobody (Docker Desktop's port proxy may hold a connection made in the
@@ -55,4 +58,4 @@
       .catch(() => undefined);
   });
 })();
-</script>
+{% endscript %}

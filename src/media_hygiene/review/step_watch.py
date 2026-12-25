@@ -44,6 +44,7 @@ PAIRS_PAGE: Final = "/review/pairs/"  # `services/review_kinds` (0417), + the ne
 JUNK_PAGE: Final = "/review/junk/"
 GONE_PAGE: Final = "/review/gone/"
 BURSTS_PAGE: Final = "/review/bursts/"
+FOLDERS_PAGE: Final = "/console/folders/"  # `services/folders_here` (0813)
 PLACES_PAGE: Final = "/places/"  # `services/places_here` (0417)
 STEP_PATH: Final = "/api/step"  # `POST` a step (`home_step`), `GET` where it is
 # The pages the home server serves itself (0356): a click on them is a plain link.
@@ -58,6 +59,7 @@ SERVED_HERE: Final[MappingProxyType[tuple[str, ...], str]] = MappingProxyType(
         ("review",): BURSTS_PAGE,
         ("places",): PLACES_PAGE,
         ("history",): HISTORY_PAGE,  # 0350
+        ("folders",): FOLDERS_PAGE,  # 0813: a command of `mh` itself, its list handed
         # `services/console_here`: what the step prints, in the page (0567)
         **{(name,): f"/console/{name}/" for name in PAGE_CAPTURED},
     }

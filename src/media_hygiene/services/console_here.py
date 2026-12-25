@@ -3,6 +3,7 @@
 `status`, `reports`, `inventory` and `config` chosen on the home page used to print in
 the terminal only. The home server runs the same command (`cli/page_capture`) each time
 the page is asked for and shows its text; typed in a terminal, nothing changes.
+`folders`, a command `mh` runs itself, has its own page (`folders_here`, 0813).
 """
 
 from __future__ import annotations
@@ -17,6 +18,8 @@ from media_hygiene.errors import MediaHygieneError
 from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.review.http import ContentType, Response
 from media_hygiene.review.page_header import headed_page
+from media_hygiene.review.step_watch import FOLDERS_PAGE
+from media_hygiene.services.folders_here import folders_page
 from media_hygiene.services.history_here import HISTORY_PREFIX, HistoryHere
 
 if TYPE_CHECKING:
@@ -99,11 +102,14 @@ class ReadOnlyHere:
         if request.method != "GET":
             return Response(HTTPStatus.METHOD_NOT_ALLOWED)
         name = request.path.removeprefix(f"{CONSOLE_PREFIX}/").removesuffix("/")
-        if name not in PAGE_CAPTURED:
-            return Response(HTTPStatus.NOT_FOUND)
         wanted = console_page_path(name)
+        if name not in PAGE_CAPTURED and wanted != FOLDERS_PAGE:
+            return Response(HTTPStatus.NOT_FOUND)
         if request.path != wanted:
             return Response(HTTPStatus.SEE_OTHER, headers=(f"Location: {wanted}",))
         runtime = self._fresh.runtime()
-        page = await asyncio.to_thread(console_page, runtime, name)
+        if wanted == FOLDERS_PAGE:
+            page = await asyncio.to_thread(folders_page, runtime)
+        else:
+            page = await asyncio.to_thread(console_page, runtime, name)
         return Response(HTTPStatus.OK, page, ContentType.HTML)

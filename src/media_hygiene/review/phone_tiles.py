@@ -17,7 +17,7 @@ from media_hygiene.actions.purge import run_folders
 from media_hygiene.console.formatting import human_size
 from media_hygiene.review.phone_views import PhoneTile, set_aside_warning
 from media_hygiene.review.versioned import versioned_on_disk
-from media_hygiene.review.views import ORIGINAL_PREFIX, PREVIEW_PREFIX
+from media_hygiene.review.views import ORIGINAL_LINK, PREVIEW_LINK
 from media_hygiene.services.phone_plan import AsideState, PhoneCase
 
 if TYPE_CHECKING:
@@ -111,10 +111,10 @@ class TileSource:
             warning=set_aside_warning(ticked.reason) if aside else "",
             preview=""
             if source is None
-            else versioned_on_disk(f"{PREVIEW_PREFIX}{key}.jpg", source),
+            else versioned_on_disk(f"{PREVIEW_LINK}{key}.jpg", source),
             original=""
             if source is None
-            else f"{ORIGINAL_PREFIX}{key}{source.suffix.lower()}",
+            else f"{ORIGINAL_LINK}{key}{source.suffix.lower()}",
         )
 
 

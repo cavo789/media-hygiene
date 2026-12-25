@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
@@ -67,7 +67,8 @@ class ProblemApp:
         card: dict[str, object] = {}
         if answer.status is HTTPStatus.OK and answer.content_type is ContentType.JSON:
             card = json.loads(answer.body)
-        return json_response(HTTPStatus.OK, {**card, "problem": self.problem.value})
+        told = json_response(HTTPStatus.OK, {**card, "problem": self.problem.value})
+        return replace(told, secret=True)  # the card's codes
 
 
 def with_problem(handler: Handling) -> Handling:

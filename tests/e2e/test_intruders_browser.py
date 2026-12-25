@@ -16,6 +16,7 @@ from media_hygiene.constants import Locale
 from media_hygiene.i18n import install
 from media_hygiene.review.place import DecisionsPlace
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 from tests.support.pages_browser import (
     BROWSER_ONLY,
     BrowserRun,
@@ -130,7 +131,7 @@ def test_the_sentence_says_what_the_ticks_take(tmp_path: Path, locale: Locale) -
     finally:
         install(Locale.EN)
     page = tmp_path / "intruders.html"
-    page.write_bytes(html)
+    page.write_text(page_text(html), "utf-8")
     cases = tmp_path / "cases.json"
     cases.write_text(
         json.dumps(

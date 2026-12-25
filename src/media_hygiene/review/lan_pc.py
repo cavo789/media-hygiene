@@ -2,9 +2,10 @@
 
 The card (`GET /api/lan`: the code, its QR code, the wrong codes per address and the
 devices paired this run, the connections the home network's doors refused, 0682),
-*Open pairing again* (a new code, no restart) and *It was me*
-(the report put away), the paired phones (0431), an album's link (0462). The loopback
-only: a phone never asks them. Each `POST` answers the card read back from the server.
+*Open pairing again* (a new code, no restart) and *It was me* (the report put away),
+the phones' certificate renewed (0680), the paired phones (0431), an album's link
+(0462). The loopback only: a phone never asks them. Each `POST` answers the card read
+back from the server.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from media_hygiene.review.lan_card import lan_response
 from media_hygiene.review.lan_gate import lan_gate
 from media_hygiene.review.lan_paths import LAN_PATH
 from media_hygiene.review.lan_phones_api import PHONE_PATHS, phones_answer
+from media_hygiene.review.lan_renew import RENEW_PATH, authority_shown, renew_answer
 from media_hygiene.review.serving import refused_post
 from media_hygiene.share.album_link_door import ALBUM_LINK_PATH
 
@@ -37,8 +39,8 @@ def card(app: LanApp) -> Response:
 
     Returns:
         JSON: what `lan_response` says, plus `attempts`, `closed`, `paired`,
-        `refused` (connections beyond the doors' caps, per address) and the
-        paths `reopen` and `seen`.
+        `refused` (connections beyond the doors' caps, per address), the paths
+        `reopen` and `seen`, and `authority` with the path `renew` (0680).
     """
     pairing = app.pairing
     answer = lan_response(pairing.access(app.lan), phones=app.phones is not None)
@@ -49,6 +51,7 @@ def card(app: LanApp) -> Response:
         "refused": lan_gate().reported(),
         "reopen": REOPEN_PATH,
         "seen": SEEN_PATH,
+        **authority_shown(app.lan),  # the phones' certificate, renewed here (0680)
     }
     return lan_response_with(answer, extra)
 
@@ -67,8 +70,8 @@ def lan_response_with(answer: Response, extra: dict[str, object]) -> Response:
     return Response(answer.status, json.dumps(merged).encode(), answer.content_type)
 
 
-def _pairing_post(app: LanApp, request: Request) -> Response:
-    """*Open pairing again* or *It was me*, then the card read back.
+def _card_post(app: LanApp, request: Request) -> Response:
+    """*Renew the certificate*, *Open pairing again* or *It was me*, then the card.
 
     Args:
         app: The home network's door.
@@ -77,6 +80,8 @@ def _pairing_post(app: LanApp, request: Request) -> Response:
     Returns:
         The card; 415/403 for a request not from the page itself.
     """
+    if request.path == RENEW_PATH:
+        return renew_answer(app.lan, request)
     refused = refused_post(request)
     if refused is not None:
         return refused
@@ -102,8 +107,8 @@ async def pc_answer(app: LanApp, request: Request) -> Response:
         return await app.home.handle(request)
     if request.path == LAN_PATH:
         return card(app)
-    if request.method == _POST and request.path in {REOPEN_PATH, SEEN_PATH}:
-        return _pairing_post(app, request)
+    if request.method == _POST and request.path in {REOPEN_PATH, SEEN_PATH, RENEW_PATH}:
+        return _card_post(app, request)
     if request.method == _POST and request.path == ALBUM_LINK_PATH and app.links:
         refused = refused_post(request)  # the PC's page alone makes a link
         return refused or await app.links.make(request, app.lan)

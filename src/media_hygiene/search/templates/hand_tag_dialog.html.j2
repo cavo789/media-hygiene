@@ -2,7 +2,7 @@
    under the field). Saved into /config/tags/<word>.toml, read back, shown on the
    cards; the cross of a `hand` chip takes it off one photo. Its script is
    `hand_tag.js.j2`; the dialog's look is the move dialog's. #}
-<style>
+<style nonce="{{ page_nonce }}">
   #tagDlg { max-width: min(28rem, 94vw); color: var(--text); background: var(--card);
             border: 1px solid var(--line); border-radius: 10px; }
   #tagDlg::backdrop { background: rgb(0 0 0 / 50%); }

@@ -18,6 +18,7 @@ from media_hygiene.review.http import Request
 from media_hygiene.review.lan_paths import phone_may
 from media_hygiene.review.step_watch import STEP_PATH
 from media_hygiene.services import home
+from tests.support.asset_pages import page_text
 from tests.support.page_render import render_page
 
 _TEMPLATES: Final = (
@@ -44,7 +45,7 @@ def test_every_page_holds_the_chip_once_and_a_slot_for_it(page: str) -> None:
 
 def test_the_home_page_holds_it_before_its_script() -> None:
     """The home page's dialog follows the shared poll, so the piece comes first."""
-    page = home.home_page().decode()
+    page = page_text(home.home_page())
     for part in _SHARED:
         assert page.count(part) == 1, part
     assert page.index("window.mhStep = ") < page.index("function followStep(")

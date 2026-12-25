@@ -64,14 +64,14 @@ PAGE_STEPS: Final[Mapping[str, str | Doc]] = MappingProxyType(
         "straighten.html.j2": "straighten",
         "import_pick.html.j2": "import-pick",
         **{f"console_{name}.html.j2": name for name in PAGE_CAPTURED},
+        "console_folders.html.j2": "folders",  # 0813
         "album.html.j2": ALBUMS_DOC,
         "album_edit.html.j2": ALBUMS_DOC,
     }
 )
 # The pages in the home page's frame (0491: the shell; 0492-0496 moved them, 0497 the
 # phone's page); the TV slideshow stays full screen, with no frame. Value: a tile page
-# or a map with its own left column (the sidebar folded to its icons, the grid keeps
-# its columns).
+# or a map with its own left column (the sidebar folded, the grid keeps its columns).
 SHELL_PAGES: Final[Mapping[str, bool]] = MappingProxyType(
     {
         "album.html.j2": False,
@@ -97,6 +97,7 @@ SHELL_PAGES: Final[Mapping[str, bool]] = MappingProxyType(
         "phone_review.html.j2": False,  # the drawer below, not the rail
         "history.html.j2": False,
         **dict.fromkeys((f"console_{name}.html.j2" for name in PAGE_CAPTURED), False),
+        "console_folders.html.j2": False,
         "shrink.html.j2": False,
         "shrink_refused.html.j2": False,
     }

@@ -13,6 +13,7 @@ from media_hygiene.review.lan_paths import READ_PATHS
 from media_hygiene.review.scan_scope_api import SCOPE_PATH, scope_of, scope_route
 from media_hygiene.review.write_routes import CHANGES
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -85,6 +86,6 @@ def test_the_route_writes_from_the_pc_only_and_the_page_shows_it() -> None:
     """A phone never reaches it; the home page draws the line and its form."""
     assert SCOPE_PATH in CHANGES
     assert SCOPE_PATH not in READ_PATHS
-    page = home_page().decode()
+    page = page_text(home_page())
     assert "scopeHtml()" in page
     assert SCOPE_PATH in page

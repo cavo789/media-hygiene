@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 
 from media_hygiene.places.config_file import read_places
 from media_hygiene.services import places as places_service
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.places_map import (
     GARDEN,
@@ -63,7 +64,7 @@ def test_the_map_shows_the_clusters_and_saves_a_place(
     assert seen["leaflet"].body.startswith(b"/* @preserve")
     assert seen["leaflet"].cacheable
     # 0339: framed on every point but 0, 0, the folders placed too, beside the drawer.
-    body = page.body.decode()
+    body = page_text(page.body)
     assert "folders.filter((folder) => folder.saved)" in body
     assert ".filter((point) => !unknownSpot(point))" in body
     assert "paddingBottomRight: [hidden(), 0] });\n  }" in body

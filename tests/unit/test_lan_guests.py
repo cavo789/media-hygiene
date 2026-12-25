@@ -174,6 +174,13 @@ def test_a_guest_gets_404_on_every_route_but_its_albums(path: str, method: str) 
     assert not home.seen
 
 
+def test_a_guest_never_gets_the_folders_of_the_pc() -> None:
+    """0813: the host paths `mh` handed: 404, nothing passed to the home page."""
+    app, home, _shelf = _app()
+    assert _ask(app, "/console/folders/").status == HTTPStatus.NOT_FOUND
+    assert not home.seen
+
+
 @pytest.mark.parametrize("path", sorted(_ALLOWED))
 def test_a_guest_sees_its_albums(path: str) -> None:
     """0684: the page, the ticked album, its files; any `POST` of them 404."""

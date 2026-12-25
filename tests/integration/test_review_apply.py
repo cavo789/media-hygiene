@@ -15,6 +15,7 @@ from media_hygiene.review.http import Request
 from media_hygiene.services import review_serving, reviewing
 from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
 from tests.integration.test_unwanted_review import NIGHT, add_unwanted
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.places_map import JSON
 from tests.support.runtime import make_runtime
@@ -140,7 +141,7 @@ def test_apply_now_from_home_ends_on_the_apply_step(
     answers, result = opened(Visit(mode, (PAGE, mode.choice, APPLY)))
     page, decided, applied = answers[0], answers[1], answers[2]
     assert b'id="applyNow"' in page.body
-    assert b"window.mhApplyNow" in page.body
+    assert "window.mhApplyNow" in page_text(page.body)
     assert decided.status == 200, decided.body
     assert applied.status == 200, applied.body
     step = json.loads(applied.body)

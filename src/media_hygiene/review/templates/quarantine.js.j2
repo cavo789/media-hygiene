@@ -24,15 +24,7 @@ function listing() {
 function card(file, index) {
   const tile = tiles[index];
   const node = element("article");
-  let picture = element("div", "empty", tile.video ? "🎬" : "📷");
-  if (!tile.video) {
-    picture = element("img");
-    picture.loading = "lazy";
-    picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-    picture.alt = tile.name;
-    picture.src = tile.preview;
-    picture.addEventListener("error", () => picture.replaceWith(element("div", "empty", "📷")));
-  }
+  const picture = tile.video ? noPicture("🎬") : cardPicture(tile.preview, tile.name);
   const meta = element("div", "meta");
   meta.append(element("div", "name", tile.name), element("div", "muted", tile.folder), element("div", "muted", tile.size));
   node.append(picture, meta);

@@ -7,7 +7,7 @@ import json
 import logging
 from typing import TYPE_CHECKING, cast
 
-from media_hygiene.review.serving import serve_connection
+from media_hygiene.review.connection import serve_connection
 
 if TYPE_CHECKING:
     import pytest
@@ -41,6 +41,10 @@ class _Writer:
             name: The information asked.
         """
         del name
+
+    def is_closing(self) -> bool:
+        """Open until the server closes it."""
+        return self.closed
 
     def close(self) -> None:
         """Remember the connection was closed."""

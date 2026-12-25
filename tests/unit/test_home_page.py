@@ -37,6 +37,7 @@ from media_hygiene.review.presence import Presence
 from media_hygiene.services import home
 from media_hygiene.services.home_audit import HomeAudit
 from media_hygiene.services.launcher import launcher_script, render_script
+from tests.support.asset_pages import page_text
 from tests.support.home_states import SITUATIONS
 from tests.support.runtime import make_locations, make_runtime
 from tests.unit.test_launcher_launch import COMMANDS
@@ -177,7 +178,7 @@ def test_the_template_renders_with_no_undefined_value(
     strict.undefined = StrictUndefined
     monkeypatch.setattr(home, "translated_environment", lambda *_a, **_k: strict)
     with using(locale):
-        page = home.home_page(relays_steps=True).decode()
+        page = page_text(home.home_page(relays_steps=True))
     assert 'id="loading"' in page
     assert "fonts.googleapis" not in page
     assert page.count("/assets/fonts/") == 4
@@ -188,7 +189,7 @@ def test_the_template_renders_with_no_undefined_value(
 
 def test_the_sidebar_links_the_source_code_and_the_image() -> None:
     """The informed user finds the code and the Docker image from any view."""
-    page = home.home_page(relays_steps=True).decode()
+    page = page_text(home.home_page(relays_steps=True))
     links = re.search(r'<p class="sig-links">(.*?)</p>', page)
     assert links is not None
     assert 'href="https://github.com/cavo789/media-hygiene"' in links[1]
@@ -374,7 +375,7 @@ def test_a_named_step_with_fields_still_needs_them(tmp_path: Path) -> None:
 
 def test_back_on_the_page_the_last_state_is_drawn_without_the_splash() -> None:
     """0442: the state kept (localStorage, 0692), no early splash, the mark."""
-    page = home.home_page().decode()
+    page = page_text(home.home_page())
     assert "localStorage.setItem(STATE_KEY" in page
     early = page.index('localStorage.getItem("mh-home-state-')
     assert page.index('id="loading"') < early < page.index('id="updating"')

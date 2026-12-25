@@ -11,15 +11,18 @@
 <meta name="color-scheme" content="light dark">
 <title>{{ page.title if page else _("Page not found") }} — Media Hygiene</title>
 <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+{% include "page_files.html.j2" %}
 <script nonce="{{ page_nonce }}">
 {% include "theme_choice.js.j2" %}
 </script>
-<style>
+{% style "home" %}
 {% include "theme.css.j2" %}
 {% include "home_base.css.j2" %}
 {% include "home_parts.css.j2" %}
+{% endstyle %}
+{% style "docs" %}
 {% include "doc.css.j2" %}
-</style>
+{% endstyle %}
 </head>
 <body>
 {% include "home_icons.svg.j2" %}
@@ -97,10 +100,10 @@
     </main>
   </div>
 </div>
-<script nonce="{{ page_nonce }}">
+{% script "docs" %}
 (() => {
 {% include "doc.js.j2" %}
 })();
-</script>
+{% endscript %}
 </body>
 </html>

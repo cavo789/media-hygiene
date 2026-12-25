@@ -1,0 +1,15 @@
+{# A script or a style of the page that did not come (review/page_files.py, 0672): the page was drawn by a
+   server that ended meanwhile (an update), the next one does not know the name yet. The page asked again
+   names the files of the server that answers now. Once per 30 s: never a loop. First of the head, before
+   any file; no file itself. #}
+<script nonce="{{ page_nonce }}">
+window.addEventListener("error", (event) => {
+  const lost = event.target;
+  if (!lost || !String(lost.src || lost.href || "").includes("/assets/app/")) return;
+  try {
+    if (Date.now() - Number(window.sessionStorage.getItem("mh-files-asked") || 0) < 30000) return;
+    window.sessionStorage.setItem("mh-files-asked", String(Date.now()));
+  } catch { return; } // no storage: nothing tells a second try from a first
+  window.location.reload();
+}, true);
+</script>

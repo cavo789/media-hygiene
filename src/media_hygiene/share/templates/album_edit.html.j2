@@ -87,11 +87,11 @@
 </dialog>
 {% include "album_make.html.j2" %}
 {% include "pick_viewer.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "albumEdit" %}
 {% include "pick_grid.js.j2" %}
 {% include "pick_viewer.js.j2" %}
 {% include "pick_band.js.j2" %}
 {% include "album_edit.js.j2" %}
 {% include "album_make.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}

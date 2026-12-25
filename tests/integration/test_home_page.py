@@ -41,6 +41,7 @@ from media_hygiene.services.home_launch import launcher_relays_steps
 from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
 from media_hygiene.services.review_file import review_page
 from media_hygiene.services.status import read_status
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.review import (
     JSON_HEADERS,
@@ -226,7 +227,7 @@ def test_without_a_launcher_that_runs_steps_the_page_keeps_serving(
         [Call("GET", "/"), step(proposed.number, proposed.command)],
     )
     page, refused = replies
-    assert b"const RELAYS = false;" in page.body
+    assert "const RELAYS = false;" in page_text(page.body)
     assert b'id="copyBox"' in page.body
     assert refused.status == 409
     assert "type the command" in str(refused.json())
@@ -239,11 +240,11 @@ def test_the_launcher_variable_says_whether_steps_run(
     """`MEDIA_HYGIENE_LAUNCHER_STEPS`, set by `mh`, is the one signal; not carried."""
     monkeypatch.delenv(LAUNCHER_STEPS_VARIABLE, raising=False)
     assert not launcher_relays_steps()
-    assert b"const RELAYS = false;" in home_page()
+    assert "const RELAYS = false;" in page_text(home_page())
     monkeypatch.setenv(LAUNCHER_STEPS_VARIABLE, "1")
     assert LAUNCHER_STEPS_VARIABLE == "MEDIA_HYGIENE_LAUNCHER_STEPS"
     assert launcher_relays_steps()
-    assert b"const RELAYS = true;" in home_page(relays_steps=True)
+    assert "const RELAYS = true;" in page_text(home_page(relays_steps=True))
 
 
 def test_every_step_button_sends_the_step_it_shows(
@@ -355,7 +356,7 @@ def test_every_page_links_home(
     session = review_session(locations)
     page = review_page("review.html.j2", session.place, (DECIDE_PATH, FILE_PATH))
     assert b'id="homeLink"' in page
-    assert STOP_PATH.encode() in page
+    assert STOP_PATH in page_text(page)
 
 
 def test_the_command_exits_with_the_step_chosen(
@@ -431,7 +432,7 @@ def test_a_closed_tab_or_a_stop_ends_home_with_0(
     """The tab said it leaves and none came back, or a stop: home ends with 0 (0261)."""
     monkeypatch.setattr(presence, "LEAVING_GRACE_SECONDS", 0.05)
     runtime = audited(cli, locations)
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     assert 'data-act="quit"' not in page
     assert presence.PRESENCE_PATH in page
     assert STOP_PATH in page

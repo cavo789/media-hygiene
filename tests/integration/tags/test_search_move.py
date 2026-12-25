@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.services import search_pages as search_service
 from tests.integration.tags.test_search_command import _call, fake_server
+from tests.support.asset_pages import page_text
 from tests.support.cli import run
 from tests.support.search_page import serve_search
 
@@ -64,7 +65,7 @@ def test_the_page_opens_on_a_folder_given(
     pages: list[str] = []
 
     async def page(app: SearchApp) -> None:
-        pages.append((await _call(app, "GET /library")).body.decode())
+        pages.append(page_text((await _call(app, "GET /library")).body))
 
     monkeypatch.setattr(search_service, "serve_until_ended", fake_server(page))
     result = run(cli, "search", "--folder", "Prints jan10")
@@ -147,7 +148,7 @@ def test_a_folder_of_the_tree_narrows_the_search_with_or_without_words(
     )
     assert 0 < found["total"] < json.loads(answers[1].body)["total"]
     assert all(hit["folder"].startswith(inner["path"]) for hit in found["hits"])
-    page = answers[2].body.decode()
+    page = page_text(answers[2].body)
     assert 'id="views"' not in page  # one page, no tabs (0408)
     assert 'id="tree"' in page
 
@@ -182,7 +183,7 @@ def test_the_month_move_is_offered_shown_then_done_on_the_page(
     )
     page, found = answers[0], answers[1]
     for part in ('id="monthOpen"', 'id="monthDlg"', "/api/move/month/view"):
-        assert part in page.body.decode()
+        assert part in page_text(page.body)
     keys = [hit["key"] for hit in json.loads(found.body)["hits"]]
     answers = serve_search(
         cli,

@@ -31,7 +31,7 @@ function runBody(kind, state) {
   const steps = state.steps.map((step) => {
     const counts = step.total === null ? count(step.done) : `${count(step.done)} / ${count(step.total)}`;
     const pct = step.total ? Math.round((100 * step.done) / step.total) : 0;
-    return `<li class="pstep${step.finished ? " is-done" : ""}">${icon(step.finished ? "check" : "history")}<span>${esc(step.title)}</span><span class="pstep-count">${esc(counts)}</span><span class="pbar" aria-hidden="true"><span style="width:${esc(pct)}%"></span></span></li>`;
+    return `<li class="pstep${step.finished ? " is-done" : ""}">${icon(step.finished ? "check" : "history")}<span>${esc(step.title)}</span><span class="pstep-count">${esc(counts)}</span><span class="pbar" aria-hidden="true">${meterBar(pct)}</span></li>`;
   }).join("");
   const parts = [`<ol class="progress-steps"${steps ? "" : " hidden"}>${steps}</ol>`];
   if (state.phase === "preparing") parts.push(`<p class="pcurrent">${esc(said(kind, "Preparing"))}</p>`);

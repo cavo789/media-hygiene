@@ -9,11 +9,11 @@ copy (the day in the name, else the modified time).
 
 from __future__ import annotations
 
-import sqlite3
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.constants import MEDIA_EXTENSIONS
+from media_hygiene.index.read_only import connect_read_only
 from media_hygiene.search.event_suggest import title_of
 from media_hygiene.services.import_since import (
     file_day,
@@ -83,7 +83,7 @@ def show_title(runtime: Runtime, files: tuple[Path, ...]) -> str:
     days = sorted(
         day for path in files if (day := file_day(path.name, _stamp(path))) is not None
     )
-    connection = sqlite3.connect(f"file:{index}?mode=ro", uri=True)
+    connection = connect_read_only(index)
     try:
         return title_of(
             connection, [str(path) for path in files], days[0] if days else None

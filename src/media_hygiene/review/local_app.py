@@ -7,15 +7,18 @@ from __future__ import annotations
 
 import asyncio
 from abc import ABC, abstractmethod
+from concurrent.futures import BrokenExecutor
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.errors import MediaHygieneError
 from media_hygiene.i18n import _
 from media_hygiene.i18n.live import Page, page_of
+from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.http import ContentType, Response, is_local
+from media_hygiene.review.preview_failure import say_not_shown
 from media_hygiene.review.respond import IMMUTABLE_S
-from media_hygiene.review.serving import json_response, serve_connection
+from media_hygiene.review.serving import json_response
 from media_hygiene.review.versioned import kept_for_good
 
 if TYPE_CHECKING:
@@ -32,14 +35,14 @@ STATE_PATH: Final = "/api/state"
 
 
 class LocalApp(ABC):
-    """A local page: refuses other hosts, then answers one request per connection."""
+    """A local page: refuses other hosts, then answers each request."""
 
     __slots__ = ()
 
     async def connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Serve one connection: one request, one response.
+        """Serve one connection: its requests, in order.
 
         Args:
             reader: What the browser sends.
@@ -105,11 +108,18 @@ async def jpeg_response(
 
     Returns:
         The JPEG, kept for good when the address names the file's version
-        (`versioned`), else cached for this run; 404 when it cannot be made.
+        (`versioned`), else cached for this run; 404 when it cannot be made,
+        503 once the pool is broken.
     """
     loop = asyncio.get_running_loop()
-    image = await loop.run_in_executor(executor, render, source)
+    try:
+        image = await loop.run_in_executor(executor, render, source)
+    except BrokenExecutor as exc:  # a worker process died: every picture fails (0313)
+        why = f"{type(exc).__name__}: {exc} (every picture, until mh starts again)"
+        await say_not_shown(source, why)
+        return Response(HTTPStatus.SERVICE_UNAVAILABLE)
     if image is None:
+        await say_not_shown(source)
         return Response(HTTPStatus.NOT_FOUND)
     if await asyncio.to_thread(kept_for_good, source):  # `?v=` its version (0701)
         return Response(HTTPStatus.OK, image, ContentType.JPEG, max_age=IMMUTABLE_S)

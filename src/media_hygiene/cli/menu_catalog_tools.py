@@ -75,7 +75,6 @@ def tools_steps() -> tuple[Step, ...]:
             icon="folder",
             keywords=_("folders list disks"),
             doc=FOLDERS_DOC,
-            web=False,
         ),
         Step(
             "folders-remove",

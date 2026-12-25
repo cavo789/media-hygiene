@@ -176,6 +176,15 @@ l'écran. `mh` charge ensuite le nouveau fichier dans ce terminal et affiche les
 relus : ce que vous voyez est ce qui est enregistré. Les autres terminaux le voient dès qu'ils
 rechargent le fichier (un nouveau terminal le fait, avec la ligne de votre profil).
 
+**Sur la page d'accueil**, *Réglages*, *Voir vos dossiers* montre la même liste : dossiers de
+photos, sauvegardes et quarantaines, chacun trouvé ou non, avec la date et l'heure où `mh` les a
+vérifiés. La page ne voit ni un disque pas branché, ni si un NAS répond : `mh` vérifie quand il
+lance la page, puis après `mh folders add` ou `remove`, et lui transmet la liste dans
+`$HOME\media-hygiene\from-mh\folders.json` (chemins et états seulement, rien de ce que les
+dossiers contiennent). Cette page est réservée à ce PC : ni un téléphone ni un invité ne peuvent
+l'ouvrir. Si elle dit que `mh` n'a transmis aucune liste, votre `mh` est plus ancien que son
+image : tapez `mh update`, puis relancez `mh`.
+
 - **Un dossier renommé ou déplacé** (dans l'Explorateur) : `mh` dit qu'il ne le trouve pas.
   `mh folders remove` l'ancien nom, même disparu, puis `mh folders add` le nouveau. L'audit
   suivant relit ses fichiers : le cache les connaît par leur chemin.

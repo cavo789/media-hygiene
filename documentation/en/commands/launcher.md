@@ -169,6 +169,14 @@ loads the new file in this terminal and shows the folders it read back from it, 
 is what is saved. Other terminals see it once they load the file again (a new terminal does,
 with the line in your profile).
 
+**On the home page**, *Settings*, *See your folders* shows the same list: photo folders, backups
+and quarantines, each found or not, with the date and time `mh` checked them. The page cannot see
+a disk that is not plugged in, nor whether a NAS answers: `mh` checks when it starts the page, and
+again after `mh folders add` or `remove`, and hands it the list in
+`$HOME\media-hygiene\from-mh\folders.json` (paths and states only, nothing of what the folders
+hold). The page is for this PC only: a phone or a guest cannot open it. If it says that `mh`
+handed no list, your `mh` is older than its image: type `mh update`, then start `mh` again.
+
 - **A folder renamed or moved** (in Explorer): `mh` says it cannot find it. `mh folders remove`
   the old name, even though it is gone, then `mh folders add` the new one. The next audit reads
   its files again: the cache knows them by their path.

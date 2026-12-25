@@ -23,6 +23,7 @@ from media_hygiene.review.lan_paths import PHONE_STEPS, phone_may
 from media_hygiene.review.lan_show import asked_album
 from media_hygiene.review.local_app import LocalApp
 from media_hygiene.services import home
+from tests.support.asset_pages import page_text
 
 _PORT: Final = 8088
 _ACCESS: Final = LanAccess("192.168.1.20", _PORT, b"ef" * 32)
@@ -106,7 +107,7 @@ def test_no_album_saved_refuses_and_the_page_offers_a_folder_or_a_month() -> Non
     """No album: nothing to start; the phone's page offers a folder or a month."""
     fake = _Home(())
     assert _step(fake, _show("Crete 2023")).status is HTTPStatus.FORBIDDEN
-    page = home.home_page(remote=True).decode()
+    page = page_text(home.home_page(remote=True))
     assert "tvAlbums()" in page
     assert "choose a folder or a month" in page
     assert '"tvChoices": "/slideshow/choices"' in page

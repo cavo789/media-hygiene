@@ -55,3 +55,21 @@ per session instead of once per page.
 - Once the scripts and styles are files (this TODO), drop `'unsafe-inline'` from `style-src`
   too (0671, commit c17741ae, kept it for 12 `style="…"` attributes and the styles scripts
   set): move those attributes into classes, and say how many are left if any.
+
+## Status — PARTIAL (2026-12-25)
+
+### Done
+- Scripts and styles of the served pages go to `/assets/app/<name>-<content hash>`, kept a year by
+  the browser; the page, `no-store`, keeps its data, texts and nonce (`page_files.py`,
+  `i18n/page_tags.py`). An unknown name is 404 and the page reloads itself once.
+- Text answers over 1 KB are sent in gzip (`packing.py`), but those holding a pairing code or a new
+  album link. `style-src` by nonce on served pages; reports and plain texts keep inline styles.
+- Bytes, *measured* (devcontainer, demo tree, headless Chromium, median of 4): `/` 234,656 on every
+  visit → 70,594 on the first, 16,544 later; `/library` 345,545 → 108,919, then 25,438.
+- Script compile, *measured*: `/` 2.0 → 0.75 ms, `/library` 3.7 → 0.94 ms on the first visit
+  (0.76 and 1.17 from the third); the second visit is slower (2.96 and 4.77 ms), as Chromium then
+  writes its code cache.
+
+### Not done
+- The load of `/library` on the phone over Wi-Fi, first and second opening, before and after.
+  **Reason:** needs the maintainer.

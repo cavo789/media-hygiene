@@ -24,6 +24,7 @@ from media_hygiene.services.next_command import (
     LAUNCHER_VARIABLE,
     environment,
 )
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 from tests.unit.test_launcher_ascii import accented_runtime
 from tests.unit.test_launcher_launch import COMMANDS
@@ -36,7 +37,7 @@ _FOLDERS: Final = ("C:\\Users\\me\\L'été 2019", "E:\\Photos")
 
 def _texts(page: bytes) -> dict[str, str]:
     """The texts the page's script holds."""
-    found = re.search(r"const T = (\{.*?\});\n", page.decode())
+    found = re.search(r"const T = (\{.*?\});\n", page_text(page))
     assert found
     texts: dict[str, str] = json.loads(found[1])
     return texts
@@ -83,7 +84,7 @@ def test_the_folders_variable_is_not_carried_to_the_next_commands(
 
 def test_the_given_folders_are_drawn_first() -> None:
     """At the top of the page, each folder in its own callout."""
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     assert "S.given.map((line) =>" in page
     assert page.index("${broken}${given}") > 0
 
@@ -107,7 +108,7 @@ def test_run_says_which_window_then_a_hint_after_30_s(
         "page comes back by itself."
     )
     assert texts["nothingMoves"] == "Nothing moves? Look at {window} (Alt+Tab)."
-    text = page.decode()
+    text = page_text(page)
     assert f"const WINDOW = {json.dumps(window)};" in text
     assert "const HINT_MS = 30000;" in text
     wait = text.index("function waitForComeBack(page, run) {")
@@ -122,7 +123,7 @@ def test_a_console_step_says_at_once_to_switch_to_the_window() -> None:
         "Switch to {window} now (Alt+Tab, or its button in the taskbar): it may "
         "ask you something."
     )
-    text = page.decode()
+    text = page_text(page)
     run = text.index("function openRun(action, command, run, kept) {")
     alert = text.index(
         '${action.kind === "page" ? "" : `<p class="dlg-alert" role="alert">', run
@@ -133,7 +134,7 @@ def test_a_console_step_says_at_once_to_switch_to_the_window() -> None:
 
 def test_the_page_says_the_stop_within_a_beat_never_during_a_step() -> None:
     """0284: a beat finding nobody shows the stop; not while a step or Quit runs."""
-    text = home_page(relays_steps=True).decode()
+    text = page_text(home_page(relays_steps=True))
     wire = text.index("function wirePresence() {")
     assert text.index(
         ".catch(() => { if (!leaving && !presence.away) stopped(); });", wire
@@ -154,7 +155,7 @@ def test_a_page_step_shows_in_this_tab_and_comes_back_to_this_section() -> None:
         "{command} opens its page here, in this tab; its ⌂ Back to the home page "
         "brings you back to this very place."
     )
-    text = page.decode()
+    text = page_text(page)
     run = text.index("function openRun(action, command, run, kept) {")
     kept = text.index(
         'sessionStorage.setItem("mh-home-section", window.location.hash)', run
@@ -171,14 +172,14 @@ def test_the_window_is_translated(monkeypatch: pytest.MonkeyPatch) -> None:
     """French page: the PowerShell window named in French."""
     monkeypatch.setenv(LAUNCHER_VARIABLE, Shell.POWERSHELL.value)
     with using(Locale.FR):
-        page = home_page(relays_steps=True).decode()
+        page = page_text(home_page(relays_steps=True))
     window = "la fenêtre PowerShell de mh (dans la barre des tâches)"
     assert f"const WINDOW = {json.dumps(window)};" in page
 
 
 def test_the_home_page_asks_for_the_late_photos_of_events() -> None:
     """0558: one line per event with new photos, read from the search's app."""
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     assert '"late": "/api/late-events"' in page
     assert 'id="lateEvents"' in page
     assert "askLate();" in page

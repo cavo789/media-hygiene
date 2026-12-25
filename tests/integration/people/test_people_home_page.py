@@ -13,6 +13,7 @@ from media_hygiene.services.home_tags import HomeTags
 from media_hygiene.services.home_tags_models import TagsPhase, TagsRunner
 from media_hygiene.services.people import PeopleStep
 from tests.integration.people.conftest import PEOPLE
+from tests.support.asset_pages import page_text
 from tests.support.faces import FakeRecipe
 from tests.support.runtime import make_runtime
 
@@ -98,10 +99,10 @@ def _counted(seen: list[int]) -> int:
 
 def test_the_page_offers_only_the_runs_it_serves() -> None:
     """The faces and meaning paths are in the page only when served there."""
-    plain = home_page().decode()
+    plain = page_text(home_page())
     assert PEOPLE_PATH not in plain
     assert MEANING_PATH not in plain
-    both = home_page(runs=frozenset({TAGS_PATH, PEOPLE_PATH, MEANING_PATH})).decode()
+    both = page_text(home_page(runs=frozenset({TAGS_PATH, PEOPLE_PATH, MEANING_PATH})))
     assert PEOPLE_PATH in both
     assert MEANING_PATH in both
     assert 'id="peopleDlg"' in both

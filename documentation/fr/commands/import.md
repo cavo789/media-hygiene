@@ -221,6 +221,10 @@ PC le détient, expliqué en haut de la colonne de gauche :
   le <date> : il n'est nulle part ailleurs. Supprimé du téléphone, il est perdu pour de bon* (une
   purge plus ancienne que cette version ne donne pas de date : *purgé depuis*).
 
+Une vignette restée sur 📷 n'a pas de photo à montrer : laissez la souris dessus pour lire pourquoi.
+Quand la copie du PC n'a pas pu être lue, la page l'a déjà demandée deux fois, et la fenêtre de `mh`
+nomme le fichier et la raison (*No preview of …*).
+
 Un fichier coché porte une étiquette rouge *🗑️ quitte le téléphone*. Pour changer ce qui est coché,
 la page fonctionne comme [les dossiers de `library`](library.md#parcourir-vos-dossiers) :
 

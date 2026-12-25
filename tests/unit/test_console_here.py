@@ -11,6 +11,7 @@ import pytest
 from media_hygiene.cli.page_capture import captured_html, captured_step
 from media_hygiene.cli.safety import PAGE_CAPTURED
 from media_hygiene.review.http import Request
+from media_hygiene.review.nonce import NONCE_MARK
 from media_hygiene.review.step_watch import served_here
 from media_hygiene.services.console_here import (
     ReadOnlyHere,
@@ -18,6 +19,7 @@ from media_hygiene.services.console_here import (
     console_page_path,
 )
 from media_hygiene.services.fresh_runtime import FreshRuntime
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -37,17 +39,19 @@ def test_status_page_shows_what_the_console_prints(tmp_path: Path) -> None:
     runtime = make_runtime(make_locations(tmp_path))
     text = captured_step(runtime, "status")
     assert text.strip()
-    page = console_page(runtime, "status").decode()
+    page = page_text(console_page(runtime, "status"))
     first = next(line for line in text.splitlines() if line.strip() and "─" not in line)
     assert first.strip().split()[0] in page
     assert "Traceback" not in page
 
 
 def test_page_styles_what_the_console_styles(tmp_path: Path) -> None:
-    """0610: bold and colours of the recording become inline styles, text escaped."""
+    """0610: bold and colours become classes of its own style, text escaped."""
     runtime = make_runtime(make_locations(tmp_path))
     styled = captured_html(runtime, "status")
-    assert "style=" in styled
+    assert styled.startswith(f'<style nonce="{NONCE_MARK}">.r1 {{')  # its policy
+    assert '<span class="r1">' in styled
+    assert "style=" not in styled
     assert "<script" not in styled
     assert "\x1b" not in styled
     assert styled.replace("&lt;", "<").count("<span") >= 1
@@ -85,6 +89,6 @@ def test_an_unknown_step_is_refused(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", sorted(PAGE_CAPTURED))
 def test_every_step_answers_without_a_traceback(tmp_path: Path, name: str) -> None:
     """Even without an index or reports, the page says what the console says."""
-    page = console_page(make_runtime(make_locations(tmp_path)), name).decode()
+    page = page_text(console_page(make_runtime(make_locations(tmp_path)), name))
     assert "<pre>" in page
     assert "Traceback" not in page

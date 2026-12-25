@@ -36,6 +36,7 @@ Any package's pages reach them (`i18n/templates.py`: the package's `templates/`,
 | `pick_grid.js.j2` | State, gestures, the bar, the saving (`CHOSEN_PATH`), the grid's keys; starts the strict mode, so it is included **first** |
 | `pick_viewer.js.j2` | The large view's keys (`VIEWER_KEYS`) and its saves |
 | `pick_band.js.j2` | The mouse rectangle |
+| `pick_picture.js.j2` | A tile's picture: `cardPicture(src, name, text)` (asked again once when it fails, then an icon that says why), `noPicture(text, why)`; never an `<img>` of the page's own (0313) |
 
 A page `extends "page_frame.html.j2"`, includes them in its blocks, then its own script (`browse.js.j2`, `search.js.j2`, `phone_review.js.j2`) that defines `TEXTS`,
 `CHOSEN_PATH`, `card(file, index)` (it builds the picture and text, then `return wireCard(node,

@@ -18,6 +18,8 @@ import pytest
 from media_hygiene.errors import MountError
 from media_hygiene.index.schema import SCHEMA_VERSION, prepare
 from media_hygiene.paths.mount_kind import MountKind
+from media_hygiene.review.lan_authority import CA_KEY
+from media_hygiene.review.lan_tls import certificates
 from media_hygiene.services.backup_archive import (
     INDEX_MEMBER,
     MANIFEST,
@@ -308,3 +310,19 @@ def test_a_settings_file_gone_while_listed_is_left_out(
 
     monkeypatch.setattr(Path, "read_bytes", read)
     assert "config/.draft" not in make_backup(runtime).manifest.members
+
+
+def test_no_key_of_the_phones_certificate_is_in_the_archive(tmp_path: Path) -> None:
+    """`/lan` (0680) stays out of the archive: neither its names nor its bytes."""
+    runtime = make_runtime(make_locations(tmp_path))
+    _index(runtime)
+    lan = runtime.locations.lan_dir
+    assert certificates(lan, "192.168.1.20")
+    (lan / CA_KEY).write_text("the key of an authority of before", encoding="utf-8")
+    kept = {p.read_bytes() for p in lan.rglob("*") if p.is_file()}
+    assert len(kept) > 1
+    with zipfile.ZipFile(make_backup(runtime).path) as archive:
+        names = archive.namelist()
+        assert INDEX_MEMBER in names
+        assert not [n for n in names if n.endswith((".key", ".crt"))]
+        assert not kept & {archive.read(name) for name in names}

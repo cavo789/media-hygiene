@@ -93,11 +93,42 @@ function global:_{{ f }}_state($folder, $quarantine = $false) {
         Write-Host "    ${folder}: $state"
         return
     }
-    $root = [IO.Path]::GetPathRoot($folder)
+    $known = _{{ f }}_known $folder $quarantine
     $state = "{{ update.absent }}"
-    if (Test-Path -LiteralPath $folder) { $state = "{{ update.found }}" }
-    elseif ($quarantine -and $root -and (Test-Path -LiteralPath $root)) { $state = "{{ update.unborn }}" }
+    if ($known -eq '{{ kept.handed.states.FOUND.value }}') { $state = "{{ update.found }}" }
+    elseif ($known -eq '{{ kept.handed.states.UNBORN.value }}') { $state = "{{ update.unborn }}" }
     Write-Host "    ${folder}: $state"
+}
+
+# The state of a local folder in one word, the same for `{{ f }} folders` and for the page (0813).
+function global:_{{ f }}_known($folder, $quarantine = $false) {
+    if (Test-Path -LiteralPath $folder) { return '{{ kept.handed.states.FOUND.value }}' }
+    $root = [IO.Path]::GetPathRoot($folder)
+    if ($quarantine -and $root -and (Test-Path -LiteralPath $root)) { return '{{ kept.handed.states.UNBORN.value }}' }
+    return '{{ kept.handed.states.ABSENT.value }}'
+}
+
+# The folders of this very file and their states, for the page of the home server (0813): the
+# container sees neither a disk not plugged in nor whether a NAS answers. Host paths only, in a
+# folder mounted read-only in the cache; the file is written beside, then moved into place, in
+# UTF-8 without a byte order mark. $nas holds the shares just mounted: a NAS powered off
+# is not waited for twice. True when written: a failure never stops the page, which says it.
+function global:_{{ f }}_hand($nas = $null) {
+    $photos = @(foreach ($folder in @({{ kept.shown | join(", ") }})) { @{ path = "$folder"; state = (_{{ f }}_known $folder) } })
+    $backups = @(foreach ($folder in @({{ kept.backups | join(", ") }})) {
+        if ("$folder" -notmatch '^\\\\') { @{ path = "$folder"; state = (_{{ f }}_known $folder) }; continue }
+        $up = if ($nas) { @($nas.shares) -contains "$folder" } else { _{{ f }}_nas_up $folder.TrimStart('\').Split('\')[0] }
+        @{ path = "$folder"; state = $(if ($up) { '{{ kept.handed.states.ANSWERS.value }}' } else { '{{ kept.handed.states.SILENT.value }}' }) }
+    })
+    $quarantines = @(foreach ($folder in @({{ kept.quarantine }}{% for volume in script.drives %}, "{{ volume.host }}"{% endfor %})) { @{ path = "$folder"; state = (_{{ f }}_known $folder $true) } })
+    $given = @{ version = {{ kept.handed.version }}; checked = [DateTime]::UtcNow.ToString('s') + 'Z'; photos = $photos; backups = $backups; quarantines = $quarantines }
+    try {
+        $null = New-Item -ItemType Directory -Force -Path "{{ kept.handed.host }}" -ErrorAction Stop
+        $file = Join-Path "{{ kept.handed.host }}" '{{ kept.handed.name }}'
+        [IO.File]::WriteAllText("$file.new", (ConvertTo-Json -InputObject $given -Depth 4), (New-Object Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath "$file.new" -Destination $file -Force -ErrorAction Stop
+        return $true
+    } catch { return $false }
 }
 
 # Run `launcher` again with these photo folders and backups, into a file beside this one; it
@@ -118,6 +149,7 @@ function global:_{{ f }}_rewrite($photos, $backups, $quiet = $false) {
     Move-Item -LiteralPath $temp -Destination $file -Force
     . $file
     if ($quiet) { return $true }
+    $null = _{{ f }}_hand  # a home page open meanwhile lists the new folders (0813)
     $path = $file
     Write-Host "{{ host.texts.saved }}"
     _{{ f }}_list

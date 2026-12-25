@@ -12,6 +12,7 @@ import re
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import using
 from media_hygiene.services.home import home_page
+from tests.support.asset_pages import page_text
 
 
 def _texts(page: str) -> dict[str, str]:
@@ -24,7 +25,7 @@ def _texts(page: str) -> dict[str, str]:
 
 def test_the_phone_sees_only_find_and_no_tool() -> None:
     """The stages but Find and every tool are dropped when the page is remote."""
-    page = home_page(remote=True).decode()
+    page = page_text(home_page(remote=True))
     assert "const REMOTE = true;" in page
     assert 'const FAMILY_STAGE = "find";' in page
     assert (
@@ -35,7 +36,7 @@ def test_the_phone_sees_only_find_and_no_tool() -> None:
 
 def test_the_phone_home_draws_the_family_view_first() -> None:
     """No next step, cycle, findings or banners: the title, Find, albums, facts."""
-    page = home_page(remote=True).decode()
+    page = page_text(home_page(remote=True))
     assert "if (REMOTE) return familyHome();" in page
     start = page.index("function familyHome()")
     family = page[start : page.index("function viewHome()")]
@@ -46,7 +47,7 @@ def test_the_phone_home_draws_the_family_view_first() -> None:
 
 def test_the_title_in_both_languages() -> None:
     """*Our photos* / *Nos photos*, never a family's name."""
-    assert _texts(home_page(remote=True).decode())["familyTitle"] == "Our photos"
+    assert _texts(page_text(home_page(remote=True)))["familyTitle"] == "Our photos"
     with using(Locale.FR):
-        texts = _texts(home_page(remote=True).decode())
+        texts = _texts(page_text(home_page(remote=True)))
     assert texts["familyTitle"] == "Nos photos"

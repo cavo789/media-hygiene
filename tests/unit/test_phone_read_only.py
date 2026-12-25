@@ -39,6 +39,7 @@ from media_hygiene.services.launcher import (
     launcher_script,
     render_script,
 )
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -99,6 +100,16 @@ def test_the_setting_on_serves_an_original_photo_and_video(name: str) -> None:
 
 
 @pytest.mark.parametrize("originals", [False, True])
+def test_the_folders_of_the_pc_never_reach_a_phone(*, originals: bool) -> None:
+    """0813: the host paths `mh` handed stay on the PC, the phone paired or not."""
+    app, fake = _app(originals=originals)
+    refused = _ask(app, "/console/folders/")
+    assert refused.status == HTTPStatus.FORBIDDEN
+    _ask(app, "/console/folders/", ("GET", False))
+    assert not fake.seen  # never passed to the home page, which holds the list
+
+
+@pytest.mark.parametrize("originals", [False, True])
 def test_a_phone_never_starts_the_audit(*, originals: bool) -> None:
     """0427: the audit follows a change made on the PC; its progress is still read."""
     app, fake = _app(originals=originals)
@@ -156,7 +167,7 @@ def test_the_phones_pages_hide_what_writes() -> None:
     pick = _read_template("pick_grid.css.j2")
     for selector in PHONE_HIDDEN:
         assert f"html[data-phone] {selector}" in pick, selector
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert "running || REMOTE" in phone  # the audit's start never shown
 
 
@@ -196,7 +207,7 @@ def test_the_pcs_door_is_published_on_the_loopback_only(
 
 def test_a_phones_spaces_list_only_the_pages_it_opens() -> None:
     """A phone's *Find* lists search and browse, never Excel nor a PC step."""
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert "(!REMOTE || PHONE_PAGES[BY_ID[name].command])" in phone
     assert '"mh library"' in phone
     assert (
@@ -248,5 +259,5 @@ def test_the_map_page_hides_what_saves_on_a_phone() -> None:
     ):
         assert f"html[data-phone] {selector}" in page, selector
     assert "if (PHONE) return;" in page
-    phone = home.home_page(remote=True).decode()
+    phone = page_text(home.home_page(remote=True))
     assert "mh places" in phone

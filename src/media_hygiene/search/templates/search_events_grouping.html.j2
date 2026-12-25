@@ -17,7 +17,7 @@
   <div id="groupingPreview" aria-live="polite"></div>
   <p id="groupingSaid" role="status" aria-live="polite"></p>
 </details>
-<script nonce="{{ page_nonce }}">
+{% script "eventsGrouping" %}
 (() => {
   if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) return;
   const PATH = "/api/setting-events";
@@ -117,4 +117,4 @@
       .catch(fail);
   });
 })();
-</script>
+{% endscript %}

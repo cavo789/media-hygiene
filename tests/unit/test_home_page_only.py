@@ -10,6 +10,7 @@ from media_hygiene.cli.menu_steps import build_menu, full_catalog
 from media_hygiene.paths.quarantines import Quarantines
 from media_hygiene.services.home import home_page
 from media_hygiene.services.status import read_status
+from tests.support.asset_pages import page_text
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -17,13 +18,11 @@ if TYPE_CHECKING:
 
     import pytest
 
-_CONSOLE_ONLY: Final = frozenset(
-    {"folders", "home", "status", "menu", "open", "reports"}
-)
+_CONSOLE_ONLY: Final = frozenset({"home", "status", "menu", "open", "reports"})
 
 
-def test_the_six_steps_are_marked_console_only() -> None:
-    """Exactly the six steps the page repeats carry `web=False`."""
+def test_the_five_steps_are_marked_console_only() -> None:
+    """Exactly the five steps the page repeats carry `web=False` (0813: not folders)."""
     hidden = {step.name for step in full_catalog().steps if not step.web}
     assert hidden == _CONSOLE_ONLY
 
@@ -67,7 +66,7 @@ def test_the_folders_panel_lists_each_drive_quarantine(
 
 def test_the_cycle_comes_first_and_the_audit_lives_on_the_clean_stage() -> None:
     """Cycle, then the compact next step; the in-page audit on Clean only (0483)."""
-    page = home_page(relays_steps=True).decode()
+    page = page_text(home_page(relays_steps=True))
     home = page[page.index("function viewHome()") : page.index("// ---- Spaces")]
     assert home.index("STAGES.map(station)") < home.index("${hero()}")
     assert "auditPanel()" not in home

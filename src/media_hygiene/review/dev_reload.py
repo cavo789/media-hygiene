@@ -48,3 +48,13 @@ def templates_tag() -> str:
         )
         _seen = (now, str(latest))
     return _seen[1]
+
+
+def templates_line() -> tuple[str, ...]:
+    """The developer's templates tag (0771), none in the shipped image.
+
+    Returns:
+        The header line, or nothing.
+    """
+    tag = templates_tag()
+    return (f"{TEMPLATES_HEADER}: {tag}",) if tag else ()

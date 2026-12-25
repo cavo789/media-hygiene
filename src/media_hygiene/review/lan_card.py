@@ -6,6 +6,7 @@ the phones paired for good (0431).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
@@ -69,7 +70,7 @@ def lan_response(lan: LanAccess, *, phones: bool = False, tv: bool = False) -> R
     if phones:
         card |= {"phones": PHONES_PATH, "forget": FORGET_PATH}
         card |= {"rename": RENAME_PATH, "forgetAll": FORGET_ALL_PATH}  # 0683
-    return json_response(HTTPStatus.OK, card)
+    return replace(json_response(HTTPStatus.OK, card), secret=True)
 
 
 def _qr(url: str) -> str:

@@ -77,6 +77,11 @@ changer cette limite, réglez `previews_max_gb` dans la table `[cache]` de `conf
 - **Un audit arrêté en cours de route** (Ctrl+C, `docker stop`, le PC éteint) garde ce qu'il a
   déjà vérifié : le cache enregistre son travail toutes les quelques secondes, et l'audit suivant
   reprend de là.
+- **Windows a planté, ou Docker s'est arrêté, pendant que `mh` écrivait ?** La page ou la commande
+  suivante remet l'index en ordre toute seule ; la console peut dire *« mh a été interrompu la
+  dernière fois : l'index a été remis en ordre. »* Seul le travail pas encore enregistré est
+  refait. Juste après le plantage, une page peut encore refuser l'index : rechargez-la dix secondes
+  plus tard.
 - **Repartir de zéro** : `docker volume rm media-hygiene-cache`. Rien n'est perdu : l'audit suivant
   relit simplement tout.
 - **Après une mise à jour** de l'outil, le premier audit peut relire vos photos une fois de plus,

@@ -1309,6 +1309,11 @@ msgstr ""
 msgid "Android"
 msgstr ""
 
+msgid ""
+"Android: Settings, search for User certificates (or Trusted credentials >"
+" User), remove Media Hygiene (this PC)."
+msgstr ""
+
 msgid "Animals"
 msgstr ""
 
@@ -1741,6 +1746,11 @@ msgid "Category"
 msgstr ""
 
 msgid ""
+"Certificate renewed, read back from the disk: now install it on each "
+"phone."
+msgstr ""
+
+msgid ""
 "Chains the steps without showing the files; each names its page before it"
 " runs, the report shows them first."
 msgstr ""
@@ -1824,6 +1834,13 @@ msgstr ""
 msgid ""
 "Check: Trusted credentials > User shows Media Hygiene (this PC). The "
 "address bar then shows https without a red cross."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Checked by mh on this computer: {when}. A disk plugged in or a NAS "
+"powered on since then shows once mh checks again, when it starts this "
+"page."
 msgstr ""
 
 #, python-brace-format
@@ -2874,6 +2891,11 @@ msgid ""
 "the folder of the import, or set aside before."
 msgstr ""
 
+msgid ""
+"Each phone must install the new certificate: until then, its browser "
+"shows a warning instead of this page. The phones stay paired."
+msgstr ""
+
 msgid "Each photo"
 msgstr ""
 
@@ -2946,6 +2968,12 @@ msgid "Edits carried over"
 msgstr ""
 
 msgid "Effective settings"
+msgstr ""
+
+msgid ""
+"Either this mh is older than its image (type mh update, then start mh "
+"again), or this page was started without mh. In a terminal, mh folders "
+"shows the list."
 msgstr ""
 
 msgid "Empty"
@@ -5797,6 +5825,9 @@ msgstr ""
 msgid "No config.toml created: the container cannot write to {folder}."
 msgstr ""
 
+msgid "No copy of it is left on the PC to show."
+msgstr ""
+
 msgid "No damaged file known. 🔒 Nothing was changed."
 msgstr ""
 
@@ -6381,6 +6412,9 @@ msgstr ""
 msgid "Not readable"
 msgstr ""
 
+msgid "Not renewed: the phones' certificate stays as it was."
+msgstr ""
+
 #, python-brace-format
 msgid "Not restored: {reasons}"
 msgstr ""
@@ -6920,9 +6954,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Once per phone: install the certificate of Media Hygiene on this PC. The "
-"phone then trusts the page of your PC, and only it. Nothing goes to the "
-"internet."
+"Once per phone: install the certificate of Media Hygiene on this PC. "
+"Nothing goes to the internet."
 msgstr ""
 
 msgid ""
@@ -8032,6 +8065,11 @@ msgid ""
 " put back with 'undo', in the terminal."
 msgstr ""
 
+msgid ""
+"Read-only: this page shows what mh saw of your folders and changes "
+"nothing."
+msgstr ""
+
 msgid "Read-only: this page shows what the command prints, as in the terminal."
 msgstr ""
 
@@ -8177,6 +8215,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Renames not seen made: {count}. Type mh push again."
+msgstr ""
+
+msgid "Renew the certificate"
 msgstr ""
 
 #, python-brace-format
@@ -9614,6 +9655,11 @@ msgstr ""
 msgid "Stop here"
 msgstr ""
 
+msgid ""
+"Stop mh and start it again: it writes the list anew. In a terminal, mh "
+"folders shows it."
+msgstr ""
+
 msgid "Stop sharing"
 msgstr ""
 
@@ -9873,6 +9919,9 @@ msgstr ""
 msgid ""
 "The PC starts the show; the TV opens it at its bookmark, this phone "
 "becomes the remote."
+msgstr ""
+
+msgid "The PC's copy could not be read, twice: the window of mh says why."
 msgstr ""
 
 msgid "The TV is paired: it shows the photo now."
@@ -10575,6 +10624,9 @@ msgid "The link"
 msgstr ""
 
 msgid "The link opens nothing any more."
+msgstr ""
+
+msgid "The list of folders mh handed to this page cannot be read."
 msgstr ""
 
 msgid "The local model of [classify.ai] also describes the photos"
@@ -11411,6 +11463,10 @@ msgid ""
 msgstr ""
 
 msgid "Their size, their quality, and whether they keep the GPS position."
+msgstr ""
+
+#, python-brace-format
+msgid "Then install the new one on each phone, from {url}"
 msgstr ""
 
 msgid ""
@@ -12383,6 +12439,20 @@ msgstr ""
 msgid "What is left stays in the quarantine; run 'purge' again later."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"What it means: this phone then trusts every certificate this PC signs, "
+"until {date}. Made by an earlier version, it is not limited to your home:"
+" it can be renewed on the PC, before you install it."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"What it means: this phone then trusts the pages of your PC, at addresses "
+"of a home network only (10.x, 172.16-31.x, 192.168.x), never a website. "
+"Until {date}."
+msgstr ""
+
 msgid "What next:"
 msgstr ""
 
@@ -12823,6 +12893,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Yes, it is {name}"
+msgstr ""
+
+msgid "Yes, renew it"
 msgstr ""
 
 #, python-brace-format
@@ -13789,6 +13862,11 @@ msgstr ""
 msgid "iPhone, iPad"
 msgstr ""
 
+msgid ""
+"iPhone, iPad: Settings > General > VPN and device management, remove the "
+"profile Media Hygiene (this PC)."
+msgstr ""
+
 msgid "if the cache is ever lost: mh restore."
 msgstr ""
 
@@ -14131,6 +14209,9 @@ msgstr ""
 msgid "mh forgets it; its photos do not move."
 msgstr ""
 
+msgid "mh handed no list of folders to this page."
+msgstr ""
+
 msgid ""
 "mh import --phone copies only the new photos and videos of a phone "
 "plugged in over USB; --to <folder> chooses where, --only <folder of DCIM>"
@@ -14208,6 +14289,9 @@ msgid "mh remembers: {folders}, language {locale}, time zone {zone}."
 msgstr ""
 
 msgid "mh slideshow"
+msgstr ""
+
+msgid "mh was interrupted last time: the index was put back in order."
 msgstr ""
 
 msgid ""
@@ -14417,9 +14501,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "no photo of {name} is ticked"
-msgstr ""
-
-msgid "no preview"
 msgstr ""
 
 msgid "no preview kept"
@@ -14967,6 +15048,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "taken {taken} (EXIF: what the search finds by)"
+msgstr ""
+
+msgid "the NAS answered"
+msgstr ""
+
+msgid "the NAS did not answer, or refused the password (powered off?)"
 msgstr ""
 
 msgid "the PowerShell window of mh (in the taskbar)"
@@ -18566,6 +18653,18 @@ msgstr ""
 msgid "⚙ Settings"
 msgstr ""
 
+msgid ""
+"⚠ The former key could not be deleted: delete the file ca.key of the "
+"folder media-hygiene\\lan, or the authority folder with the lower number."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"⚠ The phones' certificate was made by an earlier version: whoever stole "
+"its key could imitate any website to your phones, until {date}. A renewed"
+" one vouches for home addresses only."
+msgstr ""
+
 #, python-brace-format
 msgid "⚠ {count} wrong codes from {address} at {time}"
 msgstr ""
@@ -18845,6 +18944,12 @@ msgid "🔒 Read-only: your photos and videos are not touched."
 msgstr ""
 
 msgid "🔒 The phone is only read: nothing on it is deleted, moved or renamed."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"🔒 The phones' certificate vouches for home addresses only, never a "
+"website. Until {date}."
 msgstr ""
 
 msgid ""

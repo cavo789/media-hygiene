@@ -15,12 +15,7 @@ function sideSay(text) {
 
 function card(file, index) {
   const node = element("article");
-  const picture = element("img");
-  picture.loading = "lazy";
-  picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-  picture.alt = file.name;
-  picture.src = file.thumb;
-  picture.addEventListener("error", () => picture.replaceWith(element("div", "empty", TEXTS.noPreview)));
+  const picture = cardPicture(file.thumb, file.name, TEXTS.noPreview);
   const meta = element("div", "meta");
   const again = element("a", "again", "👤");
   again.href = "/person?path=" + encodeURIComponent(file.path);

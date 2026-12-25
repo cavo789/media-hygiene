@@ -68,15 +68,7 @@ function listing() {
 function card(file, index) {
   const tile = tiles[Number(file.key)];
   const node = element("article");
-  let picture = element("div", "empty", "📷");
-  if (tile.preview) {
-    picture = element("img");
-    picture.loading = "lazy";
-    picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-    picture.alt = tile.name;
-    picture.src = tile.preview;
-    picture.addEventListener("error", () => picture.replaceWith(element("div", "empty", "📷")));
-  }
+  const picture = tile.preview ? cardPicture(tile.preview, tile.name) : noPicture("📷", TEXTS.noCopy);
   const meta = element("div", "meta");
   meta.append(element("div", "name", tile.name), element("div", "muted", (badges[tile.case] || "") + " · " + tile.size_text));
   if (tile.held) meta.append(element("div", "muted", TEXTS.pc + " " + tile.held));

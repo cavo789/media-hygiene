@@ -105,10 +105,10 @@ docker run --rm -it `
   instead of its text (*Nothing to undo yet.*). *History and undo* shows the run still undoable
   (of the last 7 days, or the newest one) and the quarantine run by run; *Settings* your folders, the update, Windows, the local AI,
   privacy, the advanced actions and *About*.
-- **What the page already shows stays in the console**: your folders (each found or not, the
-  quarantine of each drive) are in *Your folders* of the sidebar, on every page that wears it,
-  and of *Settings*, so the page
-  does not offer `mh folders`; nor `mh home`, `mh status`, `mh menu` (this page itself), nor
+- **Your folders, a disk not plugged in included**: *Settings*, *See your folders* shows what
+  `mh folders` prints ([what `mh` saw, and when](launcher.md#change-your-folders-mh-folders)).
+  *Your folders* of the sidebar lists only those this page can read.
+- **What the page already shows stays in the console**: the page does not offer `mh home`, `mh status`, `mh menu` (this page itself), nor
   `mh open` and `mh reports` (the page's *Every report* link opens the same index, always
   current). `mh menu` and `mh --help` keep them.
 
@@ -316,7 +316,7 @@ the home network too: the phone already paired reloads its page and gets the sli
 | Load | One device keeps 48 connections open at most and the home network's doors 128 together; beyond, the connection is closed at once and the PC's card says it (*⛔ 52 connections refused from 192.168.1.37 at 14:02*). A phone loading a page of tiles uses 6, a TV as many: they never meet these caps. A request has 5 s to send its first lines there (30 s for a body), a phone 10 s to set up HTTPS. The PC's own page is never capped. Under Docker Desktop every device may show one address (the gateway's): the 48 are then shared by all of them, enough for several phones and a TV at once. |
 | Where | The PC's private address only (`10.x`, `172.16–31.x`, `192.168.x`): never every interface, never the internet; `mh` opens no port on your router. |
 | How | HTTPS (`https://192.168.1.20:8088`), signed by a certificate authority `mh` makes on your PC: the phone installs it once (below); the code and the cookie never travel in clear. |
-| Kept | `C:\Users\<you>\media-hygiene\lan\` holds that authority and the page's certificate (`ca.key` never leaves it). Deleted, `mh` makes a new one: install it again on each phone. |
+| Kept | `C:\Users\<you>\media-hygiene\lan\` holds that authority and the page's certificate; its keys never leave it ([what it vouches for, how to renew or revoke it](#the-phones-certificate-what-it-vouches-for-renew-it-revoke-it)). |
 | Next time | A paired phone opens the page directly. The PC's card lists the **phones paired for good** (Android, iPhone… and the date) with **Forget this phone**: its cookie opens nothing any more. `phones.json` (in the `lan` folder) keeps only a hash of each phone's token. |
 | Who came, and when | Each device on the card shows its **last seen** date and address, and its last 30 days: **pages opened** and **pictures viewed** (counts only, never which photos; `activity.json`, written every few minutes and when mh stops). Type a name (*Léa's phone*) then **Rename**. A phone **unseen for 90 days** is forgotten at the next start, and the card says which (TVs stay paired for good). **Forget every device** asks first in a window of the page (Esc or **Cancel** keep them all), then forgets all phones and TVs at once: each must type a code again. A device forgotten while it is connected is refused at its next request. If the `lan` folder is restored from an older copy, its list applies from then on; a new, empty folder means pairing again. |
 
@@ -343,11 +343,47 @@ phone**), tap **Download the certificate**, then:
   device management*, then turn **Media Hygiene** on in *Settings › General › About ›
   Certificate trust settings*.
 
+The page says, above the button, what installing it means and until when it is valid.
+
 Then tap **Done: open Media Hygiene**, and pair with the code as above. When the PC's address
 changes, `mh` signs a new certificate for it with the same authority: nothing to install
 again. Ask your box for a **DHCP reservation** of the PC to keep the same address, and the
 phone's bookmark. The [slideshow](slideshow.md) stays in plain HTTP: a TV cannot install a
 certificate.
+
+### The phones' certificate: what it vouches for, renew it, revoke it
+
+Installing a certificate authority on a phone is an act of trust: the phone then accepts every
+page signed by it. So the one `mh` makes is limited:
+
+- **home addresses only** (`10.x`, `172.16–31.x`, `192.168.x`), never a website's name: whoever
+  stole its key could imitate a page of your home network, not your bank;
+- **five years**; the PC's card and the phone's page give the date;
+- the key of what the phone installs (`ca.crt`) is **kept nowhere**: it signs once, in memory. The
+  key that signs the page, `issuer.key`, stays in `C:\Users\<you>\media-hygiene\lan\authority-1\`.
+  Neither [`mh backup`](backup.md) nor [`mh push`](push.md) copies it. Do not copy the `lan`
+  folder to a share or a cloud folder yourself.
+
+**Made by an earlier version (0.5 or before)**, the authority has no such limit and lasts 20 years:
+whoever copied `ca.key` could imitate any website to your phones. It keeps working, nothing changes
+by itself, and the PC's card says it (*⚠ The phones' certificate was made by an earlier version*).
+
+**Renew it**, on the PC only: **Renew the certificate** on the card *On your phone*. It asks first,
+as each phone then needs its new certificate (the phones stay paired):
+
+1. On the phone, remove the former one. **Android**: in *Settings*, search for *User certificates*
+   (or *Trusted credentials › User*), then *Media Hygiene (this PC)* › *Remove*. **iPhone, iPad**:
+   *Settings › General › VPN and device management*, the profile *Media Hygiene (this PC)* ›
+   *Remove*.
+2. Install the new one [as the first time](#once-per-phone-install-the-certificate).
+
+The former authority works until the new one is written whole, then its key is deleted. Cut short
+(a power cut), the renewal leaves either the former one or the new one, never a mix: the card says
+which.
+
+**Revoke it** (a phone given away, a key copied, no more `mh --lan`): remove the certificate **from
+each phone**, step 1 above. Only that ends the phone's trust. On the PC, stop `mh` and delete the
+`lan` folder: the next `mh --lan` makes a new authority, to install and pair again.
 
 ### Media Hygiene as an app on the phone
 

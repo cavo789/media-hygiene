@@ -15,14 +15,9 @@ function dayLabel(day) {
 
 function card(file, index) {
   const node = element("article");
-  const picture = element("img");
-  picture.loading = "lazy";
-  picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-  picture.alt = file.name;
-  picture.src = file.thumb;
   const meta = element("div", "meta");
   meta.append(element("div", "name", file.name));
-  node.append(file.thumb ? picture : element("div", "empty", "▶ " + (file.format || "")), meta);
+  node.append(file.thumb ? cardPicture(file.thumb, file.name) : noPicture("▶ " + (file.format || "")), meta);
   return wireCard(node, index);
 }
 

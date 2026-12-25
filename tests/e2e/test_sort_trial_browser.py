@@ -21,6 +21,7 @@ from media_hygiene.search.fts import SearchIndex
 from media_hygiene.search.trial_api import TRIAL_PATH, TRIAL_RUN_PATH
 from media_hygiene.services.search_app import SearchBuild, search_app
 from tests.integration.test_sort_event import two_events
+from tests.support.asset_pages import whole
 from tests.support.pages_browser import (
     BROWSER_ONLY,
     BrowserRun,
@@ -110,7 +111,8 @@ def test_the_month_is_tried_then_shown_at_its_new_place(
         assert runtime.mapper.to_container(hit["path"]).is_file(), hit["path"]
     given = tmp_path / "answers.json"
     given.write_text(
-        json.dumps({"page": page, "answers": answers, "folders": folders}), "utf-8"
+        json.dumps({"page": whole(page), "answers": answers, "folders": folders}),
+        "utf-8",
     )
     (tmp_path / "shots").mkdir()
     build_browser()

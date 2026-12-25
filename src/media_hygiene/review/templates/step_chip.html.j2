@@ -20,7 +20,7 @@
   <p class="mhStepSafe">🔒 {{ _("The step runs in the window of mh: this page only shows how far it is.") }}</p>
   <form method="dialog"><button type="submit">{{ _("Close") }}</button></form>
 </dialog>
-<style>
+<style nonce="{{ page_nonce }}">
   .mhStepChip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 12px; margin: 0 6px;
                 font: inherit; font-size: .9rem; color: var(--text, inherit); background: var(--panel, transparent);
                 border: 1px solid var(--accent, currentColor); border-radius: 999px; cursor: pointer; white-space: nowrap;
@@ -33,7 +33,7 @@
   .mhStepDlg .mhStepFile { overflow-wrap: anywhere; opacity: .8; }
   .mhStepDlg .mhStepSafe { font-size: .9rem; opacity: .8; }
 </style>
-<script nonce="{{ page_nonce }}">
+{% script "stepChip" %}
 (() => {
   const STEP_PATH = "/api/step";  // review/step_watch.py STEP_PATH
   const RUNNING_MS = 1000;  // a step running, the tab in front
@@ -205,4 +205,4 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && (answered || failures < GIVE_UP)) poll(); });
   poll();
 })();
-</script>
+{% endscript %}

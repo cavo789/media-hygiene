@@ -45,3 +45,18 @@ handshake on the phone's CPU: a 200-tile page pays it 200 times.
 
 Per request on the phone: 0.82 → 0.04 ms of server CPU (measured), plus about two round
 trips saved (estimated); to confirm on the phone.
+
+## Status — PARTIAL (2026-12-25)
+
+### Done
+- Every door keeps its connections: 15 s idle, 200 requests each (`connection.py`, `kept.py`,
+  `reading.py`). Each request is authorised again; bad framing, errors but 404, and file parts over
+  256 KB close the connection. From half of a cap on, waiting connections give up their seat.
+- *Measured* (devcontainer loopback, 200 synthetic 8 KB thumbnails, TLS, 6 connections, median of
+  15 pages, 3 runs): 137 → 17 ms per page, server CPU 87 → 15 ms, 200 → 6 handshakes.
+- Headless Chromium: 200 of 200 tiles over TLS and over the plain door.
+
+### Not done
+- The load of a 200-tile page on the phone over Wi-Fi, before and after, the browser's cache
+  emptied both times. **Reason:** needs the maintainer.
+- One slideshow on the 2012 TV. **Reason:** needs the maintainer; only HTTP/1.0 and `close` tested.

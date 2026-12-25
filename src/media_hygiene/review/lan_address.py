@@ -12,6 +12,24 @@ from typing import Final
 from media_hygiene.services.next_command import LAUNCHER_VARIABLE
 
 LAN_ADDRESS_VARIABLE: Final = f"{LAUNCHER_VARIABLE}_LAN_ADDRESS"
+# The networks a home router uses (RFC 1918): the only addresses `mh` gives
+# (`launcher_lan.PRIVATE_IPV4`) and the phones' authority vouches for (0680).
+HOME_NETWORKS: Final = tuple(
+    ipaddress.IPv4Network(network)
+    for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
+
+
+def is_home_address(address: str) -> bool:
+    """Tell whether the phones' authority may vouch for an address.
+
+    Args:
+        address: An IPv4 address.
+
+    Returns:
+        True within `HOME_NETWORKS`.
+    """
+    return any(ipaddress.IPv4Address(address) in network for network in HOME_NETWORKS)
 
 
 def private_address(text: str) -> str | None:

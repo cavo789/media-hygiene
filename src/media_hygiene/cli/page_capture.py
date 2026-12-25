@@ -18,6 +18,7 @@ from rich.console import Console
 
 from media_hygiene.cli.safety import PAGE_CAPTURED
 from media_hygiene.console.output import Output
+from media_hygiene.review.nonce import NONCE_MARK
 
 if TYPE_CHECKING:
     from media_hygiene.services.runtime import Runtime
@@ -25,7 +26,8 @@ if TYPE_CHECKING:
 # Loaded when a step runs: every command imports the home server's modules.
 _FUNCTIONS: Final = "media_hygiene.cli.command_functions"
 _WIDTH: Final = 100
-_HTML_CODE: Final = "{code}"
+# The styles as classes: the page's policy refuses `style="…"` (0672).
+_HTML_CODE: Final = f'<style nonce="{NONCE_MARK}">{{stylesheet}}</style>{{code}}'
 
 
 def captured_step(runtime: Runtime, name: str) -> str:
@@ -45,17 +47,18 @@ def captured_html(runtime: Runtime, name: str) -> str:
     """Run a step as `captured_step` does, and return it styled (0610).
 
     The tables, bold and colours the terminal shows, from the same recording, as
-    the inside of a `<pre>` (Rich escapes the text; styles are inline).
+    the inside of a `<pre>` (Rich escapes the text; the styles are classes, in a
+    `<style>` of its own).
 
     Args:
         runtime: Settings, mount points and output (its output is replaced).
         name: One of `PAGE_CAPTURED`.
 
     Returns:
-        HTML spans to put inside a `<pre>`.
+        A style and HTML spans to put inside a `<pre>`.
     """
     return _recorded(runtime, name).export_html(
-        inline_styles=True, code_format=_HTML_CODE
+        inline_styles=False, code_format=_HTML_CODE
     )
 
 

@@ -26,12 +26,7 @@ let trialShows = 0;     // how many times they were shown (0648)
 
 function card(hit, index) {
   const node = element("article");
-  const picture = element("img");
-  picture.loading = "lazy";
-  picture.draggable = false; // a drag draws a rectangle (`pick_band.js.j2`)
-  picture.alt = hit.name;
-  picture.src = hit.thumb;
-  picture.addEventListener("error", () => picture.replaceWith(element("div", "empty", TEXTS.noPreview)));
+  const picture = cardPicture(hit.thumb, hit.name, TEXTS.noPreview); // asked again once (0313)
   const meta = element("div", "meta");
   const folder = titled(element("div", "muted folderLine", ""));
   folder.append(linked(hit.folder, TEXTS.folderTip, () => searchFolder(hit.folder)));

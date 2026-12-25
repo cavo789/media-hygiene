@@ -16,6 +16,7 @@ from media_hygiene.i18n import install
 from media_hygiene.report.actions import ActionCommands, audit_actions, sure_count
 from media_hygiene.review.place import DecisionsPlace
 from media_hygiene.services.review_file import review_page
+from tests.support.asset_pages import page_text
 
 if TYPE_CHECKING:
     from media_hygiene.plan.models import AuditFindings
@@ -47,7 +48,7 @@ def test_the_near_review_page_says_its_sizes_in_french() -> None:
     """The page's script gets the translated units, never a hard-coded `KB`."""
     install(Locale.FR)
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
-    page = review_page("near_review.html.j2", place, ("/decide", "/file")).decode()
+    page = page_text(review_page("near_review.html.j2", place, ("/decide", "/file")))
     assert '"units": ["o", "Ko", "Mo", "Go", "To"]' in page
     assert '"KB"' not in page
 
@@ -56,10 +57,10 @@ def test_the_burst_review_page_gives_both_forms_of_a_count() -> None:
     """The count is known only in the browser: the page gets both forms, no "(s)"."""
     place = DecisionsPlace(argument="decisions.json", host="decisions.json")
     install(Locale.FR)
-    page = review_page("review.html.j2", place, ("/decide", "/file")).decode()
+    page = page_text(review_page("review.html.j2", place, ("/decide", "/file")))
     french = _texts(page)
     install(Locale.EN)
-    page = review_page("review.html.j2", place, ("/decide", "/file")).decode()
+    page = page_text(review_page("review.html.j2", place, ("/decide", "/file")))
     english = _texts(page)
     assert french["nAside"] == ["{n} photo écartée", "{n} photos écartées"]
     assert english["nAside"] == ["{n} shot set aside", "{n} shots set aside"]

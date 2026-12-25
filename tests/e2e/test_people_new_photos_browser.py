@@ -17,6 +17,7 @@ import pytest
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import _, install
 from media_hygiene.services.people_app_build import PeopleBuild, people_page
+from tests.support.asset_pages import page_text
 from tests.support.pages_browser import (
     BROWSER_ONLY,
     BrowserRun,
@@ -77,7 +78,7 @@ def test_the_page_follows_the_new_photos(tmp_path: Path, locale: Locale) -> None
     finally:
         install(Locale.EN)
     page = tmp_path / "people.html"
-    page.write_bytes(html)
+    page.write_text(page_text(html), "utf-8")
     cases = tmp_path / "cases.json"
     cases.write_text(
         json.dumps(

@@ -28,6 +28,7 @@ from media_hygiene.services.unwanted_reviewing import (
     open_unwanted_review,
 )
 from tests.integration.test_unwanted_review import NIGHT, add_unwanted
+from tests.support.asset_pages import page_text
 from tests.support.review import (
     JSON_HEADERS,
     PAGE,
@@ -286,9 +287,11 @@ def test_an_empty_review_opens_and_a_slider_lists_what_enters(
     assert page is not None
     session = open_unwanted_review(runtime, findings, target)
     assert not session.state().photos
-    html = review_page(
-        unwanted_reviewing.PAGE_TEMPLATE, session.place, ("/api/junk", "/api/file")
-    ).decode()
+    html = page_text(
+        review_page(
+            unwanted_reviewing.PAGE_TEMPLATE, session.place, ("/api/junk", "/api/file")
+        )
+    )
     assert 'data-name="dark_mean"' in html
     assert _("Nothing found") in html
     reply = serve_junk(session, tune({"dark_mean": 30, "dark_share": 0.5}))[0]
@@ -325,14 +328,18 @@ def test_both_pages_offer_the_sliders_on_the_keys_their_server_changes(
     """Each slider of a page names a key its server accepts, on the route."""
     write_burst(locations.data_dir)
     session = review_session(locations)
-    bursts = review_page(
-        "review.html.j2",
-        session.place,
-        ("/api/decide", "/api/file"),
-    ).decode()
-    junk = review_page(
-        "unwanted_review.html.j2", session.place, ("/api/junk", "/api/file")
-    ).decode()
+    bursts = page_text(
+        review_page(
+            "review.html.j2",
+            session.place,
+            ("/api/decide", "/api/file"),
+        )
+    )
+    junk = page_text(
+        review_page(
+            "unwanted_review.html.j2", session.place, ("/api/junk", "/api/file")
+        )
+    )
     for page, keys in ((bursts, BURST_KEYS), (junk, UNWANTED_KEYS)):
         assert set(re.findall(r'data-name="(\w+)"', page)) == set(keys)
         assert f'"{STRICTNESS_PATH}"' in page

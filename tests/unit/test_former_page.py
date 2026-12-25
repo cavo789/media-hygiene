@@ -7,8 +7,9 @@ from http import HTTPStatus
 
 import pytest
 
-from media_hygiene.review.http import Request, read_request
+from media_hygiene.review.http import Request
 from media_hygiene.review.lan_paths import phone_may
+from media_hygiene.review.reading import read_request
 from media_hygiene.search.app import SEARCH_PAGE_PATH
 from media_hygiene.search.former_page import moved_page
 

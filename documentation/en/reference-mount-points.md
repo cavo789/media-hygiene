@@ -32,4 +32,7 @@ Each place in the container has one role.
   index finds duplicates across drives; one journal records where each file went, so `undo`
   follows it). Keep a drive's quarantine mounted until its runs are purged or undone: otherwise
   `undo` and `purge <run>` refuse, naming the drive to plug in, and `purge` keeps those runs.
+- **`/cache/from-mh`** is the folder where `mh` leaves the list of your folders for the home page
+  (`$HOME\media-hygiene\from-mh` on your PC, read-only here):
+  [`mh folders`](commands/launcher.md#change-your-folders-mh-folders).
 - **Hardened runs**: the image also works with `--read-only --tmpfs /tmp`.

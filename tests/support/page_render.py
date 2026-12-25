@@ -14,6 +14,7 @@ from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.review.page_header import page_header
 from media_hygiene.services.settings_index import Listed, ShownValue
 from media_hygiene.services.settings_rows import SettingRow
+from tests.support.asset_pages import whole
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -56,7 +57,27 @@ def _names(environment: Environment, template: str, seen: set[str]) -> set[str]:
 
 
 def render_page(
-    template: str, filler: str = "/x", given: Mapping[str, object] | None = None
+    template: str,
+    filler: str = "/x",
+    given: Mapping[str, object] | None = None,
+) -> str:
+    """A page as the browser runs it: `served_page`, its files (0672) inline.
+
+    Args:
+        template: Its template, a key of `PAGE_STEPS`.
+        filler: The value of every name.
+        given: Values set as they are.
+
+    Returns:
+        The page.
+    """
+    return whole(served_page(template, filler, given))
+
+
+def served_page(
+    template: str,
+    filler: str = "/x",
+    given: Mapping[str, object] | None = None,
 ) -> str:
     """A page, every route it names given a placeholder.
 

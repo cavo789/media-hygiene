@@ -34,7 +34,7 @@
 {% endblock %}
 {% block after %}
 {% include "undo_toast.html.j2" %}
-<script nonce="{{ page_nonce }}">
+{% script "versions" %}
 {% include "settings_versions.js.j2" %}
-</script>
+{% endscript %}
 {% endblock %}
