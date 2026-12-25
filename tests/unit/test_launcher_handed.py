@@ -19,7 +19,7 @@ from media_hygiene.services.launcher import (
 )
 from media_hygiene.services.launcher_backups import with_backups
 from media_hygiene.services.launcher_folders import FolderChoice, with_folders
-from tests.support.host_bash import run_bash
+from tests.support.host_bash import fake_program, run_bash
 from tests.unit.test_launcher_ascii import expanded
 from tests.unit.test_launcher_folders import _runtime
 
@@ -48,8 +48,11 @@ def _mh(
     """Load the `mh.sh` of these folders and run `line`, `docker` faked."""
     path = tmp_path / "mh.sh"
     path.write_text(_script(Shell.BASH, choice), "utf-8")
+    # A browser on every machine, as on CI's: the wait for the page must end too.
+    fake_program(tmp_path / "bin", "xdg-open", "true")
     code = f"{_FAKE}\nsource {shlex.quote(str(path))}\n{line}"
-    return run_bash(code, {"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"})
+    env = {"HOME": str(tmp_path), "PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin"}
+    return run_bash(code, env)
 
 
 def _handed(tmp_path: Path) -> HandedFolders:
@@ -66,7 +69,8 @@ def test_bash_hands_every_folder_found_or_not(tmp_path: Path) -> None:
     photos.mkdir()
     backup.mkdir()
     choice = FolderChoice((str(photos), str(gone)), backups=(str(backup),))
-    done = _mh(tmp_path, choice, "_mh_detach=x mh home")
+    # `_mh_tab`: no tab to open; in the background, it would be waited for (CI, PR 93).
+    done = _mh(tmp_path, choice, "_mh_tab=1 _mh_detach=x mh home")
     handed = _handed(tmp_path)
     assert [(folder.path, folder.state) for folder in handed.photos] == [
         (str(photos), FolderState.FOUND),
