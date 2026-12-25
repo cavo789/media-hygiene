@@ -35,7 +35,7 @@ _VERSIONS: Final = (
     "SELECT rowid, path, size, mtime_ns FROM files "
     "WHERE rowid IN (SELECT value FROM json_each(?))"
 )
-# The tag the request names; one per connection, each served in its own task.
+# The tag the request names; set anew by each request; a connection has its own task.
 _ASKED: ContextVar[str] = ContextVar("asked_version", default="")
 
 

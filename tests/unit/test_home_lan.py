@@ -612,7 +612,7 @@ def test_both_doors_listen_under_mh_lan(monkeypatch: pytest.MonkeyPatch) -> None
 
     async def ask(port: int) -> None:
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
-        writer.write(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+        writer.write(b"GET / HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
         await writer.drain()
         await reader.read()
         writer.close()

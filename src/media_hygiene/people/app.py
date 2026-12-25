@@ -23,8 +23,9 @@ from media_hygiene.people.pictures import JPEG, TAG_PREFIX, FacePictures, photo_
 from media_hygiene.people.roster import Change
 from media_hygiene.people.views import PageView, faces_view, sample_view
 from media_hygiene.review.config_saving import save_refused
+from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.http import ContentType, Response, is_local
-from media_hygiene.review.serving import json_response, refused_post, serve_connection
+from media_hygiene.review.serving import json_response, refused_post
 
 if TYPE_CHECKING:
     import asyncio
@@ -60,7 +61,7 @@ class PeopleApp:
     async def connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Serve one connection: one request, one response.
+        """Serve one connection: its requests, in order.
 
         Args:
             reader: What the browser sends.

@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from media_hygiene.config.places_settings import PlacesSettings
-from media_hygiene.review.serving import serve_connection
+from media_hygiene.review.connection import serve_connection
 
 
 def test_the_default_tiles_are_openstreetmap() -> None:
@@ -60,6 +60,14 @@ class _Writer:
 
     async def drain(self) -> None:
         """Nothing to flush."""
+
+    def get_extra_info(self, name: str) -> None:
+        """No socket behind it: no peer."""
+        del name
+
+    def is_closing(self) -> bool:
+        """Open until the server closes it."""
+        return self.closed
 
     def close(self) -> None:
         """Remember the connection was closed."""

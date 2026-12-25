@@ -8,10 +8,11 @@ counted per address, and said on the PC's card. Such a door also gives `HEAD_SEC
 to send the request line and headers (the body keeps its 30 s) and `HANDSHAKE_SECONDS`
 to the TLS handshake. Constants, not settings: no collection changes them.
 
-Sizing: a browser opens at most 6 connections to one host, and each answer closes its
-connection, so a phone loading a 200-tile page holds 6 at most. Docker Desktop may show
-every device with one gateway address: `PER_ADDRESS` then covers all of them together,
-several phones and a TV (about 6 each) under it.
+Sizing: a browser opens at most 6 connections to one host, so a phone loading a 200-tile
+page holds 6 at most. Docker Desktop may show every device with one gateway address:
+`PER_ADDRESS` then covers all of them together, several phones and a TV (about 6 each)
+under it. The connections kept between two requests (0676) hold a seat too: from half of
+a cap on (`crowded`), `kept` closes them for the devices coming in.
 """
 
 from __future__ import annotations
@@ -84,6 +85,28 @@ class DoorGate:
         if held > 0:
             self.by_address[address] = held
         self.open -= 1
+
+    def crowded_by(self, address: str) -> bool:
+        """Tell whether one address holds more than half of its seats.
+
+        Args:
+            address: The device's address.
+
+        Returns:
+            True then.
+        """
+        return self.by_address.get(address, 0) > PER_ADDRESS // 2
+
+    def crowded(self, address: str) -> bool:
+        """Tell whether a connection should not wait on a seat others may need.
+
+        Args:
+            address: The device's address.
+
+        Returns:
+            True from half of the address's seats on, or of the doors'.
+        """
+        return self.open > PER_DOOR // 2 or self.crowded_by(address)
 
     def _refuse(self, address: str) -> None:
         """Count a refused connection.

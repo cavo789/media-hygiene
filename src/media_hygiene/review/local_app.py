@@ -14,10 +14,11 @@ from typing import TYPE_CHECKING, Final
 from media_hygiene.errors import MediaHygieneError
 from media_hygiene.i18n import _
 from media_hygiene.i18n.live import Page, page_of
+from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.http import ContentType, Response, is_local
 from media_hygiene.review.preview_failure import say_not_shown
 from media_hygiene.review.respond import IMMUTABLE_S
-from media_hygiene.review.serving import json_response, serve_connection
+from media_hygiene.review.serving import json_response
 from media_hygiene.review.versioned import kept_for_good
 
 if TYPE_CHECKING:
@@ -34,14 +35,14 @@ STATE_PATH: Final = "/api/state"
 
 
 class LocalApp(ABC):
-    """A local page: refuses other hosts, then answers one request per connection."""
+    """A local page: refuses other hosts, then answers each request."""
 
     __slots__ = ()
 
     async def connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Serve one connection: one request, one response.
+        """Serve one connection: its requests, in order.
 
         Args:
             reader: What the browser sends.

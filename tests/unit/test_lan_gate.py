@@ -8,6 +8,7 @@ import time
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
+from media_hygiene.review.connection import Served, serve_connection, serve_within
 from media_hygiene.review.http import Response
 from media_hygiene.review.lan_gate import (
     HEAD_SECONDS,
@@ -16,7 +17,6 @@ from media_hygiene.review.lan_gate import (
     DoorGate,
     gated,
 )
-from media_hygiene.review.serving import Served, serve_connection, serve_within
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable
@@ -28,7 +28,7 @@ _IDLE: Final = 500  # idle connections a misbehaving device opens
 _BROWSER: Final = 6  # parallel connections of a browser to one host
 _TILES: Final = 200  # a page of tiles: one request each
 _PC_ANSWERS_WITHIN: Final = 1.0  # seconds: the PC's page as usual
-_REQUEST: Final = b"GET / HTTP/1.1\r\nHost: x\r\n\r\n"
+_REQUEST: Final = b"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
 
 
 async def _ok(_request: Request) -> Response:

@@ -1,15 +1,13 @@
-"""A minimal HTTP/1.1 exchange on asyncio streams: one request, one response, closed.
+"""A request and a response of the pages' server, read by `reading`, sent by `respond`.
 
 GET, small POST. The PC's: by its door (`doors`, 0384), a loopback host (no rebinding).
 """
 
 from __future__ import annotations
 
-import asyncio
 import ipaddress
 from dataclasses import dataclass
 from enum import StrEnum
-from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.doors import Door
@@ -17,14 +15,10 @@ from media_hygiene.review.nonce import REVIEW_POLICY
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from http import HTTPStatus
     from pathlib import Path
 
-_MAX_BODY: Final = 64 * 1024
-_MAX_HEADERS: Final = 64
-_TIMEOUT_SECONDS: Final = 30.0
 HEADER_ENCODING: Final = "latin-1"
-_HTTP_1: Final = "HTTP/1."
-_REQUEST_LINE_PARTS: Final = 3  # method, target, version
 NO_REFERRER: Final = "no-referrer"
 
 
@@ -63,7 +57,7 @@ class FilePart:
 
 
 @dataclass(frozen=True, slots=True)
-class Request:
+class Request:  # pylint: disable=too-many-instance-attributes
     """A request: method, path without its query, headers (lower-case names), body."""
 
     method: str
@@ -73,6 +67,7 @@ class Request:
     door: Door = Door.PC  # the socket it came in by, never a header (0384)
     query: str = ""  # what follows the `?`, for a redirect that keeps it (0617)
     peer: str = ""  # the device's address, from the socket, never a header (0681)
+    keep: bool = False  # the connection may serve another request after it (0676)
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,37 +98,6 @@ class BadRequestError(Exception):
         self.status = status
 
 
-async def read_request(
-    reader: asyncio.StreamReader, head_seconds: float = _TIMEOUT_SECONDS
-) -> Request:
-    """Read one request: its head within `head_seconds`, its body within 30 s.
-
-    Args:
-        reader: The connection.
-        head_seconds: To send the request line and headers (shorter on the LAN, 0682).
-
-    Returns:
-        The request.
-
-    Raises:
-        BadRequestError: A malformed, oversized or unsupported request.
-        TimeoutError: The browser sent nothing for too long.
-        IncompleteReadError: The connection closed in the middle of the request.
-    """
-    async with asyncio.timeout(head_seconds):
-        try:
-            parts = (await reader.readline()).decode(HEADER_ENCODING).split()
-            if len(parts) != _REQUEST_LINE_PARTS or not parts[2].startswith(_HTTP_1):
-                raise BadRequestError(HTTPStatus.BAD_REQUEST)
-            headers = await _read_headers(reader)
-        except ValueError as exc:  # a line longer than the reader's limit
-            raise BadRequestError(HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE) from exc
-    async with asyncio.timeout(_TIMEOUT_SECONDS):
-        body = await _read_body(reader, headers)
-    path, _mark, query = parts[1].partition("?")
-    return Request(parts[0], path, headers, body, query=query)
-
-
 def is_local(request: Request) -> bool:
     """Tell whether the request came in by the PC's door and names a loopback host.
 
@@ -151,50 +115,3 @@ def is_local(request: Request) -> bool:
         return ipaddress.ip_address(name).is_loopback
     except ValueError:
         return False
-
-
-async def _read_headers(reader: asyncio.StreamReader) -> dict[str, str]:
-    """Read the header lines, up to the blank line.
-
-    Args:
-        reader: The connection.
-
-    Returns:
-        The headers, names in lower case.
-
-    Raises:
-        BadRequestError: A line without a colon, or too many headers.
-    """
-    headers: dict[str, str] = {}
-    for _line in range(_MAX_HEADERS):
-        line = (await reader.readline()).decode(HEADER_ENCODING).strip()
-        if not line:
-            return headers
-        name, colon, value = line.partition(":")
-        if not colon:
-            raise BadRequestError(HTTPStatus.BAD_REQUEST)
-        headers[name.strip().lower()] = value.strip()
-    raise BadRequestError(HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE)
-
-
-async def _read_body(reader: asyncio.StreamReader, headers: Mapping[str, str]) -> bytes:
-    """Read the body announced by `Content-Length`.
-
-    Args:
-        reader: The connection.
-        headers: The request headers.
-
-    Returns:
-        The body (empty without `Content-Length`).
-
-    Raises:
-        BadRequestError: A chunked, oversized or wrongly announced body.
-    """
-    if "transfer-encoding" in headers:
-        raise BadRequestError(HTTPStatus.NOT_IMPLEMENTED)
-    length = headers.get("content-length", "0")
-    if not length.isdigit():
-        raise BadRequestError(HTTPStatus.BAD_REQUEST)
-    if int(length) > _MAX_BODY:
-        raise BadRequestError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
-    return await reader.readexactly(int(length))

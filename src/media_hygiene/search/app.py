@@ -13,9 +13,10 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.i18n import _
+from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.home_views import APPLY_PATH
 from media_hygiene.review.http import ContentType, Response, is_local
-from media_hygiene.review.serving import refused_post, serve_connection
+from media_hygiene.review.serving import refused_post
 from media_hygiene.review.videos import NEAR_POLICY, VIDEO_PREFIX, video_response
 from media_hygiene.search.chosen_api import CHOSEN_PATH
 from media_hygiene.search.coverage import CoverageKept
@@ -92,7 +93,7 @@ class SearchApp:
     async def connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Serve one connection: one request, one response.
+        """Serve one connection: its requests, in order.
 
         Args:
             reader: What the browser sends.

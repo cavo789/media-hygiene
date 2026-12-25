@@ -20,10 +20,11 @@ from typing import TYPE_CHECKING, Final, Protocol
 from media_hygiene.constants import ExitCode
 from media_hygiene.errors import PageClosed
 from media_hygiene.i18n import _
+from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.http import Response, is_local
 from media_hygiene.review.listen import listening
 from media_hygiene.review.presence import PRESENCE_PATH, Presence, presence_response
-from media_hygiene.review.serving import json_response, refused_post, serve_connection
+from media_hygiene.review.serving import json_response, refused_post
 from media_hygiene.review.shared_routes import asset_or_page
 
 if TYPE_CHECKING:
@@ -107,7 +108,7 @@ class EndingDoor:
     async def connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Serve one connection: one request, one response.
+        """Serve one connection: its requests, in order.
 
         Args:
             reader: What the browser sends.
