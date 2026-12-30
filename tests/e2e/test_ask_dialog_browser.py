@@ -120,6 +120,25 @@ def test_a_step_without_the_window_is_asked_followed_and_stopped_in_the_page(
     assert run_browser(run, shots) == ""
 
 
+def test_another_network_is_asked_on_the_card_then_opened(tmp_path: Path) -> None:
+    """Not home: the question alone; answered, the page comes back opened (0685)."""
+    page = tmp_path / "home.html"
+    page.write_text(page_text(home_page(relays_steps=True)), "utf-8")
+    told = tmp_path / "state.json"
+    state = home_state(make_runtime(make_locations(tmp_path)))
+    told.write_text(state.model_dump_json(), "utf-8")
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    build_browser()
+    run = BrowserRun(
+        name="media-hygiene-lan-where-walk",
+        scripts=(_SUPPORT / "lan_where_walk.py", page, told),
+        args=("/tmp/home.html", "/tmp/state.json"),  # noqa: S108  # in the browser's container
+        network="bridge",  # the script installs playwright first
+    )
+    assert run_browser(run, shots) == ""
+
+
 def test_the_library_shows_few_controls_and_its_menus_open_by_the_keyboard(
     tmp_path: Path,
 ) -> None:

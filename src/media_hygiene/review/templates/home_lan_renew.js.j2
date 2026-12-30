@@ -6,8 +6,10 @@ function showAuthority(lan) {
   const held = lan.authority;
   $("#lanAuthority").hidden = !held;
   if (!held) return;
-  $("#lanAuthorityNote").textContent = fill(held.limited ? T.lanCaLimited : T.lanCaFormer, { date: held.ends });
-  $("#lanAuthorityNote").classList.toggle("lan-problem", !held.limited);
+  // Near its own end (0854), that comes first: every phone must then install a new one.
+  const note = held.ending ? T.lanCaEnding : held.limited ? T.lanCaLimited : T.lanCaFormer;
+  $("#lanAuthorityNote").textContent = fill(note, { date: held.ends });
+  $("#lanAuthorityNote").classList.toggle("lan-problem", held.ending || !held.limited);
   $("#lanLeftover").hidden = !held.leftover;
   if (lanAuthority.wired) return;
   lanAuthority.wired = true;

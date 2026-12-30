@@ -34,7 +34,11 @@ from media_hygiene.review.lan import (
     cookies,
     lan_access,
 )
-from media_hygiene.review.lan_address import LAN_ADDRESS_VARIABLE, private_address
+from media_hygiene.review.lan_address import (
+    LAN_ADDRESS_VARIABLE,
+    LAN_VPN_VARIABLE,
+    private_address,
+)
 from media_hygiene.review.lan_app import LanApp
 from media_hygiene.review.lan_attempts import MAX_FAILURES
 from media_hygiene.review.lan_paths import LAN_PATH
@@ -129,6 +133,32 @@ def _phone(path: str, *, paired: bool = True, method: str = "GET") -> Request:
 def test_only_a_private_ipv4_address_is_taken(given: str, taken: str | None) -> None:
     """A home network only: never a public, loopback or link-local address."""
     assert private_address(given) == taken
+
+
+@pytest.mark.parametrize(
+    ("launch", "taken"),
+    [
+        (("", "100.64.0.1"), None),
+        (("0", "100.64.0.1"), None),
+        (("1", "100.64.0.1"), "100.64.0.1"),
+        (("1", "100.127.255.254"), "100.127.255.254"),
+        (("1", "10.8.0.2"), "10.8.0.2"),  # WireGuard
+        (("1", "100.128.0.1"), None),
+        (("1", "8.8.8.8"), None),
+        (("1", "127.0.0.1"), None),
+    ],
+)
+def test_a_vpn_address_is_taken_under_vpn_only(
+    monkeypatch: pytest.MonkeyPatch, launch: tuple[str, str], taken: str | None
+) -> None:
+    """`mh --lan --vpn` for that launch (0685); a public address in no case."""
+    asked, given = launch
+    monkeypatch.setenv(LAN_VPN_VARIABLE, asked)
+    monkeypatch.setenv(LAN_ADDRESS_VARIABLE, given)
+    monkeypatch.setenv(LAN_SECRET_VARIABLE, "ab" * 32)
+    assert private_address(given) == taken
+    access = lan_access(_PORT)
+    assert (None if access is None else access.address) == taken
 
 
 def test_the_code_and_token_come_from_the_secret(
@@ -367,6 +397,7 @@ def test_the_window_says_the_address_and_the_code(
     monkeypatch.setenv(LAN_ADDRESS_VARIABLE, "8.8.8.8")
     say_lan(runtime.output, None)
     assert "8.8.8.8 is not an address of a home network" in output_of(runtime)
+    assert "mh --lan --vpn" in output_of(runtime)  # the way there is (0685)
     monkeypatch.delenv(LAN_ADDRESS_VARIABLE)
     before = output_of(runtime)
     say_lan(runtime.output, None)
@@ -430,9 +461,9 @@ def test_powershell_opens_the_slideshow_to_the_lan_when_asked(tmp_path: Path) ->
     """`mh slideshow --lan`: address and secret drawn, the flag left out, cleared."""
     script = _render(Shell.POWERSHELL, tmp_path)
     assert "$rest[0] -in @('slideshow') -and $rest -contains '--lan'" in script
-    assert "function global:_mh_lan_open($soft) {" in script
+    assert "function global:_mh_lan_open($soft, $vpn) {" in script
     assert "$plain = @($rest | Where-Object { $_ -ne '--lan' }) + $typed" in script
-    assert "try { mh @plain } finally { $global:MediaHygieneLan = $null }" in script
+    assert "try { mh @plain } finally { $global:MediaHygieneLan = $before }" in script
     assert (
         "try { _mh_home @args } finally { $global:MediaHygieneLan = $null }" in script
     )
@@ -481,7 +512,10 @@ def test_no_home_network_still_answers_the_card(
     fake = _Home()
     app = with_problem(fake)
     reply = _ask(app, Request("GET", LAN_PATH, _LOCAL))
-    assert json.loads(reply.body) == {"problem": "none"}
+    body = json.loads(reply.body)
+    assert body["problem"] == "none"
+    assert "qr" not in body
+    assert "away-from-home" in body["awayHelp"]  # the way there is, 0685
     assert _ask(app, Request("GET", "/api/state", _LOCAL)).body == b"home"
     assert (
         b"problem"
@@ -530,8 +564,9 @@ def test_powershell_opens_mh_alone_to_the_lan_by_default(tmp_path: Path) -> None
     script = _render_lan(tmp_path, lan=True)
     assert "_mh_lan @typed  # open to the home network too" in script
     assert "if (-not (_mh_lan_open $true)) { return }" in script
-    assert "@{ problem = 'none' }; return $true" in script
-    assert "$problem = 'public'" in script
+    assert "$problem = 'none'" in script
+    assert "@{ problem = $problem }; return $true" in script
+    assert "return 'public'" in script
     assert f'"{LAN_PROBLEM_VARIABLE}=$($lan.problem)"' in script
     assert "if (-not $lan.address) { return $options }" in script
     assert script.isascii()
@@ -639,7 +674,7 @@ def test_mh_alone_says_it_runs_and_how_a_phone_opens_it(tmp_path: Path) -> None:
     running = "Media Hygiene is running: its page opens in your browser."
     assert running in loop[: loop.index("while (-not $waiter.HasExited)")]
     tip = "On a phone of the home Wi-Fi too: mh --lan"
-    guarded = "if (-not ($global:MediaHygieneLan -and $global:MediaHygieneLan.address))"
+    guarded = "if (-not $global:MediaHygieneLan) {"  # `--lan` tried already: not said
     line = next(line for line in loop.splitlines() if tip in line)
     assert line.strip().startswith(guarded)
     bash = _render(Shell.BASH, tmp_path)

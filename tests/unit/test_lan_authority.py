@@ -24,7 +24,7 @@ from media_hygiene.review import lan_tls
 from media_hygiene.review.doors import Door
 from media_hygiene.review.http import Request, Response
 from media_hygiene.review.lan import COOKIE_NAME, LanAccess
-from media_hygiene.review.lan_address import is_home_address
+from media_hygiene.review.lan_address import LAN_VPN_VARIABLE, is_home_address
 from media_hygiene.review.lan_app import LanApp
 from media_hygiene.review.lan_authority import (
     CA_CERT,
@@ -194,10 +194,26 @@ def test_the_root_s_key_is_nowhere_and_the_others_are_the_owner_s(
 def test_an_address_not_of_a_home_stays_plain_http(
     tmp_path: Path, address: str
 ) -> None:
-    """Private for Python, or Tailscale's, vouched for but not opened on (0685)."""
+    """Private for Python, or Tailscale's without `--vpn` (0685)."""
     assert not is_home_address(address)
     assert not certificates(tmp_path, address)
     assert active_authority(tmp_path) is None
+
+
+def test_a_vpn_address_needs_no_new_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`mh --lan --vpn`: the page's certificate only; a public address never."""
+    assert certificates(tmp_path, _ADDRESS)
+    authority = _made(tmp_path)
+    installed = authority.ca_cert.read_bytes()
+    monkeypatch.setenv(LAN_VPN_VARIABLE, "1")
+    assert certificates(tmp_path, "100.101.102.103")
+    assert _made(tmp_path) == authority
+    assert authority.ca_cert.read_bytes() == installed
+    chain = ("-CAfile", CA_CERT, "-untrusted", ISSUER_CERT, SERVER_CERT)
+    assert openssl(authority.folder, ("verify", *chain))
+    assert not certificates(tmp_path, "8.8.8.8")
 
 
 async def _hello(server: asyncio.Server, root: Path) -> bytes:

@@ -179,7 +179,8 @@ def serve_home(runtime: Runtime, sources: HomeSources, port: int) -> int:
                             runtime,
                             album_pages(runtime, both, server),
                             (lan, PerLocale(lambda: home_page(remote=True))),
-                        )
+                        ),
+                        ending,
                     ),
                     ending,
                     plain=both.slideshow.tv,

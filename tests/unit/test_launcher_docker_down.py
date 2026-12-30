@@ -143,7 +143,7 @@ def test_powershell_menu_paths_check_docker_desktop_first() -> None:
     assert back.index(checked, menu) < back.index("        _mh_menu @typed\n", menu)
     lan = back.index("    if ($rest.Count -eq 1 -and $rest[0] -eq '--lan') {\n")
     assert back.index(checked, lan) < back.index("        _mh_lan @typed\n", lan)
-    assert back.count(checked) == 3  # mh alone, mh --lan (0269), mh menu
+    assert back.count(checked) == 4  # mh alone, mh --lan (0269), --vpn (0685), mh menu
     desktop = back.index("function global:_mh_desktop {\n")
     asked = back.index("    $null = docker version 2>$null\n", desktop)
     assert asked < back.index("    return (_mh_desktop_start)\n", asked)

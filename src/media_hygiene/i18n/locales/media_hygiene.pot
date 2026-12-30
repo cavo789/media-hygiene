@@ -939,6 +939,9 @@ msgid ""
 "estimated time. One photo at a time suits one graphics card."
 msgstr ""
 
+msgid "Accept the devices paired at home without a code"
+msgstr ""
+
 msgid ""
 "Access refused: an antivirus may lock a path it has flagged; restarting "
 "Windows lifts such a lock."
@@ -1516,6 +1519,10 @@ msgid "Auto"
 msgstr ""
 
 msgid "Avoid some people"
+msgstr ""
+
+#, python-brace-format
+msgid "Away from home, through your own VPN: {command}."
 msgstr ""
 
 msgid "B"
@@ -5835,6 +5842,11 @@ msgstr ""
 msgid "No TV shows this code: type the code the TV shows now."
 msgstr ""
 
+msgid ""
+"No VPN connected on this PC (Tailscale or WireGuard): connect it, then "
+"type mh --lan --vpn again. This page stays on this PC only."
+msgstr ""
+
 #, python-brace-format
 msgid "No album is named {name}."
 msgstr ""
@@ -6036,7 +6048,9 @@ msgstr ""
 msgid "No group yet: no two faces look alike enough."
 msgstr ""
 
-msgid "No home network found: the phone cannot open this page."
+msgid ""
+"No home network found: the phone cannot open this page. Away from home, "
+"through your own VPN: mh --lan --vpn."
 msgstr ""
 
 msgid "No identical copy"
@@ -6982,6 +6996,12 @@ msgid ""
 "scan the QR code of the home page). Until mh stops; never the internet."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"On a phone with the same VPN on, on any network: open {url} and type the "
+"code {code} (or scan the QR code of the home page). Until mh stops."
+msgstr ""
+
 msgid "On another disk or mount"
 msgstr ""
 
@@ -7302,6 +7322,9 @@ msgstr ""
 msgid ""
 "Open a second PowerShell window, paste the command there (right click), "
 "then Enter: this page stays open."
+msgstr ""
+
+msgid "Open for this session only"
 msgstr ""
 
 msgid "Open index.html in the folder mounted on /reports: it lists every report."
@@ -9169,6 +9192,9 @@ msgstr ""
 msgid "See your folders"
 msgstr ""
 
+msgid "Seeing your photos away from home"
+msgstr ""
+
 msgid "Seen."
 msgstr ""
 
@@ -10675,6 +10701,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"The home page opens to the devices of your VPN, at {address}, for this "
+"launch only. Never forward a port of your router to mh."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "The home page opens to the phones of the home network too, at {address}, "
 "until mh stops. Never the internet."
 msgstr ""
@@ -10934,6 +10966,9 @@ msgstr ""
 msgid "The page cannot reach the tool."
 msgstr ""
 
+msgid "The page comes back in a few seconds, open to this network."
+msgstr ""
+
 msgid "The page could not tell mh what to delete: try again."
 msgstr ""
 
@@ -10975,6 +11010,12 @@ msgid "The page is not running any more: type mh undo --pick again."
 msgstr ""
 
 msgid "The page of the tool this server shows"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The page opens to this network, which is not your home, at {address}, "
+"until mh stops."
 msgstr ""
 
 msgid "The page's tab was closed: the page stopped."
@@ -11830,10 +11871,28 @@ msgid ""
 "photo of this person."
 msgstr ""
 
+msgid "This is my home: open here each time"
+msgstr ""
+
 msgid "This is not a classify workbook, or it was damaged."
 msgstr ""
 
 msgid "This is not the code shown on the PC: type it again."
+msgstr ""
+
+msgid ""
+"This is not your home network. Open the page to it, for this time only? "
+"(y/N)"
+msgstr ""
+
+msgid ""
+"This is not your home network: the page stays on this PC, its card On "
+"your phone asks whether to open it here."
+msgstr ""
+
+msgid ""
+"This is not your home network: this page stays on this PC only. Open it "
+"to this network too?"
 msgstr ""
 
 msgid "This is the first event."
@@ -11870,6 +11929,14 @@ msgid "This mh does not take the words of a form: copy the command."
 msgstr ""
 
 msgid "This month"
+msgstr ""
+
+msgid "This network could not be remembered: the page opens to it this time only."
+msgstr ""
+
+msgid ""
+"This network is remembered as your home: on another one, mh asks before "
+"opening its page to it."
 msgstr ""
 
 #, python-brace-format
@@ -12512,7 +12579,9 @@ msgstr ""
 msgid "Untick: stays on the phone"
 msgstr ""
 
-msgid "Until mh stops; never the internet."
+msgid ""
+"Until mh stops; never the internet: do not forward a port of your router "
+"to mh."
 msgstr ""
 
 msgid "Unwanted photos"
@@ -12949,6 +13018,9 @@ msgid "With at least this share of white pixels"
 msgstr ""
 
 msgid "With others: kept, not touched"
+msgstr ""
+
+msgid "With the VPN on, open:"
 msgstr ""
 
 msgid "With tidy: remove the ticked entries, after a copy of config.toml."
@@ -16033,13 +16105,20 @@ msgid "{command}: failed"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{command}: no VPN is connected on this PC (Tailscale or WireGuard): "
+"connect it, then type the command again. The page stays on this PC."
+msgstr ""
+
+#, python-brace-format
 msgid "{command}: stopped (code {code}): see the window of mh."
 msgstr ""
 
 #, python-brace-format
 msgid ""
 "{command}: this PC has no address on a home network (Wi-Fi or cable to a "
-"router): the page stays on this PC."
+"router): the page stays on this PC. Away from home, through your own VPN:"
+" {vpn}."
 msgstr ""
 
 #, python-brace-format
@@ -18959,6 +19038,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"⚠ The phones' certificate ends on {date}: after it, no phone opens this "
+"page. Renew it, then install the new one on each phone."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "⚠ The phones' certificate was made by an earlier version: whoever stole "
 "its key could imitate any website to your phones, until {date}. A renewed"
 " one vouches for home and Tailscale addresses only."
@@ -19192,6 +19277,11 @@ msgstr ""
 msgid "📺 Your slideshow \"{title}\" is ready: {command}"
 msgstr ""
 
+msgid ""
+"🔐 Open through your VPN, for this launch only: the phone needs the same "
+"VPN on, over any Wi-Fi or mobile data."
+msgstr ""
+
 msgid "🔒 Analyse: read-only, never changes your photos"
 msgstr ""
 
@@ -19386,6 +19476,16 @@ msgid "🧪 Try on one month ({files} files)"
 msgstr ""
 
 msgid "🧳 Guest: the albums ticked Show to guests, nothing else"
+msgstr ""
+
+msgid ""
+"🧳 Open to a network that is not your home, until mh stops. The devices "
+"paired at home are accepted."
+msgstr ""
+
+msgid ""
+"🧳 Open to a network that is not your home, until mh stops. The devices "
+"paired at home must type this code."
 msgstr ""
 
 #, python-brace-format

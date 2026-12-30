@@ -16,7 +16,7 @@ from media_hygiene.review.doors import LAN_CA_PORT
 from media_hygiene.review.lan_address import lan_refused
 from media_hygiene.review.lan_ca_page import PHONE_STEPS
 from media_hygiene.review.local_app import PAGE_PATH
-from media_hygiene.services.launcher_lan import LAN_FLAG
+from media_hygiene.services.launcher_lan_texts import LAN_FLAG
 from media_hygiene.services.next_command import LAUNCHER_FUNCTION
 from media_hygiene.services.reviewing import address_tip, page_url
 from media_hygiene.slideshow.tv_door import SCREEN_PATH

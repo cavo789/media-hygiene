@@ -27,7 +27,7 @@ function global:_{{ function }}_home {
     $global:MediaHygieneSay = $true
 {% else %}
     Write-Host "{{ texts.running }}"
-    if (-not ($global:MediaHygieneLan -and $global:MediaHygieneLan.address)) { Write-Host "{{ lan.texts.tip }}" }
+    if (-not $global:MediaHygieneLan) { Write-Host "{{ lan.texts.tip }}" }
 {% endif %}
     while ($true) {
         if ($status -eq {{ page_closed }}) {
@@ -50,6 +50,13 @@ function global:_{{ function }}_home {
             # A photo folder came or left: the server started again with it, the tab kept (0359).
             if ($status -eq {{ texts.remount.code }}) {
                 Write-Host "{{ texts.remounted }}"
+                $status = 0
+                $tab = $true
+                continue
+            }
+            # Another network than home, the card answered (0685): opened to it, or not, the tab kept.
+            if ($status -ge {{ lan.codes.LAN_ONCE.value }} -and $status -le {{ lan.codes.LAN_HOME.value }}) {
+                _{{ function }}_lan_answer $status
                 $status = 0
                 $tab = $true
                 continue
@@ -127,7 +134,7 @@ function global:_{{ function }}_watch {
         # Said once: the page runs in the background, this window says nothing more until a step (0355).
         $global:MediaHygieneSay = $false
         Write-Host "{{ texts.running }}"
-        if (-not ($global:MediaHygieneLan -and $global:MediaHygieneLan.address)) { Write-Host "{{ lan.texts.tip }}" }
+        if (-not $global:MediaHygieneLan) { Write-Host "{{ lan.texts.tip }}" }
     }
     $id = "$(Get-Content -LiteralPath $cid -TotalCount 1)".Trim()
     $held = $global:MediaHygieneHeld

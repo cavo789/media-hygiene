@@ -20,6 +20,7 @@ from media_hygiene.review.lan_guest_day import guest_over
 from media_hygiene.review.lan_phone_care import expire, now_utc
 from media_hygiene.review.lan_phone_model import FAMILY, GUEST, Phone, Phones, digest_of
 from media_hygiene.review.lan_tls import lan_folder
+from media_hygiene.review.lan_where import Away, away
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -180,10 +181,11 @@ def phone_book(*, secure: bool) -> PhoneBook | None:
 
     Returns:
         The file in `/lan`, the phones unseen for long forgotten (0683); None in
-        plain HTTP or without the folder.
+        plain HTTP, without the folder, or on another network than home (0685): the
+        devices paired there are strangers here, pairing lasts this run.
     """
     folder = lan_folder() if secure else None
-    if folder is None:
+    if folder is None or away() is Away.NEW:
         return None
     book = PhoneBook(folder)
     book.expired = expire(book, now_utc())

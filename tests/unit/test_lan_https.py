@@ -1,7 +1,8 @@
 """The home network's door in HTTPS: the PC's authority, its certificates (0430).
 
 The authority made once and kept, the server certificate issued for the address and
-issued again only when it changes (its limits and its renewal: `test_lan_authority`),
+issued again only when it changes or nears its end (0854; its limits
+and its renewal: `test_lan_authority`),
 the plain HTTP door (the steps, `ca.crt`, never a key, everything else on to HTTPS),
 the access in HTTPS (origin, `Secure` cookie, the card's `ca` line), and `mh --lan`
 mounting `/lan` for the home page only.
@@ -13,6 +14,7 @@ import asyncio
 import json
 import re
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from typing import Final
@@ -21,18 +23,25 @@ import pytest
 
 from media_hygiene.paths.docker_run import Shell
 from media_hygiene.paths.mounts import MountTable
+from media_hygiene.review import lan_authority_make, lan_server_cert
 from media_hygiene.review.doors import LAN_CA_DOOR_PORT, LAN_CA_PORT
 from media_hygiene.review.http import Request
 from media_hygiene.review.lan import LAN_SECRET_VARIABLE, LanAccess, lan_access
 from media_hygiene.review.lan_address import LAN_ADDRESS_VARIABLE
 from media_hygiene.review.lan_authority import (
+    CA_CERT,
+    ISSUER_CERT,
     ISSUER_KEY,
     SERVER_CERT,
+    Authority,
     active_authority,
 )
 from media_hygiene.review.lan_ca_page import CA_DOWNLOAD, CaDoor
 from media_hygiene.review.lan_card import CA_DOC, lan_response
+from media_hygiene.review.lan_openssl import openssl
 from media_hygiene.review.lan_pairing import Pairing
+from media_hygiene.review.lan_renew import authority_shown
+from media_hygiene.review.lan_server_cert import SERVER_DAYS, server_ends
 from media_hygiene.review.lan_tls import (
     certificates,
     lan_folder,
@@ -75,6 +84,86 @@ def test_the_authority_is_made_once_and_the_server_names_the_address(
     assert active_authority(tmp_path) == made
     assert made.ca_cert.read_bytes() == authority  # phones keep trusting it
     assert server.read_bytes() != first
+
+
+def _served(folder: Path, days: int, monkeypatch: pytest.MonkeyPatch) -> Authority:
+    """An authority whose server certificate lasts this many days."""
+    with monkeypatch.context() as patched:
+        patched.setattr(lan_server_cert, "SERVER_DAYS", days)
+        assert certificates(folder, _ADDRESS)
+    authority = active_authority(folder)
+    assert authority is not None
+    return authority
+
+
+def _left(authority: Authority) -> timedelta:
+    ends = server_ends(authority.folder)
+    assert ends is not None
+    return ends - datetime.now(UTC)
+
+
+def _verified(authority: Authority) -> bool:
+    """Judge the page's certificate as a phone holding `ca.crt` does."""
+    chain = ("-CAfile", CA_CERT, "-untrusted", ISSUER_CERT, SERVER_CERT)
+    return b"OK" in openssl(authority.folder, ("verify", *chain))
+
+
+@pytest.mark.parametrize("days", [1, 59, 62])
+def test_a_certificate_near_its_end_is_issued_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, days: int
+) -> None:
+    """0854: the same address; the authority unchanged, the phones install nothing."""
+    authority = _served(tmp_path, days, monkeypatch)
+    again = days < 60
+    installed = authority.ca_cert.read_bytes()
+    server = authority.folder / SERVER_CERT
+    first = server.read_bytes()
+    assert certificates(tmp_path, _ADDRESS)
+    assert (server.read_bytes() != first) is again
+    assert (_left(authority) > timedelta(days=SERVER_DAYS - 1)) is again
+    assert active_authority(tmp_path) == authority
+    assert authority.ca_cert.read_bytes() == installed
+    assert _verified(authority)
+
+
+def test_a_certificate_that_cannot_be_read_is_issued_again(tmp_path: Path) -> None:
+    """A file cut short keeps nobody out."""
+    assert certificates(tmp_path, _ADDRESS)
+    authority = active_authority(tmp_path)
+    assert authority is not None
+    (authority.folder / SERVER_CERT).write_bytes(b"cut")
+    assert certificates(tmp_path, _ADDRESS)
+    assert _verified(authority)
+
+
+def test_the_page_s_certificate_never_outlives_the_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Near the authority's end: no longer than it, and not issued at every start."""
+    monkeypatch.setattr(lan_authority_make, "CA_DAYS", 30)
+    assert certificates(tmp_path, _ADDRESS)
+    authority = active_authority(tmp_path)
+    assert authority is not None
+    ends = server_ends(authority.folder)
+    assert ends is not None
+    assert ends <= authority.ends()
+    server = (authority.folder / SERVER_CERT).read_bytes()
+    assert certificates(tmp_path, _ADDRESS)  # a new one would last no longer
+    assert (authority.folder / SERVER_CERT).read_bytes() == server
+
+
+@pytest.mark.parametrize("days", [30, 90])
+def test_the_card_warns_before_the_authority_ends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, days: int
+) -> None:
+    """Each phone must then install a new one: said weeks before."""
+    monkeypatch.setenv(_LAN_DIR, str(tmp_path))
+    monkeypatch.setattr(lan_authority_make, "CA_DAYS", days)
+    assert certificates(tmp_path, _ADDRESS)
+    shown = authority_shown(LanAccess(_ADDRESS, _PORT, b"x" * 32, secure=True))
+    held = shown["authority"]
+    assert isinstance(held, dict)
+    assert held["ending"] is (days < 60)
 
 
 def test_a_folder_that_cannot_hold_them_keeps_plain_http(tmp_path: Path) -> None:

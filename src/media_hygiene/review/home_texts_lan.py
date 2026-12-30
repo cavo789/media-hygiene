@@ -57,6 +57,51 @@ def lan_pairing_texts() -> dict[str, str]:
         "lanNewPaired": _("A new device is paired: {name} at {time}."),
         **lan_device_texts(),
         **lan_certificate_texts(),
+        **lan_where_texts(),
+    }
+
+
+def lan_where_texts() -> dict[str, str]:
+    """The texts of the network the page opens to on the PC's card (0367, 0685).
+
+    Returns:
+        By key, in the language in use.
+    """
+    return {
+        "lanNone": _(
+            "No home network found: the phone cannot open this page. Away from home, "
+            "through your own VPN: mh --lan --vpn."
+        ),
+        "lanPublic": _(
+            "Windows counts this Wi-Fi as public: its firewall blocks the phone. "
+            "Settings > Network & Internet > Wi-Fi > Private network."
+        ),
+        "lanNoVpn": _(
+            "No VPN connected on this PC (Tailscale or WireGuard): connect it, then "
+            "type mh --lan --vpn again. This page stays on this PC only."
+        ),
+        "lanOther": _(
+            "This is not your home network: this page stays on this PC only. Open it "
+            "to this network too?"
+        ),
+        "lanAccept": _("Accept the devices paired at home without a code"),
+        "lanOnce": _("Open for this session only"),
+        "lanHome": _("This is my home: open here each time"),
+        "lanOpening": _("The page comes back in a few seconds, open to this network."),
+        "lanAway": _(
+            "🧳 Open to a network that is not your home, until mh stops. The devices "
+            "paired at home must type this code."
+        ),
+        "lanAwayPaired": _(
+            "🧳 Open to a network that is not your home, until mh stops. The devices "
+            "paired at home are accepted."
+        ),
+        "lanVpn": _(
+            "🔐 Open through your VPN, for this launch only: the phone needs the same "
+            "VPN on, over any Wi-Fi or mobile data."
+        ),
+        "lanOpenVpn": _("With the VPN on, open:"),
+        "lanAwayHelp": _("Seeing your photos away from home"),
     }
 
 
@@ -110,6 +155,10 @@ def lan_certificate_texts() -> dict[str, str]:
         "lanCaLimited": _(
             "🔒 The phones' certificate vouches for home and Tailscale "
             "addresses only, never a website. Until {date}."
+        ),
+        "lanCaEnding": _(
+            "⚠ The phones' certificate ends on {date}: after it, no phone opens this "
+            "page. Renew it, then install the new one on each phone."
         ),
         "lanCaFormer": _(
             "⚠ The phones' certificate was made by an earlier version: whoever stole "

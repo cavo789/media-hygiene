@@ -19,6 +19,7 @@ from media_hygiene.review.lan_gate import lan_gate
 from media_hygiene.review.lan_paths import LAN_PATH
 from media_hygiene.review.lan_phones_api import PHONE_PATHS, phones_answer
 from media_hygiene.review.lan_renew import RENEW_PATH, authority_shown, renew_answer
+from media_hygiene.review.lan_where import where_shown
 from media_hygiene.review.serving import refused_post
 from media_hygiene.share.album_link_door import ALBUM_LINK_PATH
 
@@ -40,7 +41,8 @@ def card(app: LanApp) -> Response:
     Returns:
         JSON: what `lan_response` says, plus `attempts`, `closed`, `paired`,
         `refused` (connections beyond the doors' caps, per address), the paths
-        `reopen` and `seen`, and `authority` with the path `renew` (0680).
+        `reopen` and `seen`, `authority` with the path `renew` (0680), and
+        `where_shown` (0685).
     """
     pairing = app.pairing
     answer = lan_response(pairing.access(app.lan), phones=app.phones is not None)
@@ -52,6 +54,7 @@ def card(app: LanApp) -> Response:
         "reopen": REOPEN_PATH,
         "seen": SEEN_PATH,
         **authority_shown(app.lan),  # the phones' certificate, renewed here (0680)
+        **where_shown(),  # another network, or a VPN (0685)
     }
     return lan_response_with(answer, extra)
 

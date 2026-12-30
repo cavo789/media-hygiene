@@ -264,8 +264,7 @@ function showLan() {
     .then((lan) => {
       if (!lan) return;
       // No home network (0367): the card says why, without the pairing lines.
-      $("#lanNone").hidden = lan.problem !== "none";
-      $("#lanPublic").hidden = lan.problem !== "public";
+      showWhere(lan);
       $("#lanPair").hidden = !lan.qr;
       $("#lanCard").hidden = false;
       if (!lan.qr) return;

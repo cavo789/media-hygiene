@@ -155,6 +155,18 @@ ajoutez vous-même `--network none` pour un audit. En root dans WSL ou Linux (`i
 ajoutez aussi `--cap-add DAC_OVERRIDE --cap-add FOWNER`, sinon l'outil ne peut pas écrire dans son
 cache : `mh.sh` le fait tout seul.
 
+## Qui peut ouvrir la page ?
+
+- **Le PC, et chez vous les appareils que vous avez appairés** avec le code affiché sur le PC. Ils
+  ne font que lire.
+- **Un autre réseau** (chez les beaux-parents, à l'hôtel) : personne, tant que vous n'avez pas
+  répondu *oui* sur le PC, pour cette session. `mh` reconnaît votre maison à sa box ; cela reste
+  dans un fichier de votre PC.
+- **Internet : jamais.** `mh` ne prend aucune adresse publique et n'ouvre aucun port sur votre box.
+  N'en redirigez pas un vers lui : les pages sont faites pour le réseau d'une maison. Hors de chez
+  vous, passez par votre propre VPN, demandé à chaque lancement :
+  [`mh --lan --vpn`](commands/home.md#voir-vos-photos-hors-de-chez-vous).
+
 ## Les bonnes habitudes
 
 - **Commencez petit.** Analysez un sous-dossier, regardez le rapport, puis élargissez.

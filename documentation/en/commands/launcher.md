@@ -128,6 +128,7 @@ So `--help` of the image does not list them; this page and the `mh` menu do.
 | `mh push` | Windows: copies your photo folders into a folder of their own on the NAS, only what it lacks; Windows writes it (robocopy), the container decides: [`push`](push.md). |
 | `mh pull` | Windows: after a crash, brings back from that folder what your photo folders lack, each file checked, never over a file of the PC: [`pull`](pull.md). |
 | `mh --lan` | Windows: the home page open to the home Wi-Fi for this run, also with `[review] lan = false` ([kept on this PC](home.md#keep-the-page-on-this-pc-only)): the home page that a phone of the same Wi-Fi may open too with a code (or its QR code), until `mh` stops; from the phone, the audit and the reports only: [`home`](home.md#from-a-phone-on-the-home-wi-fi-mh---lan). |
+| `mh --lan --vpn` | Windows: the home page open to your own devices through your VPN (Tailscale, WireGuard), away from home, for this launch only: [`home`](home.md#seeing-your-photos-away-from-home). |
 | `mh slideshow --folder "C:\…" --lan` | Windows: the [slideshow](slideshow.md) opened to the TV and the phones of the home network, for this run; the TV is paired by a code it shows, typed on the phone. |
 
 `mh shortcut` and `mh explorer` read back what they wrote (the `.lnk` files, the registry keys

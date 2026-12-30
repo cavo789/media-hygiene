@@ -4,11 +4,12 @@ A phone installs an app (0432) only from a secure page. `mh --lan` mounts a fold
 the user's home as `/lan` (`Locations.lan_dir`, never `/config`, never `/cache`: a cache
 restored would force installing the authority again on every phone). The first time,
 an authority is created there (`lan_authority`: limited addresses, 0680); a server
-certificate signed by it names the PC's address. When the address changes, only the
-server certificate is issued again: the phones keep trusting the authority, which is
-renewed only when the user asks on the PC (`renew_authority`). `openssl`, already in the
-image, makes them (+0 bytes, measured 2026-10-27; `cryptography` would add 16 MB).
-Without the folder or `openssl`, the door stays plain HTTP, as before.
+certificate signed by it names the PC's address. When the address changes, or
+the server certificate nears its end (0854), it alone is issued again: the phones keep
+trusting the authority, which is renewed only when the user asks on the PC
+(`renew_authority`). `openssl`, already in the image, makes them (+0 bytes, measured
+2026-10-27; `cryptography` would add 16 MB). Without the
+folder or `openssl`, the door stays plain HTTP, as before.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from functools import cache
 from typing import TYPE_CHECKING
 
 from media_hygiene.paths.locations import Locations
-from media_hygiene.review.lan_address import is_home_address
+from media_hygiene.review.lan_address import may_open_on
 from media_hygiene.review.lan_authority import (
     SERVER_CERT,
     SERVER_KEY,
@@ -30,7 +31,7 @@ from media_hygiene.review.lan_authority import (
     remove_replaced,
 )
 from media_hygiene.review.lan_authority_make import draft_authority, put_in_use
-from media_hygiene.review.lan_server_cert import issue_server, named_address
+from media_hygiene.review.lan_server_cert import is_due, issue_server, named_address
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -41,20 +42,20 @@ def certificates(folder: Path, address: str) -> bool:
 
     Args:
         folder: The `/lan` folder.
-        address: The PC's address on the home network.
+        address: The PC's address on the home network, or of its VPN (0685).
 
     Returns:
         True when both are there; False without the folder, when `openssl` failed, or
-        for an address that is not of a home network.
+        for an address the page may not open on.
     """
     try:
         remove_replaced(folder)  # a renewal cut short
         authority = active_authority(folder)
-        if (authority is None or authority.limited) and not is_home_address(address):
+        if (authority is None or authority.limited) and not may_open_on(address):
             return False
         if authority is None:
             _new_authority(folder, address)
-        elif named_address(authority.folder) != address:
+        elif named_address(authority.folder) != address or is_due(authority):
             issue_server(authority, address)
     except OSError, subprocess.SubprocessError:
         return False
@@ -87,7 +88,7 @@ def renew_authority(folder: Path, address: str) -> bool:
     Returns:
         True when the new one is in use; False when the former one was kept.
     """
-    if not is_home_address(address):
+    if not may_open_on(address):
         return False
     try:
         _new_authority(folder, address)

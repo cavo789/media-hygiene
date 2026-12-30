@@ -8,6 +8,7 @@ every phone must then install the new one: never silently, never from a phone.
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
@@ -21,6 +22,9 @@ if TYPE_CHECKING:
     from media_hygiene.review.lan import LanAccess
 
 RENEW_PATH: Final = f"{LAN_PATH}/renew"
+# The card warns this long before the authority itself ends (0854): each phone must then
+# install a new one, which takes a visit to each of them.
+WARN_BEFORE: Final = timedelta(days=60)
 
 
 def authority_shown(lan: LanAccess) -> dict[str, object]:
@@ -30,18 +34,20 @@ def authority_shown(lan: LanAccess) -> dict[str, object]:
         lan: The run's access.
 
     Returns:
-        `authority`: its `id`, `limited` (home and Tailscale only), `ends` (a date) and
-        `leftover` (a former key could not be deleted); `renew`: where to ask. Nothing
-        without HTTPS.
+        `authority`: its `id`, `limited` (home and Tailscale only), `ends` (a date),
+        `ending` (soon, or over: to renew, 0854) and `leftover` (a former key could
+        not be deleted); `renew`: where to ask. Nothing without HTTPS.
     """
     folder = lan_folder() if lan.secure else None
     authority = None if folder is None else active_authority(folder)
     if folder is None or authority is None:
         return {}
+    ends = authority.ends()
     shown = {
         "id": authority.fingerprint,
         "limited": authority.limited,
-        "ends": authority.ends().date().isoformat(),
+        "ends": ends.date().isoformat(),
+        "ending": ends - datetime.now(UTC) < WARN_BEFORE,
         "leftover": not remove_replaced(folder),
     }
     return {"authority": shown, "renew": RENEW_PATH}

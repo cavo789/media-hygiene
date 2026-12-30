@@ -133,6 +133,7 @@ Docker. Le `--help` de l'image ne les liste donc pas ; cette page et le menu de 
 | `mh push` | Windows : copie vos dossiers de photos dans un dossier rien qu'à eux sur le NAS, seulement ce qui lui manque ; Windows l'écrit (robocopy), le conteneur décide : [`push`](push.md). |
 | `mh pull` | Windows : après une panne, ramène de ce dossier ce qui manque à vos dossiers de photos, chaque fichier vérifié, jamais par-dessus un fichier du PC : [`pull`](pull.md). |
 | `mh --lan` | Windows : la page d'accueil ouverte au Wi-Fi de la maison pour cette fois, même avec `[review] lan = false` ([gardée sur ce PC](home.md#garder-la-page-sur-ce-pc-seulement)) : la page d'accueil qu'un téléphone du même Wi-Fi peut aussi ouvrir avec un code (ou son QR code), jusqu'à l'arrêt de `mh` ; depuis le téléphone, l'audit et les rapports seulement : [`home`](home.md#depuis-un-téléphone-du-wi-fi-de-la-maison--mh---lan). |
+| `mh --lan --vpn` | Windows : la page d'accueil ouverte à vos propres appareils par votre VPN (Tailscale, WireGuard), hors de chez vous, pour ce lancement seulement : [`home`](home.md#voir-vos-photos-hors-de-chez-vous). |
 | `mh slideshow --folder "C:\…" --lan` | Windows : le [diaporama](slideshow.md) ouvert à la télé et aux téléphones du réseau de la maison, pour ce lancement ; la télé est appairée par un code qu'elle affiche, tapé sur le téléphone. |
 
 `mh shortcut` et `mh explorer` relisent ce qu'ils ont écrit (les fichiers `.lnk`, les clés de

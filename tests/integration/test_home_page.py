@@ -384,6 +384,10 @@ def test_the_command_exits_with_the_step_chosen(
     gone = run(cli, "home")
     assert gone.exit_code == code
     assert "tab was closed" in gone.output
+    # Another network than home opened: the code `mh` reads to open it (0685).
+    for code in (ExitCode.LAN_ONCE, ExitCode.LAN_PAIRED, ExitCode.LAN_HOME):
+        monkeypatch.setattr(home, "serve_home", lambda _r, _s, _p, code=code: code)
+        assert run(cli, "home").exit_code == code
 
 
 _KEEP_OPEN = (

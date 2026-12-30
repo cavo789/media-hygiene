@@ -6,6 +6,7 @@
 
 - 📱 [Ouvrir cette page sur un téléphone](#depuis-un-téléphone-du-wi-fi-de-la-maison--mh---lan)
 - 🖼 [Mes albums sur le téléphone](#vos-albums-sur-le-téléphone)
+- 🧳 [Mes photos hors de chez moi](#voir-vos-photos-hors-de-chez-vous)
 - 📺 [L'adresse de la télé](slideshow.md#ladresse-de-la-télé)
 - 💻 [Je suis sur le PC : lancer une étape](#lancer-une-étape)
 
@@ -359,7 +360,7 @@ diaporama.
 |---|---|
 | Qui | Un appareil du même Wi-Fi **avec le code**. Après 3 codes erronés, **cet appareil** attend 30 s (le double à chaque nouveau code erroné, 10 min au plus) : les autres s'appairent toujours. 20 codes erronés sur un lancement ferment l'appairage pour tous. La carte du PC montre chaque tentative (*⚠ 5 codes erronés depuis 192.168.1.37 à 14:02*) avec **Rouvrir l'appairage** (un nouveau code, l'ancien n'ouvre plus rien ; les téléphones déjà appairés le restent ; sans relancer `mh`) et **C'était moi** (la ligne rangée). Chaque appareil appairé pendant le lancement y est listé avec son heure, et un message le dit sur le PC. |
 | Charge | Un appareil garde au plus 48 connexions ouvertes, et les portes du réseau domestique 128 en tout ; au-delà, la connexion est fermée aussitôt et la carte du PC le dit (*⛔ 52 connexions refusées de 192.168.1.37 à 14:02*). Un téléphone qui charge une page de vignettes en utilise 6, une télé autant : ils n'atteignent jamais ces plafonds. Une requête y a 5 s pour envoyer ses premières lignes (30 s pour un contenu), un téléphone 10 s pour établir le HTTPS. La page du PC lui-même n'est jamais plafonnée. Sous Docker Desktop, tous les appareils peuvent apparaître sous une seule adresse (celle de la passerelle) : les 48 sont alors partagées entre eux, assez pour plusieurs téléphones et une télé à la fois. |
-| Où | L'adresse privée du PC seulement (`10.x`, `172.16–31.x`, `192.168.x`) : jamais toutes les interfaces, jamais Internet ; `mh` n'ouvre aucun port sur votre box. |
+| Où | L'adresse privée du PC seulement (`10.x`, `172.16–31.x`, `192.168.x`) : jamais toutes les interfaces, jamais Internet ; `mh` n'ouvre aucun port sur votre box. Elle s'ouvre d'elle-même [chez vous seulement](#sur-un-autre-wi-fi-que-le-vôtre). |
 | Comment | HTTPS (`https://192.168.1.20:8088`), signé par une autorité de certification que `mh` crée sur votre PC : le téléphone l'installe une fois (ci-dessous) ; le code et le cookie ne circulent jamais en clair. |
 | Gardé | `C:\Users\<vous>\media-hygiene\lan\` contient cette autorité et le certificat de la page ; ses clés n'en sortent jamais ([ce dont elle répond, comment la renouveler ou la révoquer](#le-certificat-des-téléphones--ce-dont-il-répond-le-renouveler-le-révoquer)). |
 | La fois suivante | Un téléphone appairé ouvre la page directement. La carte du PC liste les **téléphones appairés pour de bon** (Android, iPhone… et la date) avec **Oublier ce téléphone** : son cookie n'ouvre plus rien. `phones.json` (dans le dossier `lan`) ne garde qu'un hash du jeton de chaque téléphone. |
@@ -392,8 +393,8 @@ puis :
 La page dit, au-dessus du bouton, ce que signifie l'installer et jusqu'à quand il est valable.
 
 Touchez ensuite **C'est fait : ouvrir Média Hygiène**, et appairez avec le code comme plus haut.
-Quand l'adresse du PC change, `mh` signe pour elle un nouveau certificat avec la même autorité :
-rien à réinstaller. Demandez à votre box une **réservation DHCP** du PC pour garder la même
+Quand l'adresse du PC change, ou dans les 60 derniers jours du certificat de la page, `mh` en signe
+un nouveau avec la même autorité : rien à réinstaller. Demandez à votre box une **réservation DHCP** du PC pour garder la même
 adresse, et le favori du téléphone. Le [diaporama](slideshow.md) reste en HTTP simple : une
 télé ne peut pas installer de certificat.
 
@@ -404,11 +405,11 @@ accepte alors toute page signée par elle. Celle que `mh` crée est donc limité
 
 - **des adresses du domicile et de Tailscale seulement** (`10.x`, `172.16–31.x`, `192.168.x`, et
   `100.64–127.x`), jamais le nom d'un site web : qui volerait sa clé pourrait imiter une page de
-  votre réseau domestique ou de votre réseau Tailscale, pas votre banque. Tailscale est un réseau
-  privé entre vos propres appareils ; ses adresses y sont pour que vos téléphones n'aient pas
-  besoin d'un autre certificat si `mh` le prend en charge un jour. Aujourd'hui, `mh` **n'ouvre
-  pas** sa page sur ces adresses ;
-- **cinq ans** ; la carte du PC et la page du téléphone donnent la date ;
+  votre réseau domestique ou de votre réseau Tailscale, pas votre banque. `mh` n'ouvre
+  sa page sur une adresse de Tailscale
+  [que si vous le demandez](#par-votre-propre-vpn--mh---lan---vpn) ;
+- **cinq ans** ; la carte du PC et la page du téléphone donnent la date, et la carte prévient 60
+  jours avant la fin, pour que vous puissiez le renouveler et passer à temps sur chaque téléphone ;
 - la clé de ce que le téléphone installe (`ca.crt`) n'est **gardée nulle part** : elle signe une
   fois, en mémoire. La clé qui signe la page, `issuer.key`, reste dans
   `C:\Users\<vous>\media-hygiene\lan\authority-1\`. Ni [`mh backup`](backup.md) ni
@@ -509,6 +510,64 @@ n'appairent rien.
 | Vos photos | 🔒 Seulement lues. Le téléphone reçoit des images à sa taille (1440 pixels au plus, gardées dans `/cache`), un original seulement avec `[review] lan_phone_originals = true`. |
 | Ce que le téléphone atteint | Les albums et **leurs** fichiers ; le reste de votre bibliothèque par *Rechercher* et *Parcourir* seulement (en lecture). |
 | Où | Le Wi-Fi de la maison seulement, tant que `mh` tourne sur le PC (dit sur la page). |
+
+## Voir vos photos hors de chez vous
+
+| Où vous êtes | Que faire |
+|---|---|
+| Votre téléphone est loin de la maison, le PC est allumé à la maison | [`mh --lan --vpn`](#par-votre-propre-vpn--mh---lan---vpn) : le téléphone rejoint le PC par votre propre réseau privé |
+| Vous avez emporté le portable (chez les beaux-parents) | `mh`, puis [répondez à la carte](#sur-un-autre-wi-fi-que-le-vôtre) : ce Wi-Fi voit la page pour cette session seulement |
+
+⛔ **Ne redirigez jamais un port de votre box vers `mh`**, et ne le placez pas derrière une adresse
+publique : ses pages sont faites pour le réseau d'une maison, pas pour tout Internet. `mh` refuse
+une adresse publique dans tous les cas.
+
+### Par votre propre VPN : `mh --lan --vpn`
+
+Un VPN comme **Tailscale** ou **WireGuard** relie vos appareils comme s'ils étaient sur le même
+Wi-Fi, où qu'ils soient. Le PC reste à la maison, allumé ; seuls vos appareils atteignent la page.
+
+1. Installez le VPN sur le PC **et** sur le téléphone, et connectez les deux (voyez son propre
+   site ; c'est le logiciel d'un autre éditeur, pas une partie de Media Hygiene).
+2. Sur le PC, dans Windows PowerShell :
+
+   ```powershell
+   mh --lan --vpn
+   ```
+
+3. Avant de partir, sur le téléphone, VPN activé : scannez le QR code de la carte
+   *Sur votre téléphone*, ou ouvrez son adresse et tapez le code. Le téléphone doit avoir
+   [le certificat](#une-fois-par-téléphone--installer-le-certificat) ; s'il l'a déjà pour le Wi-Fi de
+   la maison, il n'y a rien de plus à installer.
+4. Hors de chez vous, activez le VPN et ouvrez la même adresse.
+
+| | |
+|---|---|
+| Pour ce lancement seulement | Rien n'est enregistré : le prochain `mh` s'ouvre au Wi-Fi de la maison comme d'habitude, et l'adresse d'un VPN est à nouveau refusée. Tapez `--vpn` à chaque fois. |
+| À la place du Wi-Fi | La page s'ouvre sur l'adresse du VPN **seulement** : une télé ou un téléphone sans le VPN ne l'atteint pas, même à la maison. |
+| Appairé | Une fois de plus sur cette adresse, puis pour de bon comme à la maison. Famille, invités, lecture seule : les mêmes règles. |
+| Aucun VPN trouvé | La carte le dit et la page reste sur ce PC : connectez le VPN, puis retapez la commande. |
+
+### Sur un autre Wi-Fi que le vôtre
+
+La première fois que la page s'ouvre à un réseau, `mh` le retient comme **votre maison**. Sur un
+autre (chez les beaux-parents, à l'hôtel), la page reste sur le PC et la carte *Sur votre téléphone*
+demande :
+
+- **Ouvrir pour cette session seulement** : jusqu'à l'arrêt de `mh`. Les appareils appairés à la
+  maison doivent taper le code affiché, sauf si vous cochez **Accepter sans code les appareils
+  appairés à la maison** ;
+- **C'est ma maison : ouvrir ici à chaque fois** : après un déménagement ou avec une nouvelle box.
+  Ce réseau s'ajoute à ceux déjà retenus.
+
+La page redémarre et revient d'elle-même en quelques secondes ; un audit en cours s'arrête, ce qu'il
+a lu est gardé. Un réseau que Windows considère comme **public** n'est jamais retenu sans votre clic.
+[`mh slideshow --lan`](slideshow.md) pose la même question dans sa fenêtre (Entrée : non).
+
+`mh` reconnaît votre maison à l'adresse matérielle de sa box. Elle reste dans
+`C:\Users\<vous>\media-hygiene\home-network.txt` : jamais envoyée, jamais affichée, jamais copiée
+par [`mh push`](push.md) ni [`mh backup`](backup.md). Supprimez ce fichier pour oublier toutes les
+maisons : le prochain réseau privé devient alors la nouvelle.
 
 ## Montrer des photos à des visiteurs
 

@@ -211,6 +211,7 @@
 #   .\mh-measure.ps1 -Only 50 -Count 1   (mh pull rehearsed on synthetic files: 0436)
 #   .\mh-measure.ps1 -Only 51 -Count 1   (steps run from the page without the window, a typed page back home: 0506, 0586, 0512)
 #   .\mh-measure.ps1 -Only 52 -Count 1   (every verb with the least privilege, an audit timed with and without: 0686)
+#   .\mh-measure.ps1 -Only 53 -Count 1   (home network remembered, mh --lan --vpn on a phone over 4G: 0685)
 
 param(
     [string]$Photos = "C:\Photos",
@@ -4275,6 +4276,61 @@ if (Wanted 52) {
         }
         MhLeftovers "52"
         docker volume rm -f "${volume}-tool52" | Out-Null
+    }
+    $ErrorActionPreference = $saved
+}
+
+# --- 53: the home network remembered, and the page through a VPN (0685) ----------------------
+# The rules of mh on this PC's own network, with a test file: your home-network.txt is neither read
+# nor written by 53a to 53c, and the router's address is never logged. 53d: mh by hand, a phone on 4G.
+if (Wanted 53) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 53. the home network remembered, mh --lan --vpn (0685)"
+    if (Run51) {
+        Log "   53. a page of mh is open on port 8088: close it, then run this step again. SKIPPED"
+    } else {
+        $library = Join-Path $Work "photos53"
+        Pictures51 $library 10
+        $script53 = Launcher51 "tool53" $library
+        . $script53
+        $global:File53 = Join-Path $Work "home-network-test.txt"
+        Remove-Item -LiteralPath $global:File53 -Force -ErrorAction SilentlyContinue
+        function global:_mh_lan_file { return $global:File53 }
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        $found = _mh_lan_address
+        Log ("   53a. address found {0}, router identified {1}, problem '{2}', {3:N2} s" -f [bool]$found, [bool]$found.router, $found.problem, $watch.Elapsed.TotalSeconds)
+        if ($found) {
+            $first = _mh_lan_is_home $found
+            $again = _mh_lan_is_home $found
+            Log "   53b. first time home: $first, second time: $again (True True; False False when Windows calls this network public)"
+            $other = @{ address = $found.address; router = "020000000001"; problem = "" }
+            Log "   53c. another router: home $(_mh_lan_is_home $other) (False expected)"
+        }
+        $vpn = _mh_lan_vpn_address
+        Log "   53d. VPN connected on this PC: $([bool]$vpn), in the range of Tailscale: $($vpn -and $vpn.address -like '100.*'), problem '$($vpn.problem)'"
+        foreach ($adapter in @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -match 'Tailscale|WireGuard|Wintun' })) {
+            Log "   53d. adapter '$($adapter.InterfaceDescription)': $($adapter.Status)"
+        }
+        if ($vpn) {
+            Write-Host "53 : ouvrez une NOUVELLE fenetre Windows PowerShell et tapez ces deux lignes :"
+            Write-Host "        . '$script53'"
+            Write-Host "        mh --lan --vpn"
+            $card = Read-Host "53e. La carte 'Sur votre telephone' montre-t-elle une adresse de votre VPN et un QR code ? (o/n)"
+            Write-Host "    Sur le telephone : Wi-Fi COUPE (4G), VPN active. Scannez le QR code."
+            $phone = Read-Host "53f. La page s'ouvre-t-elle en 4G, sans avertissement de certificat ? (o / n / a : avertissement)"
+            Write-Host "    Sur le telephone : coupez le VPN, rechargez la page."
+            $shut = Read-Host "53g. Sans le VPN, la page ne s'ouvre-t-elle PAS ? (o/n)"
+            Write-Host "    Sur le PC : fermez l'onglet, attendez que mh s'arrete, tapez : mh"
+            $back = Read-Host "53h. La carte montre-t-elle a nouveau l'adresse du Wi-Fi de la maison, plus celle du VPN ? (o/n)"
+            Log "   53: card on the VPN $card, phone over 4G $phone, closed without the VPN $shut, next launch back to the Wi-Fi $back"
+            $null = Read-Host "    Fermez l'onglet de la page, puis Entree"
+        } else {
+            Log "   53e. skipped: connect Tailscale or WireGuard on the PC and the phone, then run -Only 53 again"
+        }
+        MhLeftovers "53"
+        docker volume rm -f "${volume}-tool53" | Out-Null
     }
     $ErrorActionPreference = $saved
 }

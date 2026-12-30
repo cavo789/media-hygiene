@@ -2,7 +2,8 @@
 
 The window of `mh` is minimised (0284): the PC's home page shows the same address, the
 code and a QR code in its sidebar (`GET /api/lan`). An address refused (not one of a
-home network) is said too: the page then stays on the PC only.
+home network) is said too: the page then stays on the PC only. Under `mh --lan --vpn`
+(0685), the phone comes through the VPN instead of the Wi-Fi.
 """
 
 from __future__ import annotations
@@ -12,10 +13,11 @@ from typing import TYPE_CHECKING
 
 from media_hygiene.i18n import _
 from media_hygiene.review.lan_activity import Activity
-from media_hygiene.review.lan_address import lan_refused
+from media_hygiene.review.lan_address import lan_refused, vpn_asked
 from media_hygiene.review.lan_app import LanApp
 from media_hygiene.review.lan_phones import phone_book
 from media_hygiene.review.local_app import PAGE_PATH
+from media_hygiene.services.launcher_lan_texts import VPN_COMMAND
 
 if TYPE_CHECKING:
     from media_hygiene.console.output import Output
@@ -41,8 +43,22 @@ def say_lan(output: Output, lan: LanAccess | None) -> None:
                 "this PC only."
             ).format(address=refused)
         )
+        output.tip(  # never on the internet, whatever the address (0685)
+            _("Away from home, through your own VPN: {command}.").format(
+                command=VPN_COMMAND
+            )
+        )
         return
     if lan is None:
+        return
+    if vpn_asked():  # `mh --lan --vpn` (0685)
+        output.info(
+            _(
+                "On a phone with the same VPN on, on any network: open {url} and type "
+                "the code {code} (or scan the QR code of the home page). Until mh "
+                "stops."
+            ).format(url=f"{lan.origin}{PAGE_PATH}", code=lan.shown_code)
+        )
         return
     output.info(
         _(

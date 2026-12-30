@@ -6,6 +6,7 @@
 
 - 📱 [Open this page on a phone](#from-a-phone-on-the-home-wi-fi-mh---lan)
 - 🖼 [My albums on the phone](#your-albums-on-the-phone)
+- 🧳 [My photos away from home](#seeing-your-photos-away-from-home)
 - 📺 [The TV's address](slideshow.md#the-tvs-address)
 - 💻 [I'm on the PC: run a step](#run-a-step)
 
@@ -328,7 +329,7 @@ the home network too: the phone already paired reloads its page and gets the sli
 |---|---|
 | Who | A device on the same Wi-Fi **with the code**. After 3 wrong codes, **that device** waits 30 s (doubling at each new wrong code, 10 min at most): the others still pair. 20 wrong codes in a run close the pairing for all. The PC's card shows each attempt (*⚠ 5 wrong codes from 192.168.1.37 at 14:02*) with **Open pairing again** (a new code, the old one opens nothing; phones already paired stay paired; no restart of `mh`) and **It was me** (the line put away). Each device paired during the run is listed there with its time, and a message says so on the PC. |
 | Load | One device keeps 48 connections open at most and the home network's doors 128 together; beyond, the connection is closed at once and the PC's card says it (*⛔ 52 connections refused from 192.168.1.37 at 14:02*). A phone loading a page of tiles uses 6, a TV as many: they never meet these caps. A request has 5 s to send its first lines there (30 s for a body), a phone 10 s to set up HTTPS. The PC's own page is never capped. Under Docker Desktop every device may show one address (the gateway's): the 48 are then shared by all of them, enough for several phones and a TV at once. |
-| Where | The PC's private address only (`10.x`, `172.16–31.x`, `192.168.x`): never every interface, never the internet; `mh` opens no port on your router. |
+| Where | The PC's private address only (`10.x`, `172.16–31.x`, `192.168.x`): never every interface, never the internet; `mh` opens no port on your router. It opens by itself [at home only](#on-another-wi-fi-than-yours). |
 | How | HTTPS (`https://192.168.1.20:8088`), signed by a certificate authority `mh` makes on your PC: the phone installs it once (below); the code and the cookie never travel in clear. |
 | Kept | `C:\Users\<you>\media-hygiene\lan\` holds that authority and the page's certificate; its keys never leave it ([what it vouches for, how to renew or revoke it](#the-phones-certificate-what-it-vouches-for-renew-it-revoke-it)). |
 | Next time | A paired phone opens the page directly. The PC's card lists the **phones paired for good** (Android, iPhone… and the date) with **Forget this phone**: its cookie opens nothing any more. `phones.json` (in the `lan` folder) keeps only a hash of each phone's token. |
@@ -360,8 +361,8 @@ phone**), tap **Download the certificate**, then:
 The page says, above the button, what installing it means and until when it is valid.
 
 Then tap **Done: open Media Hygiene**, and pair with the code as above. When the PC's address
-changes, `mh` signs a new certificate for it with the same authority: nothing to install
-again. Ask your box for a **DHCP reservation** of the PC to keep the same address, and the
+changes, or in the last 60 days of the page's certificate, `mh` signs a new one with the same
+authority: nothing to install again. Ask your box for a **DHCP reservation** of the PC to keep the same address, and the
 phone's bookmark. The [slideshow](slideshow.md) stays in plain HTTP: a TV cannot install a
 certificate.
 
@@ -372,10 +373,10 @@ page signed by it. So the one `mh` makes is limited:
 
 - **home and Tailscale addresses only** (`10.x`, `172.16–31.x`, `192.168.x`, and `100.64–127.x`),
   never a website's name: whoever stole its key could imitate a page of your home network or of
-  your Tailscale network, not your bank. Tailscale is a private network between your own devices;
-  its addresses are there so that your phones need no other certificate if `mh` supports it one
-  day. Today `mh` **does not open** its page on them;
-- **five years**; the PC's card and the phone's page give the date;
+  your Tailscale network, not your bank. `mh` opens its page on a Tailscale address
+  [only when you ask](#through-your-own-vpn-mh---lan---vpn);
+- **five years**; the PC's card and the phone's page give the date, and the card warns 60 days
+  before the end, so that you can renew it and visit each phone in time;
 - the key of what the phone installs (`ca.crt`) is **kept nowhere**: it signs once, in memory. The
   key that signs the page, `issuer.key`, stays in `C:\Users\<you>\media-hygiene\lan\authority-1\`.
   Neither [`mh backup`](backup.md) nor [`mh push`](push.md) copies it. Do not copy the `lan`
@@ -466,6 +467,62 @@ Your albums*). The relatives look at your screen and pair nothing.
 | Your photos | 🔒 Only read. The phone gets pictures sized for it (1440 pixels at most, kept in `/cache`), an original only with `[review] lan_phone_originals = true`. |
 | What the phone reaches | The albums and **their** files; the rest of your library through *Search* and *Browse* only (read only). |
 | Where | The home Wi-Fi only, while `mh` runs on the PC (said on the page). |
+
+## Seeing your photos away from home
+
+| Where you are | What to do |
+|---|---|
+| Your phone is far from home, the PC is on at home | [`mh --lan --vpn`](#through-your-own-vpn-mh---lan---vpn): your phone reaches the PC through your own private network |
+| You took the laptop with you (at the in-laws') | `mh`, then [answer the card](#on-another-wi-fi-than-yours): that Wi-Fi sees the page for this session only |
+
+⛔ **Never forward a port of your router to `mh`**, nor put it behind a public address: its pages are
+made for a home network, not for the whole internet. `mh` refuses a public address in every case.
+
+### Through your own VPN: `mh --lan --vpn`
+
+A VPN such as **Tailscale** or **WireGuard** links your own devices as if they were on the same
+Wi-Fi, wherever they are. The PC stays at home, switched on; the page is reached by your devices
+only.
+
+1. Install the VPN on the PC **and** on the phone, and connect both (see its own site; it is
+   another publisher's software, not a part of Media Hygiene).
+2. On the PC, in Windows PowerShell:
+
+   ```powershell
+   mh --lan --vpn
+   ```
+
+3. Before you leave, on the phone, the VPN switched on: scan the QR code of the card
+   *On your phone*, or open its address and type the code. The phone must have
+   [the certificate](#once-per-phone-install-the-certificate); one that has it already for the home
+   Wi-Fi installs nothing more.
+4. Away from home, switch the VPN on and open the same address.
+
+| | |
+|---|---|
+| For this launch only | Nothing is saved: the next `mh` opens to the home Wi-Fi as usual, and a VPN's address is refused again. Type `--vpn` each time. |
+| Instead of the Wi-Fi | The page opens on the VPN's address **only**: a TV or a phone without the VPN does not reach it, at home either. |
+| Paired | Once more on this address, then for good like at home. Family, guests, read-only: the same rules. |
+| No VPN found | The card says it and the page stays on this PC: connect the VPN, then type the command again. |
+
+### On another Wi-Fi than yours
+
+The first time the page opens to a network, `mh` remembers it as **your home**. On another one (the
+in-laws', a hotel), the page stays on the PC and the card *On your phone* asks:
+
+- **Open for this session only**: until `mh` stops. The devices paired at home must type the code
+  shown, unless you tick **Accept the devices paired at home without a code**;
+- **This is my home: open here each time**: after a move or with a new router. It is added to the
+  networks remembered.
+
+The page starts again and comes back by itself in a few seconds; an audit under way stops, what it
+read is kept. A network Windows counts as **public** is never remembered without your click.
+[`mh slideshow --lan`](slideshow.md) asks the same in its window (Enter: no).
+
+`mh` recognises your home by the hardware address of its router. It stays in
+`C:\Users\<you>\media-hygiene\home-network.txt`: never sent, never shown, never copied by
+[`mh push`](push.md) or [`mh backup`](backup.md). Delete the file to forget every home: the next
+private network is then the new one.
 
 ## Showing photos to visitors
 

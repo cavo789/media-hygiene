@@ -141,6 +141,15 @@ With `docker run` typed by hand, the commands of these pages hold the same two o
 `--cap-add DAC_OVERRIDE --cap-add FOWNER` too, or the tool cannot write in its cache: `mh.sh` does it
 by itself.
 
+## Who can open the page?
+
+- **The PC, and at home the devices you paired** with the code shown on the PC. They only read.
+- **Another network** (the in-laws', a hotel): nobody, until you answer *yes* on the PC, for that
+  session. `mh` knows your home by its router; that stays in a file on your PC.
+- **The internet: never.** `mh` takes no public address and opens no port on your router. Do not
+  forward one to it: the pages are made for a home network. Away from home, use your own VPN, asked
+  at each launch: [`mh --lan --vpn`](commands/home.md#seeing-your-photos-away-from-home).
+
 ## Good habits
 
 - **Start small.** Audit one subfolder, look at the report, then widen.

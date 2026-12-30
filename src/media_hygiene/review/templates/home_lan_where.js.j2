@@ -1,0 +1,29 @@
+// Which network the page opens to (0367, 0685): none, another one than home, a VPN. On another
+// one the page stays on the PC until answered here; mh then starts it again, opened, and this
+// tab reloads once the next server answers (home_follow.js.j2).
+const lanAsk = { path: "", wired: false };
+function showWhere(lan) {
+  $("#lanNone").hidden = lan.problem !== "none";
+  $("#lanPublic").hidden = lan.problem !== "public";
+  $("#lanNoVpn").hidden = lan.problem !== "vpn";
+  $("#lanOther").hidden = lan.problem !== "other";
+  const away = lan.away === "paired" ? T.lanAwayPaired : T.lanAway;
+  $("#lanWhere").textContent = lan.vpn ? T.lanVpn : away;
+  $("#lanWhere").hidden = !lan.qr || !(lan.away || lan.vpn);
+  $("#lanOpen").textContent = lan.vpn ? T.lanOpenVpn : T.lanOpen;
+  $("#lanAwayHelp").href = lan.awayHelp;
+  lanAsk.path = lan.open;
+  if (lanAsk.wired) return;
+  lanAsk.wired = true;
+  $("#lanOnce").addEventListener("click", () => openHere($("#lanAccept").checked ? "paired" : "once"));
+  $("#lanHome").addEventListener("click", () => openHere("home"));
+}
+async function openHere(how) {
+  const buttons = [$("#lanOnce"), $("#lanHome")];
+  buttons.forEach((button) => { button.disabled = true; });
+  const reply = await post(lanAsk.path, { as: how }).catch(() => null);
+  if (!reply || !reply.ok) { buttons.forEach((button) => { button.disabled = false; }); stopped(); return; }
+  presence.away = true;
+  toast(T.lanOpening, "ok");
+  waitForComeBack(false, reply.run);
+}

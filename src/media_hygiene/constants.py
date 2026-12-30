@@ -147,6 +147,10 @@ class ExitCode(IntEnum):
     )
     REMOUNT = 6  # mh stopped the home server: a photo folder came or left (0359)
     GO_HOME = 7  # a page typed in the console goes back home: mh starts it (0512)
+    # The PC's answer on a network that is not home (0685), `mh` starts the page again:
+    LAN_ONCE = 8  # opened to it for this session, the devices of home not accepted
+    LAN_PAIRED = 9  # the same, the devices paired at home accepted
+    LAN_HOME = 10  # it is home: remembered, opened now and each time
     KILLED = (
         137  # 128 + SIGKILL: Docker killed the container (out of memory), a crash too
     )

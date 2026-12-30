@@ -38,11 +38,18 @@ function global:{{ function }} {
         _{{ function }}_lan @typed
         return
     }
+    if ($rest.Count -eq 2 -and $rest -contains '{{ lan.flag }}' -and $rest -contains '{{ lan.vpn_flag }}') {
+        # `{{ function }} {{ lan.flag }} {{ lan.vpn_flag }}`: the devices of the PC's own VPN may open the page, for this launch only (0685).
+        if (-not (_{{ function }}_desktop)) { return }
+        _{{ function }}_lan_vpn @typed
+        return
+    }
     if ($rest.Count -gt 1 -and $rest[0] -in @({{ listed(lan.shows) }}) -and $rest -contains '{{ lan.flag }}') {
         # `{{ function }} slideshow {{ lan.flag }}`: the show opens to the TV and the phones of the home network (0291).
+        $before = $global:MediaHygieneLan  # a step of the page: its own opening comes back after
         if (-not (_{{ function }}_lan_open)) { return }
         $plain = @($rest | Where-Object { $_ -ne '{{ lan.flag }}' }) + $typed
-        try { {{ function }} @plain } finally { $global:MediaHygieneLan = $null }
+        try { {{ function }} @plain } finally { $global:MediaHygieneLan = $before }
         return
     }
     if ($rest.Count -eq 0) {

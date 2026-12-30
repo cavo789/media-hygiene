@@ -17,26 +17,139 @@ function global:_{{ f }}_lan {
 
 # The address on the home network and the run's secret, kept in $global:MediaHygieneLan for
 # the pages `{{ f }}` runs until the caller clears it (the home loop, or `{{ f }} slideshow {{ l.flag }}`, 0291).
-# With $soft, no address is not a failure; the page is told (`{{ l.problem }}`, 0367).
-function global:_{{ f }}_lan_open($soft) {
+# With $soft, no address is not a failure; the page is told (`{{ l.problem }}`, 0367). With $vpn, the
+# address of the PC's VPN and nothing else, for this launch only: kept nowhere (0685).
+function global:_{{ f }}_lan_open($soft, $vpn) {
     # The port checked first: a refusal is never said after the lines of a page opening (0503).
     if (-not (_{{ f }}_page_free)) { $global:LASTEXITCODE = 1; return $false }
-    $found = _{{ f }}_lan_address
+    $found = if ($vpn) { _{{ f }}_lan_vpn_address } else { _{{ f }}_lan_address }
     if (-not $found) {
-        Write-Host "{{ t.none }}"
-        if ($soft) { $global:MediaHygieneLan = @{ problem = '{{ l.problems.NONE.value }}' }; return $true }
+        $problem = '{{ l.problems.NONE.value }}'
+        if ($vpn) { $problem = '{{ l.problems.VPN.value }}'; Write-Host "{{ t.no_vpn }}" } else { Write-Host "{{ t.none }}" }
+        if ($soft) { $global:MediaHygieneLan = @{ problem = $problem }; return $true }
         $global:LASTEXITCODE = 1
         return $false
     }
+    if (-not $vpn -and -not (_{{ f }}_lan_is_home $found)) {
+        # Another network than home (0685): the page's card asks; the slideshow has none, asked here.
+        $before = $global:MediaHygieneLan
+        if ($before -and $before.away -and $before.router -and $before.router -eq $found.router) {
+            $found.away = $before.away  # opened from the card already, in this session
+        } elseif ($soft) {
+            _{{ f }}_lan_wait $found
+            return $true
+        } else {
+            if ((_{{ f }}_ask "{{ t.ask }}") -notmatch '^[yYoO]') { $global:LASTEXITCODE = 1; return $false }
+            $found.away = '{{ l.aways.NEW.value }}'
+        }
+    }
+    _{{ f }}_lan_set $found
+    return $true
+}
+
+# The page kept on this PC until its card is answered (0685): nothing is published.
+function global:_{{ f }}_lan_wait($found) {
+    Write-Host "{{ t.other }}"
+    $global:MediaHygieneLan = @{ problem = '{{ l.problems.OTHER.value }}'; asked = "$($found.router) $($found.address)" }
+}
+
+# The card's answer, the exit code of the page (0685): opened for this session, or home from now on.
+function global:_{{ f }}_lan_answer($code) {
+    $asked = "$($global:MediaHygieneLan.asked)"
+    $found = _{{ f }}_lan_address
+    if (-not $found) { Write-Host "{{ t.none }}"; $global:MediaHygieneLan = @{ problem = '{{ l.problems.NONE.value }}' }; return }
+    # The PC changed network since the question: the answer was not about this one.
+    if ($asked -ne "$($found.router) $($found.address)") { _{{ f }}_lan_wait $found; return }
+    $found.away = if ($code -eq {{ l.codes.LAN_ONCE.value }}) { '{{ l.aways.NEW.value }}' } else { '{{ l.aways.PAIRED.value }}' }
+    if ($code -eq {{ l.codes.LAN_HOME.value }}) {
+        if (_{{ f }}_lan_remember $found.router) { $found.away = '' } else { Write-Host "{{ t.not_kept }}" }
+    }
+    _{{ f }}_lan_set $found
+}
+
+# What the pages of this launch open with: the address and a secret drawn now.
+function global:_{{ f }}_lan_set($found) {
     $address = $found.address
     $bytes = New-Object byte[] {{ l.secret_bytes }}
     $random = [Security.Cryptography.RandomNumberGenerator]::Create()
     try { $random.GetBytes($bytes) } finally { $random.Dispose() }
     $secret = -join ($bytes | ForEach-Object { $_.ToString('x2') })
-    Write-Host "{{ t.opening }}"
+    if ($found.vpn) { Write-Host "{{ t.opening_vpn }}" } elseif ($found.away) { Write-Host "{{ t.opening_away }}" } else { Write-Host "{{ t.opening }}" }
     Write-Host "{{ t.firewall }}"
-    $global:MediaHygieneLan = @{ address = $address; secret = $secret; problem = $found.problem }
+    $global:MediaHygieneLan = @{ address = $address; secret = $secret; problem = $found.problem; away = $found.away; vpn = $found.vpn; router = $found.router }
+}
+
+# `{{ f }} {{ l.flag }} {{ l.vpn_flag }}`: the home page for the devices of the PC's own VPN, for this launch only (0685).
+function global:_{{ f }}_lan_vpn {
+    if (-not (_{{ f }}_lan_open $true $true)) { return }
+    try { _{{ f }}_home @args } finally { $global:MediaHygieneLan = $null }
+}
+
+# The file of the home networks: one router a line, on this PC only (0685). Never shown, never
+# mounted in a container, never copied by `{{ f }} push` or `{{ f }} backup`.
+function global:_{{ f }}_lan_file { return "{{ l.home_file }}" }
+
+# Whether the page may open by itself: on a network remembered. The first one is, unless Windows
+# counts it as public (a hotel, a cafe) or its router cannot be read: then the user says.
+function global:_{{ f }}_lan_is_home($found) {
+    if (-not $found.router) { return $false }
+    $file = _{{ f }}_lan_file
+    $known = @()
+    if (Test-Path -LiteralPath $file) {
+        # Unreadable is not empty: another network would become home.
+        try { $known = @([IO.File]::ReadAllLines($file) | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) } catch { return $false }
+    }
+    if ($known -contains $found.router) { return $true }
+    if ($known.Count -gt 0 -or $found.problem) { return $false }
+    if (-not (_{{ f }}_lan_remember $found.router)) { return $false }
+    Write-Host "{{ t.remembered }}"
     return $true
+}
+
+# A home network more, read back from the disk.
+function global:_{{ f }}_lan_remember($router) {
+    if (-not $router) { return $false }
+    $file = _{{ f }}_lan_file
+    try {
+        $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $file) -ErrorAction Stop
+        [IO.File]::AppendAllText($file, "$router`r`n")
+        return @([IO.File]::ReadAllLines($file)) -contains $router
+    } catch { return $false }
+}
+
+# What identifies a network: the hardware address of its router, asked to Windows' own table (the
+# router called once when it is not there). '' when unknown.
+function global:_{{ f }}_lan_router($index, $gateway) {
+    foreach ($try in 1, 2) {
+        foreach ($near in @(Get-NetNeighbor -InterfaceIndex $index -IPAddress $gateway -ErrorAction SilentlyContinue)) {
+            if ("$($near.State)" -in @('Unreachable', 'Incomplete')) { continue }
+            $hardware = "$($near.LinkLayerAddress)".ToUpper() -replace '[^0-9A-F]', ''
+            if ($hardware -match '^[0-9A-F]{12}$' -and $hardware -notmatch '^(0{12}|F{12})$') { return $hardware }
+        }
+        if ($try -eq 1) { $null = Test-Connection -ComputerName $gateway -Count 1 -Quiet -ErrorAction SilentlyContinue }
+    }
+    return ''
+}
+
+# Why Windows' firewall would block the phone: said here and on the page's card, or ''.
+function global:_{{ f }}_lan_problem($index) {
+    $network = Get-NetConnectionProfile -InterfaceIndex $index -ErrorAction SilentlyContinue
+    if (-not $network -or "$($network.NetworkCategory)" -ne '{{ l.public }}') { return '' }
+    Write-Host "{{ t.public }}"
+    return '{{ l.problems.PUBLIC.value }}'
+}
+
+# The address of this PC on its own VPN (0685): told by the adapter, never by the address alone, as
+# a mobile operator gives the same range. A public address is never taken.
+function global:_{{ f }}_lan_vpn_address {
+    foreach ($adapter in @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and "$($_.InterfaceDescription)" -match '{{ l.vpn_adapters }}' })) {
+        foreach ($ip in @(Get-NetIPAddress -InterfaceIndex $adapter.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue)) {
+            $text = "$($ip.IPAddress)"
+            if ($text -notmatch '{{ l.private }}' -and $text -notmatch '{{ l.vpn_private }}') { continue }
+            return @{ address = $text; problem = (_{{ f }}_lan_problem $adapter.InterfaceIndex); vpn = $true; away = ''; router = '' }
+        }
+    }
+    return $null
 }
 
 # The address of the first adapter up with a default gateway, when it is private; the
@@ -48,10 +161,8 @@ function global:_{{ f }}_lan_address {
         foreach ($ip in @($config.IPv4Address)) {
             $text = "$($ip.IPAddress)"
             if ($text -notmatch '{{ l.private }}') { continue }
-            $network = Get-NetConnectionProfile -InterfaceIndex $config.InterfaceIndex -ErrorAction SilentlyContinue
-            $problem = ''
-            if ($network -and "$($network.NetworkCategory)" -eq '{{ l.public }}') { Write-Host "{{ t.public }}"; $problem = '{{ l.problems.PUBLIC.value }}' }
-            return @{ address = $text; problem = $problem }
+            $gateway = "$(@($config.IPv4DefaultGateway)[0].NextHop)"
+            return @{ address = $text; problem = (_{{ f }}_lan_problem $config.InterfaceIndex); vpn = $false; away = ''; router = (_{{ f }}_lan_router $config.InterfaceIndex $gateway) }
         }
     }
     return $null
@@ -65,6 +176,8 @@ function global:_{{ f }}_lan_page($command) {
     $options = @()
     if ($lan.problem) { $options += '-e', "{{ l.problem }}=$($lan.problem)" }
     if (-not $lan.address) { return $options }
+    if ($lan.vpn) { $options += '-e', "{{ l.vpn }}=1" }
+    if ($lan.away) { $options += '-e', "{{ l.away }}=$($lan.away)" }
     $port = {{ script.commands.port }}
     # The home network reaches another port of the container than the PC's loopback: the page
     # tells a phone from the PC by the socket, never by a Host header a device could forge (0384).

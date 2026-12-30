@@ -44,7 +44,8 @@ def home_command(
         port: `--port`, inside the container.
 
     Raises:
-        Exit: With `STEP_EXIT_BASE + n` when step `n` was chosen on the page.
+        Exit: With `STEP_EXIT_BASE + n` when step `n` was chosen on the page; with the
+            answer's code when another network than home is opened (0685).
     """
     from media_hygiene.cli.apply_step import page_apply
     from media_hygiene.cli.home_audit import page_audit
@@ -76,6 +77,8 @@ def home_command(
     if code == ExitCode.PAGE_CLOSED:
         runtime.output.info(_("The home page's tab was closed: the home page stopped."))
         raise typer.Exit(code)  # `mh` started by the icon closes its window (0262)
+    if ExitCode.LAN_ONCE <= code <= ExitCode.LAN_HOME:  # opened there by `mh` (0685)
+        raise typer.Exit(code)
     if code < STEP_EXIT_BASE:
         runtime.output.success(_("Home page closed; your photos were not changed."))
         return

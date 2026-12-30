@@ -7,6 +7,13 @@ It draws a secret for the run (`RandomNumberGenerator`, no `Add-Type`: 0257) fro
 the page derives the pairing code and the phone's token (`review/lan.py`). Windows may
 ask whether Docker Desktop may accept connections: on a private network only. The bash
 `mh` refuses it: Docker under WSL publishes on Windows' own loopback.
+
+`mh --lan --vpn` (0685) takes the address of the PC's own VPN instead (Tailscale or
+WireGuard, told by the adapter), for that launch only: nothing is written, and without
+the option an address of Tailscale's range stays refused. The home network is
+remembered the first time by its router (`HOME_NETWORK_FILE`): on another one the page
+stays on the PC until its card, or this console for the slideshow, is answered. What
+identifies the router stays in that file: never shown, never given to the container.
 """
 
 from __future__ import annotations
@@ -14,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from media_hygiene.i18n import _
+from media_hygiene.constants import ExitCode
 from media_hygiene.paths.docker_run import Shell
 from media_hygiene.paths.locations import LAN_POINT
 from media_hygiene.review.doors import (
@@ -24,12 +31,16 @@ from media_hygiene.review.doors import (
     LAN_DOOR_VARIABLE,
 )
 from media_hygiene.review.lan import LAN_SECRET_VARIABLE
-from media_hygiene.review.lan_address import LAN_ADDRESS_VARIABLE
+from media_hygiene.review.lan_address import LAN_ADDRESS_VARIABLE, LAN_VPN_VARIABLE
 from media_hygiene.review.lan_problem import LAN_PROBLEM_VARIABLE, LanProblem
-from media_hygiene.services.launcher_phone_say import say
-from media_hygiene.services.next_command import LAUNCHER_FUNCTION
+from media_hygiene.review.lan_where import LAN_AWAY_VARIABLE, Away
+from media_hygiene.services.launcher_lan_texts import (
+    LAN_FLAG,
+    VPN_FLAG,
+    LanTexts,
+    lan_texts,
+)
 
-LAN_FLAG: Final = "--lan"
 # The commands whose page `--lan` opens to the home network: the home page (0269), the
 # slideshow (0291, `mh slideshow --lan`, or chosen on a home page opened by `mh --lan`).
 LAN_SHOWS: Final = ("slideshow",)
@@ -38,20 +49,16 @@ SECRET_BYTES: Final = 32
 LAN_FOLDER: Final = "lan"
 # The private IPv4 ranges (RFC 1918), for PowerShell's -match: a home network only.
 PRIVATE_IPV4: Final = r"^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)"
+# The range Tailscale gives (100.64.0.0/10, RFC 6598), taken on a VPN's adapter only: a
+# mobile operator gives the same range to its customers.
+VPN_IPV4: Final = r"^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\."
+# In the descriptions of their adapters (`Tailscale Tunnel`, `WireGuard Tunnel`).
+VPN_ADAPTERS: Final = "Tailscale|WireGuard"
+# `$HOME\media-hygiene\<this>`: the routers of the home networks, one a line. Out of the
+# `lan` folder, which the container sees.
+HOME_NETWORK_FILE: Final = "home-network.txt"
 # The network category Windows' firewall treats as untrusted (Get-NetConnectionProfile).
 PUBLIC_CATEGORY: Final = "Public"
-
-
-@dataclass(frozen=True, slots=True)
-class LanTexts:
-    """The messages of `mh --lan`, ready to sit inside double quotes."""
-
-    none: str  # no private address found
-    opening: str  # holds `${address}`
-    firewall: str  # Windows may ask about Docker Desktop
-    public: str  # the network is "Public" for Windows
-    windows: str  # the bash `mh`: PowerShell only
-    tip: str  # `mh` alone: a phone of the home Wi-Fi may open the page too
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +66,14 @@ class LanCommand:  # pylint: disable=too-many-instance-attributes  # one per tem
     """What the scripts need to run, or refuse, `mh --lan`."""
 
     flag: str
+    vpn_flag: str  # 0685
+    vpn: str  # the variable saying this launch is on a VPN
+    vpn_private: str  # the addresses it may have besides `private`
+    vpn_adapters: str
+    away: str  # the variable naming how another network than home is opened
+    aways: type[Away]
+    home_file: str  # the home networks remembered, on the PC
+    codes: type[ExitCode]  # the page's answers on another network
     shows: tuple[str, ...]  # `mh <command> --lan`; their page and home's published
     address: str  # the variable naming the PC's address
     secret: str  # the variable holding the run's secret
@@ -82,9 +97,16 @@ def lan_command() -> LanCommand:
     Returns:
         The variables, the patterns and the messages.
     """
-    command = f"{LAUNCHER_FUNCTION} {LAN_FLAG}"
     return LanCommand(
         flag=LAN_FLAG,
+        vpn_flag=VPN_FLAG,
+        vpn=LAN_VPN_VARIABLE,
+        vpn_private=VPN_IPV4,
+        vpn_adapters=VPN_ADAPTERS,
+        away=LAN_AWAY_VARIABLE,
+        aways=Away,
+        home_file=Shell.POWERSHELL.home_folder(HOME_NETWORK_FILE),
+        codes=ExitCode,
         shows=LAN_SHOWS,
         address=LAN_ADDRESS_VARIABLE,
         secret=LAN_SECRET_VARIABLE,
@@ -99,42 +121,5 @@ def lan_command() -> LanCommand:
         secret_bytes=SECRET_BYTES,
         private=PRIVATE_IPV4,
         public=PUBLIC_CATEGORY,
-        texts=LanTexts(
-            none=say(
-                _(
-                    "{command}: this PC has no address on a home network (Wi-Fi or "
-                    "cable to a router): the page stays on this PC."
-                ).replace("{command}", command)
-            ),
-            opening=say(
-                _(
-                    "The home page opens to the phones of the home network too, at "
-                    "{address}, until mh stops. Never the internet."
-                ),
-                "address",
-            ),
-            firewall=say(
-                _(
-                    "Windows may ask whether Docker Desktop may accept connections: "
-                    "allow it on private networks only."
-                )
-            ),
-            public=say(
-                _(
-                    "Windows counts this network as public: its firewall blocks the "
-                    "phone. On a home network, set it to private in Windows' Settings "
-                    "(Network and Internet)."
-                )
-            ),
-            tip=say(
-                _("💡 On a phone of the home Wi-Fi too: {command}").replace(
-                    "{command}", command
-                )
-            ),
-            windows=say(
-                _("{command} works in Windows PowerShell only, for now.").replace(
-                    "{command}", command
-                )
-            ),
-        ),
+        texts=lan_texts(),
     )
