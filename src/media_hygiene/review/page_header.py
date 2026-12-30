@@ -19,6 +19,7 @@ from media_hygiene.cli.safety import PAGE_CAPTURED
 from media_hygiene.constants import Locale
 from media_hygiene.docs.served import served_url
 from media_hygiene.i18n import _, active_locale
+from media_hygiene.review import page_docs as docs
 from media_hygiene.review.home_assets import ASSETS_PREFIX
 from media_hygiene.review.shell import Shell, ShellAsk, page_shell
 from media_hygiene.review.shell_folders import ShellFolders, shell_folders
@@ -30,21 +31,15 @@ if TYPE_CHECKING:
 
     from jinja2 import Environment
 
-SETTINGS_DOC: Final = Doc("commands/home/", "#every-setting", "#tous-les-réglages")
-SLIDESHOW_DOC: Final = Doc("commands/slideshow/")  # ▶ Slideshow's *how* (0660)
 # Each page's template, and the action of the catalog that opens it: its chapter; or
 # the chapter itself, for a page no action opens (the albums, a home page group, 0342).
 PAGE_STEPS: Final[Mapping[str, str | Doc]] = MappingProxyType(
     {
         "review.html.j2": "review",
-        "disk_space.html.j2": Doc(
-            "commands/home/", "#disk-space", "#place-sur-le-disque"
-        ),
-        "settings_index.html.j2": SETTINGS_DOC,
-        "settings_versions.html.j2": SETTINGS_DOC,
-        "tidy_empty.html.j2": Doc(
-            "commands/home/", "#10-minutes-of-tidying", "#10-minutes-de-rangement"
-        ),
+        "disk_space.html.j2": docs.SPACE_DOC,
+        "settings_index.html.j2": docs.SETTINGS_DOC,
+        "settings_versions.html.j2": docs.SETTINGS_DOC,
+        "tidy_empty.html.j2": docs.TIDY_DOC,
         "near_review.html.j2": "review-near",
         "pairs_review.html.j2": "review-pairs",
         "unwanted_review.html.j2": "review-junk",
@@ -58,6 +53,7 @@ PAGE_STEPS: Final[Mapping[str, str | Doc]] = MappingProxyType(
         "slideshow.html.j2": "slideshow",
         "shrink.html.j2": "shrink",
         "shrink_refused.html.j2": "shrink",
+        "away.html.j2": docs.AWAY_DOC,  # an original whose disk is away (0789)
         "history.html.j2": "history",
         "quarantine.html.j2": "undo-pick",
         "repair.html.j2": "repair",
@@ -75,6 +71,7 @@ PAGE_STEPS: Final[Mapping[str, str | Doc]] = MappingProxyType(
 SHELL_PAGES: Final[Mapping[str, bool]] = MappingProxyType(
     {
         "album.html.j2": False,
+        "away.html.j2": False,
         "disk_space.html.j2": False,
         "settings_index.html.j2": False,
         "settings_versions.html.j2": False,
@@ -172,7 +169,7 @@ def page_header(template: str) -> PageHeader:
     return PageHeader(
         doc=served_url(doc, here),
         albums=served_url(ALBUMS_DOC, here),
-        slideshow=served_url(SLIDESHOW_DOC, here),
+        slideshow=served_url(docs.SLIDESHOW_DOC, here),
         twin=served_url(doc, twin),
         twin_locale=twin,
         twin_label=_TWIN_LABELS[twin],

@@ -65,6 +65,11 @@ Every served page follows one contract, enforced by tests (rule `.claude/rules/p
 frame, shared parts, CSP nonce, script names, 400-line template cap, parity between pages of a
 kind, speed budget) — read it before adding or changing a page or a template.
 
+What comes and goes while the home page runs (0787–0791): `mh_drives.ps1.j2` (a NAS off asked each
+minute, `mh eject`, the page of another window), `services/whereabouts.py` + `review/reach.py` (a
+folder out of reach: never read a path of a NAS outside `in_time`), `review/away.py` (what the
+tile, the page and the large view say), `run_follow.js.j2` (the tab follows its server's run id).
+
 Mount points: `/data/<drive>/<path>` (folders to scan), `/config` (config.toml **only**),
 `/journal`, `/quarantine`, `/reports`, `/cache`. Never store other data under `/config`, but
 `/config/people/<name>.toml`: the face lists of each person named, linked from `config.toml`

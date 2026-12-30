@@ -102,9 +102,9 @@ function global:_{{ f }}_state($folder, $quarantine = $false) {
 
 # The state of a local folder in one word, the same for `{{ f }} folders` and for the page (0813).
 function global:_{{ f }}_known($folder, $quarantine = $false) {
-    if (Test-Path -LiteralPath $folder) { return '{{ kept.handed.states.FOUND.value }}' }
+    if (_{{ f }}_there $folder) { return '{{ kept.handed.states.FOUND.value }}' }
     $root = [IO.Path]::GetPathRoot($folder)
-    if ($quarantine -and $root -and (Test-Path -LiteralPath $root)) { return '{{ kept.handed.states.UNBORN.value }}' }
+    if ($quarantine -and $root -and (_{{ f }}_there $root)) { return '{{ kept.handed.states.UNBORN.value }}' }
     return '{{ kept.handed.states.ABSENT.value }}'
 }
 
@@ -121,7 +121,7 @@ function global:_{{ f }}_hand($nas = $null) {
         @{ path = "$folder"; state = $(if ($up) { '{{ kept.handed.states.ANSWERS.value }}' } else { '{{ kept.handed.states.SILENT.value }}' }) }
     })
     $quarantines = @(foreach ($folder in @({{ kept.quarantine }}{% for volume in script.drives %}, "{{ volume.host }}"{% endfor %})) { @{ path = "$folder"; state = (_{{ f }}_known $folder $true) } })
-    $given = @{ version = {{ kept.handed.version }}; checked = [DateTime]::UtcNow.ToString('s') + 'Z'; photos = $photos; backups = $backups; quarantines = $quarantines }
+    $given = @{ version = {{ kept.handed.version }}; checked = [DateTime]::UtcNow.ToString('s') + 'Z'; photos = $photos; backups = $backups; quarantines = $quarantines; removable = @($global:MediaHygieneRemovable | Where-Object { $_ }) }
     try {
         $null = New-Item -ItemType Directory -Force -Path "{{ kept.handed.host }}" -ErrorAction Stop
         $file = Join-Path "{{ kept.handed.host }}" '{{ kept.handed.name }}'

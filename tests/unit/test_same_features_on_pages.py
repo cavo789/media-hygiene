@@ -133,7 +133,10 @@ def test_a_video_the_browser_cannot_play_shows_its_frame_everywhere() -> None:
     """0786: the large view and the album viewer fall back to the frame on `error`."""
     viewer = (_SRC / "review/templates/pick_viewer.js.j2").read_text("utf-8")
     assert viewer.count('$("movie").addEventListener("error"') == 1
-    assert "file.preview" in viewer
+    # The frame and the line are shown by one part, a disk not plugged in too (0789).
+    assert 'sayInstead(file, $("movie").dataset.noplay' in viewer
+    away = (_SRC / "review/templates/pick_away.js.j2").read_text("utf-8")
+    assert '$("large").src = file.preview;' in away
     assert 'data-noplay="' in (_SRC / "review/templates/pick_viewer.html.j2").read_text(
         "utf-8"
     )

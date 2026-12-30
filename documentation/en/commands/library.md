@@ -621,6 +621,9 @@ search by meaning. The page keeps these tips short, in *How to write a search*.
   the home page itself: no other container starts, the index stays open for the session.
   *⌂ Back to the home page* is a plain link (the browser's Back works too). Typed alone
   (`mh library`), it still starts its own page, with the same button.
+- **A photo on a disk not plugged in**, or on a NAS that does not answer, stays found: its tile
+  or its large view says so, and it is back once the disk is
+  ([details](home.md#a-usb-stick-or-a-nas-that-comes-and-goes)).
 - Without `/reports` (or with a folder the tool cannot write to), **🗑 Put aside** says why and
   saves nothing; the search itself works.
 - The search reads the cache only: run [`audit`](audit.md) then [`tags`](tags.md) again to find

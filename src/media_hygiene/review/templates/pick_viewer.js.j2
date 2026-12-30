@@ -9,6 +9,7 @@ let swiped = false;    // the click that ends a swipe does not close the view
 {% include "pick_preload.js.j2" %}
 {% include "pick_sharp.js.j2" %}
 {% include "pick_who.js.j2" %}
+{% include "pick_away.js.j2" %}
 
 // Opened large: the file shown alone is set aside (Delete) or taken back (Backspace), the
 // save read back from the server (its label too). One save at a time: a key held repeats.
@@ -96,11 +97,8 @@ $("movie").addEventListener("error", () => {
   const file = files[current];
   if (!file || !file.video || !$("movie").getAttribute("src")) return;
   const format = (file.original.split("?")[0].split(".").pop() || "?").toUpperCase();
-  $("movie").hidden = true;
-  $("large").hidden = false;
-  $("large").src = file.preview;
-  $("movieSaid").textContent = $("movie").dataset.noplay.replace("{format}", format);
-  $("movieSaid").hidden = false;
+  sayInstead(file, $("movie").dataset.noplay.replace("{format}", format));
+  showAway(file); // its disk unplugged says more than its format (0789)
 });
 
 function open() {
@@ -132,6 +130,7 @@ function open() {
   // Opening pushes a step of the history: Back closes the view, as Esc (0666); ← → replace nothing.
   if (!$("viewer").classList.contains("open")) window.mhView.set({}, { push: true, state: { mhViewer: true } });
   $("viewer").classList.add("open");
+  showAway(file); // pick_away.js.j2: its disk not plugged in, its NAS asleep (0789)
   preloadAround();
 }
 

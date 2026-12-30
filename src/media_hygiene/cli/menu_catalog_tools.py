@@ -15,6 +15,7 @@ from media_hygiene.cli.menu_entry import (
     Step,
 )
 from media_hygiene.i18n import _
+from media_hygiene.services.eject_state import EJECT
 
 FOLDERS_DOC = Doc(
     "commands/launcher/",
@@ -175,7 +176,7 @@ def tools_areas() -> tuple[Area, ...]:
         (
             Group(
                 _("Your folders"),
-                ("folders", "folders-add", "nas-add", "folders-remove"),
+                ("folders", "folders-add", "nas-add", "folders-remove", EJECT),
                 extra="folders",
             ),
             Group(_("Update"), ("update",), extra="update"),

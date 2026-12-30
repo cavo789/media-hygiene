@@ -1,0 +1,198 @@
+{# What comes and goes while the home page runs: a NAS, a USB stick to remove, the page of another window. Included by mh.ps1.j2; services/launcher_drives_away.py. #}
+{% set f = function %}
+# A drive taken out with `{{ f }} eject` (0788): for this window, as if it were not plugged in, until
+# it has left and come back. Its state: {{ eject.states | map(attribute='value') | join(', ') }}.
+function global:_{{ f }}_out([string]$path) {
+    return [bool]($global:MediaHygieneOut -and $path -match '^[A-Za-z]:' -and $global:MediaHygieneOut.ContainsKey($path.Substring(0, 1).ToUpper()))
+}
+
+function global:_{{ f }}_there([string]$path) {
+    return ((-not (_{{ f }}_out $path)) -and (Test-Path -LiteralPath $path))
+}
+
+{% if host.step_file %}
+# What the home server answers on 127.0.0.1, in 2 s at most: its text and its run id; $null when
+# it does not answer, or when another program does (no run id in its head).
+function global:_{{ f }}_page_says([string]$path) {
+    try {
+        $request = [Net.WebRequest]::Create("http://127.0.0.1:{{ script.commands.port }}$path")
+        $request.Proxy = $null
+        $request.Timeout = {{ eject.answer_ms }}
+        $answer = $request.GetResponse()
+        try {
+            if (-not $answer.Headers['{{ eject.run_header }}']) { return $null }
+            $reader = New-Object IO.StreamReader($answer.GetResponseStream())
+            return @{ text = $reader.ReadToEnd() }
+        } finally { $answer.Close() }
+    } catch { return $null }
+}
+
+# True when the page works on the photos (its audit, its faces...), or does not say.
+function global:_{{ f }}_page_busy {
+    $said = _{{ f }}_page_says '{{ eject.path }}'
+    if (-not $said) { return $true }
+    try { return [bool]($said.text | ConvertFrom-Json).busy } catch { return $true }
+}
+
+# This user's own home page, open in another window (0790): its container id is the one this user's
+# `{{ f }}` wrote, it holds the port, its label names a console still open, and its server answers.
+# Then its tab opens on the page asked for, and True. Anything else: False, never a guess.
+function global:_{{ f }}_page_open([string]$path) {
+    $ErrorActionPreference = 'Continue'
+    $cid = Join-Path (Split-Path -Parent "{{ host.step_file }}") '{{ watch.cid }}'
+    $id = "$(Get-Content -LiteralPath $cid -TotalCount 1 -ErrorAction SilentlyContinue)".Trim()
+    if ($id -notmatch '^[0-9a-f]{12,64}$') { return $false }
+    $line = "$(docker ps --filter "id=$id" --filter "publish={{ script.commands.port }}" --format '{% raw %}{{.Labels}}{% endraw %}' 2>$null)"
+    if ($line -notmatch ('(^|,)' + [regex]::Escape('{{ guards.label }}') + '=powershell-(\d+)-(\d+)(,|$)')) { return $false }
+    $owner = [int]$Matches[2]
+    $since = $Matches[3]
+    if ($owner -eq $PID -or (_{{ f }}_started $owner) -ne $since) { return $false }
+    if (-not (_{{ f }}_page_says '{{ eject.path }}')) { return $false }
+    Start-Process "http://127.0.0.1:{{ script.commands.port }}$path"
+    Write-Host "{{ eject.texts.here }}"
+    return $true
+}
+
+# The NAS the home server started without (0787): asked on the port of SMB every {{ eject.nas_every }} s, never
+# waited for: the connection starts at one tick of the window, its answer is read at a next one,
+# given up after 2 s. A NAS mounted is not asked: falling asleep, its pages say so by themselves.
+function global:_{{ f }}_nas_missed($nas) {
+    return @(foreach ($address in @($nas.off | Where-Object { $_ } | Sort-Object -Unique)) {
+        @{ address = $address; client = $null; pending = $null; until = $null; next = [DateTime]::UtcNow.AddSeconds({{ eject.nas_every }}) }
+    })
+}
+
+# True once one of them answers: the server is started again with it.
+function global:_{{ f }}_nas_back($missed) {
+    $now = [DateTime]::UtcNow
+    $back = $false
+    foreach ($nas in @($missed)) {
+        if (-not $nas.client) {
+            if ($now -lt $nas.next) { continue }
+            $nas.next = $now.AddSeconds({{ eject.nas_every }})
+            $nas.until = $now.AddSeconds(2)
+            $nas.client = New-Object System.Net.Sockets.TcpClient
+            try { $nas.pending = $nas.client.BeginConnect($nas.address, 445, $null, $null) } catch { $nas.client.Close(); $nas.client = $null }
+            continue
+        }
+        if (-not $nas.pending.IsCompleted -and $now -lt $nas.until) { continue }
+        if ($nas.pending.IsCompleted -and $nas.client.Connected) { $back = $true }
+        $nas.client.Close()
+        $nas.client = $null
+    }
+    # The page works: not now, the next minute.
+    return ($back -and -not (_{{ f }}_page_busy))
+}
+
+# What the page shows of a drive being removed; no state: nothing left to say.
+function global:_{{ f }}_eject_say([string]$drive, [string]$state) {
+    $file = Join-Path (Split-Path -Parent "{{ host.step_file }}") '{{ eject.file }}'
+    if (-not $state) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue; return }
+    try {
+        [IO.File]::WriteAllText("$file.new", '{"drive": "' + $drive + '", "state": "' + $state + '"}')
+        Move-Item -LiteralPath "$file.new" -Destination $file -Force -ErrorAction Stop
+    } catch { }
+}
+
+# The drives taken out, looked at with the folders: gone, it may be removed; back, it is a drive
+# like the others again.
+function global:_{{ f }}_out_tick {
+    if (-not $global:MediaHygieneOut) { return }
+    foreach ($drive in @($global:MediaHygieneOut.Keys)) {
+        $gone = $global:MediaHygieneOut[$drive] -eq '{{ eject.states.GONE.value }}'
+        $there = Test-Path -LiteralPath "${drive}:\"
+        if ($there -and $gone) {
+            $global:MediaHygieneOut.Remove($drive)
+            _{{ f }}_eject_say $drive ''
+        } elseif (-not $there -and -not $gone) {
+            $global:MediaHygieneOut[$drive] = '{{ eject.states.GONE.value }}'
+            _{{ f }}_eject_say $drive '{{ eject.states.GONE.value }}'
+            Write-Host "{{ eject.texts.gone }}"
+        }
+    }
+}
+
+# Docker Desktop's VM lets go of a drive, the server that used it stopped: True once it did.
+function global:_{{ f }}_let_go([string]$drive) {
+    $ErrorActionPreference = 'Continue'
+    $letter = $drive.ToLower()
+    for ($try = 0; $try -lt {{ eject.tries }}; $try++) {
+        $null = wsl.exe -d {{ guards.distro }} sh -c "mountpoint -q /mnt/host/$letter || exit 0; umount /mnt/host/$letter" 2>$null
+        if ($LASTEXITCODE -eq 0) { return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    return $false
+}
+
+# The window of the home page, its server stopped for `eject`: the drive released, said to the page.
+function global:_{{ f }}_eject_end([string]$drive) {
+    $state = if (_{{ f }}_let_go $drive) { '{{ eject.states.RELEASED.value }}' } else { '{{ eject.states.STUCK.value }}' }
+    if (-not $global:MediaHygieneOut) { $global:MediaHygieneOut = @{} }
+    $global:MediaHygieneOut[$drive] = $state
+    _{{ f }}_eject_say $drive $state
+    if ($state -eq '{{ eject.states.RELEASED.value }}') { Write-Host "{{ eject.texts.released }}" } else { Write-Host "{{ eject.texts.stuck }}" -ForegroundColor Red }
+}
+{% endif %}
+
+# `{{ f }} eject E:` (0788): a USB stick let go by Media Hygiene, so that Windows can eject it.
+# Refused: a fixed disk, a drive holding this tool's own folders, one another command uses. mh never ejects by
+# itself: the user does, in Windows; "you can remove it" is said only once the drive has gone.
+function global:_{{ f }}_eject {
+    $ErrorActionPreference = 'Continue'
+    $drive = "$($args[0])".TrimEnd('\').TrimEnd(':').ToUpper()
+    if ($args.Count -ne 1 -or $drive -notmatch '^[A-Z]$') { Write-Host "{{ eject.texts.usage }}"; $global:LASTEXITCODE = 2; return }
+    if (-not (Test-Path -LiteralPath "${drive}:\")) { Write-Host "{{ eject.texts.absent }}"; $global:LASTEXITCODE = 1; return }
+    $volume = Get-Volume -DriveLetter $drive -ErrorAction SilentlyContinue
+    if (-not $volume -or "$($volume.DriveType)" -ne 'Removable') { Write-Host "{{ eject.texts.fixed }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+    foreach ($folder in @({{ quoted(script.tools | map(attribute='host') | list) }})) {
+        if ($folder -like "${drive}:*") { Write-Host "{{ eject.texts.tools }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+    }
+    $users = @(docker ps -q --filter "label={{ guards.drive }}.$($drive.ToLower())" 2>$null | Where-Object { $_ })
+    $docker = $LASTEXITCODE -eq 0
+    $server = ''
+{% if host.step_file %}
+    $folder = Split-Path -Parent "{{ host.step_file }}"
+    $server = "$(Get-Content -LiteralPath (Join-Path $folder '{{ watch.cid }}') -TotalCount 1 -ErrorAction SilentlyContinue)".Trim()
+{% endif %}
+    if (@($users | Where-Object { -not $server -or -not $server.StartsWith("$_") }).Count) { Write-Host "{{ eject.texts.used }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+{% if host.step_file %}
+    if ($users.Count) {
+        # The home page holds it: its own window lets it go, once nothing works on the photos.
+        $inside = [bool]$global:MediaHygieneKept
+        $now = Join-Path $folder '{{ watch.now }}'
+        $step = (Test-Path -LiteralPath $now) -or (Test-Path -LiteralPath (Join-Path $folder '{{ watch.running }}'))
+        if (($step -and -not $inside) -or (_{{ f }}_page_busy)) { Write-Host "{{ eject.texts.busy }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+        if ($inside) { $global:MediaHygieneEject = $drive; Write-Host "{{ eject.texts.leaving }}"; $global:LASTEXITCODE = 0; return }
+        Write-Host "{{ eject.texts.leaving }}"
+        if (-not (_{{ f }}_eject_asked $drive $folder)) { Write-Host "{{ eject.texts.stuck }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+    } elseif ($docker -and -not (_{{ f }}_let_go $drive)) { Write-Host "{{ eject.texts.stuck }}" -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
+{% endif %}
+    if ($global:MediaHygieneStep) { Write-Host "{{ eject.texts.released }}"; $global:LASTEXITCODE = 0; return }  # its page does not wait
+    Write-Host "{{ eject.texts.released }}"
+    $until = [DateTime]::UtcNow.AddSeconds({{ eject.gone_wait }})
+    while ((Test-Path -LiteralPath "${drive}:\") -and [DateTime]::UtcNow -lt $until) { Start-Sleep -Milliseconds 500 }
+    if (Test-Path -LiteralPath "${drive}:\") { Write-Host "{{ eject.texts.still }}"; $global:LASTEXITCODE = 1; return }
+    Write-Host "{{ eject.texts.gone }}"
+    $global:LASTEXITCODE = 0
+}
+
+{% if host.step_file %}
+# The window of the home page asked for it, by the files the page uses; True once it let go.
+function global:_{{ f }}_eject_asked([string]$drive, [string]$folder) {
+    $id = [guid]::NewGuid().ToString('N').Substring(0, 12)
+    $now = Join-Path $folder '{{ watch.now }}'
+    $said = Join-Path $folder '{{ eject.file }}'
+    Remove-Item -LiteralPath $said -Force -ErrorAction SilentlyContinue
+    try {
+        [IO.File]::WriteAllText("$now.new", '{"id": "' + $id + '", "quiet": true, "words": ["eject", "' + $drive + ':"]}')
+        Move-Item -LiteralPath "$now.new" -Destination $now -ErrorAction Stop
+    } catch { return $false }
+    $until = [DateTime]::UtcNow.AddSeconds({{ eject.asked_wait }})
+    while ([DateTime]::UtcNow -lt $until) {
+        Start-Sleep -Milliseconds 250
+        try { $state = Get-Content -LiteralPath $said -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { continue }
+        if ("$($state.drive)" -eq $drive) { return "$($state.state)" -ne '{{ eject.states.STUCK.value }}' }
+    }
+    return $false
+}
+{% endif %}

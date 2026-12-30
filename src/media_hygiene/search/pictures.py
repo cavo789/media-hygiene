@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from functools import partial
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from media_hygiene.report.preview_cache import PreviewPool
+from media_hygiene.report.preview_cache import PreviewJob, PreviewPool, kept_preview
 from media_hygiene.report.thumbnails import REVIEW_EDGE
+from media_hygiene.review.away import away_tile
 from media_hygiene.review.http import ContentType, Response
 from media_hygiene.review.originals import original_response
 from media_hygiene.review.preview_failure import say_not_shown
+from media_hygiene.review.reach import away_from, in_time
 from media_hygiene.review.respond import IMMUTABLE_S
 from media_hygiene.review.slow_log import Laps, timed_call
 from media_hygiene.review.versioned import kept_for_good
@@ -32,7 +35,9 @@ if TYPE_CHECKING:
     from concurrent.futures import Executor
     from pathlib import Path
 
+    from media_hygiene.index.descriptions import PhotoVersion
     from media_hygiene.search.picture_sources import Sources
+    from media_hygiene.services.whereabouts import AwayFolder
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,21 +88,59 @@ class Pictures:
             return Response(
                 HTTPStatus.NOT_FOUND
             )  # another version: the page lists again
+        if (folder := await away_from(photo.path)) is not None:  # 0787, 0789
+            return await self._out_of_reach(photo, edge, folder)
+        image = await self._rendered(photo.path, edge, f"{prefix}{named[0]}")
+        if image is None:
+            return Response(HTTPStatus.NOT_FOUND)
+        same = bool(tag) and await asyncio.to_thread(still_this_version, photo)
+        if same or await asyncio.to_thread(kept_for_good, photo.path):  # `?v=` (0701)
+            return Response(HTTPStatus.OK, image, ContentType.JPEG, max_age=IMMUTABLE_S)
+        return Response(HTTPStatus.OK, image, ContentType.JPEG, cacheable=True)
+
+    async def _rendered(self, photo: Path, edge: int, name: str) -> bytes | None:
+        """Render a picture in the worker pool.
+
+        Args:
+            photo: The file, in the container.
+            edge: The picture's longer side.
+            name: What the log of slow pictures calls it.
+
+        Returns:
+            The JPEG; None when it cannot be shown, or its NAS fell asleep meanwhile.
+        """
         render = PreviewPool(self.executor, self.previews).renderer(edge)
-        loop, laps = asyncio.get_running_loop(), Laps(f"{prefix}{named[0]}")
-        image, worked = await loop.run_in_executor(
-            self.executor, timed_call, render, photo.path
-        )
+        loop, laps = asyncio.get_running_loop(), Laps(name)
+        call = partial(timed_call, render, photo)
+        reading = partial(loop.run_in_executor, self.executor, call)
+        try:
+            image, worked = await in_time(photo, reading)
+        except TimeoutError:
+            return None
         laps.steps += [("queue", laps.since() - worked), ("render", worked)]
         laps.said()
         if image is None:
-            await say_not_shown(photo.path)
-            return Response(HTTPStatus.NOT_FOUND)
-        if tag and (await asyncio.to_thread(still_this_version, photo)) is True:
-            return Response(HTTPStatus.OK, image, ContentType.JPEG, max_age=IMMUTABLE_S)
-        if await asyncio.to_thread(kept_for_good, photo.path):  # `?v=` (0701)
-            return Response(HTTPStatus.OK, image, ContentType.JPEG, max_age=IMMUTABLE_S)
-        return Response(HTTPStatus.OK, image, ContentType.JPEG, cacheable=True)
+            await say_not_shown(photo)
+        return image
+
+    async def _out_of_reach(
+        self, photo: PhotoVersion, edge: int, folder: AwayFolder
+    ) -> Response:
+        """The preview kept of a file that cannot be read now, else a drawing.
+
+        Args:
+            photo: The file and its version, as the index knows it.
+            edge: The picture's longer side.
+            folder: Its folder, not plugged in or silent.
+
+        Returns:
+            The picture, never kept by the browser: the folder may come back.
+        """
+        job = PreviewJob(photo.path, edge, self.previews)
+        image = await asyncio.to_thread(kept_preview, job, photo.size, photo.mtime_ns)
+        if image is None:
+            return away_tile(folder)
+        return Response(HTTPStatus.OK, image, ContentType.JPEG)
 
     def source(self, key: str) -> Path | None:
         """The file a key names: an original, a video.

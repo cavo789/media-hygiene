@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 from media_hygiene.errors import MountError
 from media_hygiene.i18n import _
 from media_hygiene.paths.mount_kind import MountKind
-from media_hygiene.report.preview_cache import PreviewPool, trim_previews
+from media_hygiene.report.preview_cache import PreviewPool
+from media_hygiene.report.preview_trim import trim_previews
 from media_hygiene.report.writer import ReportWriter
 from media_hygiene.services.writable import writable_tip
 

@@ -31,6 +31,7 @@ class ContentType(StrEnum):
     PNG = "image/png"
     GIF = "image/gif"
     WEBP = "image/webp"
+    SVG = "image/svg+xml"  # drawn by the server: a file that cannot be read (0789)
     BINARY = "application/octet-stream"  # a file the browser cannot show: downloaded
     TEXT = "text/plain; charset=utf-8"
     JAVASCRIPT = "text/javascript; charset=utf-8"

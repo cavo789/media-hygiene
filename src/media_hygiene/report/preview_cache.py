@@ -40,9 +40,6 @@ _DEGREES_VERSION: Final = "1d"
 _NAME_LENGTH: Final = 32
 _SUFFIX: Final = ".jpg"
 _PARTIAL: Final = ".part"
-# Beyond the bound (`[cache] previews_max_gb`), the previews used least recently go,
-# down to this share of it (so that the next report does not trim again).
-_TRIMMED_SHARE: Final = 0.8
 # An empty preview (no picture) is believed this long, then the picture is tried again.
 FAILED_RETRY_S: Final = 24 * 3600
 # But not at once: a page asks a failed picture again after a moment (0313).
@@ -117,15 +114,49 @@ def cached_preview(job: PreviewJob, *, doubting: bool = False) -> bytes | None:
             return kept
         age = time.time() - target.stat().st_mtime
         if doubting and age < FAILED_DOUBT_S:  # once more; the marker keeps its time
-            image = jpeg_preview(job.source, job.edge)
-            if image:
-                keep_preview(target, image)
-            return image
+            return _rendered(job, target, again=True)
         if age < FAILED_RETRY_S:
             return None  # empty: this version could not be shown lately
+    return _rendered(job, target)
+
+
+def _rendered(job: PreviewJob, target: Path, *, again: bool = False) -> bytes | None:
+    """Render a preview, and keep it, or keep the marker of a failure.
+
+    Args:
+        job: The picture, the size and the cache folder.
+        target: Where it is kept.
+        again: It failed a moment ago: its marker keeps its time.
+
+    Returns:
+        The JPEG bytes, or None when the picture cannot be decoded.
+    """
     image = jpeg_preview(job.source, job.edge)
-    keep_preview(target, image or b"")
+    # Unplugged meanwhile: no failure to remember.
+    if image or (not again and job.source.exists()):
+        keep_preview(target, image or b"")
     return image
+
+
+def kept_preview(job: PreviewJob, size: int, mtime_ns: int) -> bytes | None:
+    """The preview already kept of a version of a file, the file itself not read.
+
+    For a file out of reach: its disk not plugged in, its NAS asleep (0787, 0789).
+
+    Args:
+        job: The picture, the size and the cache folder.
+        size: The file's size, as the index knows it.
+        mtime_ns: Its modification time, as the index knows it.
+
+    Returns:
+        The JPEG bytes, or None when none was kept.
+    """
+    if job.folder is None:
+        return None
+    try:
+        return (job.folder / preview_key(job, size, mtime_ns)).read_bytes() or None
+    except OSError:
+        return None
 
 
 def preview_key(job: PreviewJob, size: int, mtime_ns: int) -> str:
@@ -160,37 +191,3 @@ def keep_preview(target: Path, image: bytes) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         partial_file.write_bytes(image)
         partial_file.replace(target)
-
-
-def trim_previews(folder: Path | None, budget: int) -> int:
-    """Keep the cache folder within its bound, the previews used least recently first.
-
-    Args:
-        folder: The cache folder of previews, or None.
-        budget: The bound, in bytes.
-
-    Returns:
-        How many previews were removed.
-    """
-    if folder is None:
-        return 0
-    try:
-        kept = [
-            (stat.st_mtime_ns, stat.st_size, path)
-            for path in folder.iterdir()
-            if path.is_file() and (stat := path.stat())
-        ]
-    except OSError:
-        return 0
-    total = sum(size for _used, size, _path in kept)
-    if total <= budget:
-        return 0
-    removed = 0
-    for _used, size, path in sorted(kept):
-        if total <= budget * _TRIMMED_SHARE:
-            break
-        with contextlib.suppress(OSError):
-            path.unlink()
-            total -= size
-            removed += 1
-    return removed

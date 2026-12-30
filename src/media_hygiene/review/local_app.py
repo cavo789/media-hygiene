@@ -8,15 +8,18 @@ from __future__ import annotations
 import asyncio
 from abc import ABC, abstractmethod
 from concurrent.futures import BrokenExecutor
+from functools import partial
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.errors import MediaHygieneError
 from media_hygiene.i18n import _
 from media_hygiene.i18n.live import Page, page_of
+from media_hygiene.review.away import away_tile
 from media_hygiene.review.connection import serve_connection
 from media_hygiene.review.http import ContentType, Response, is_local
 from media_hygiene.review.preview_failure import say_not_shown
+from media_hygiene.review.reach import away_from, in_time
 from media_hygiene.review.respond import IMMUTABLE_S
 from media_hygiene.review.serving import json_response
 from media_hygiene.review.versioned import kept_for_good
@@ -97,7 +100,9 @@ def page_or_state(path: str, page: Page, state: Callable[[], BaseModel]) -> Resp
 
 
 async def jpeg_response(
-    executor: Executor, render: Callable[[Path], bytes | None], source: Path
+    executor: Executor,
+    render: Callable[[Path], bytes | None],
+    source: Path,
 ) -> Response:
     """Render a preview in the worker pool.
 
@@ -111,9 +116,15 @@ async def jpeg_response(
         (`versioned`), else cached for this run; 404 when it cannot be made,
         503 once the pool is broken.
     """
+    if (folder := await away_from(source)) is not None:
+        return away_tile(folder)  # drawn, saying why (0789)
     loop = asyncio.get_running_loop()
     try:
-        image = await loop.run_in_executor(executor, render, source)
+        image = await in_time(
+            source, partial(loop.run_in_executor, executor, render, source)
+        )
+    except TimeoutError:  # the NAS fell asleep: the page asks again, and is told
+        return Response(HTTPStatus.NOT_FOUND)
     except BrokenExecutor as exc:  # a worker process died: every picture fails (0313)
         why = f"{type(exc).__name__}: {exc} (every picture, until mh starts again)"
         await say_not_shown(source, why)

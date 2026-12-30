@@ -9,12 +9,14 @@ streamed from the disk, never read whole.
 from __future__ import annotations
 
 import asyncio
+from functools import partial
 from http import HTTPStatus
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.http import ContentType, FilePart, Response
 from media_hygiene.review.nonce import REVIEW_POLICY
+from media_hygiene.review.reach import away_from, in_time
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -87,8 +89,10 @@ async def streamed(
         200 (whole) or 206 (a part), sent in chunks; 416 for a part beyond the end;
         404 for a vanished file.
     """
+    if await away_from(source) is not None:
+        return Response(HTTPStatus.NOT_FOUND)  # the page asks why (`away`)
     try:
-        size = (await asyncio.to_thread(source.stat)).st_size
+        size = (await in_time(source, partial(asyncio.to_thread, source.stat))).st_size
     except OSError:
         return Response(HTTPStatus.NOT_FOUND)
     status, start, length = asked_part(request.headers.get("range", ""), size)

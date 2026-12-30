@@ -20,6 +20,8 @@ function global:_{{ f }}_nas_up([string]$address) {
 
 # The kept user name and password of a share, else asked (`-Fresh`: always asked).
 function global:_{{ f }}_nas_credential([string]$unc, [string]$file, [switch]$Fresh) {
+    # Proven a moment ago in this window: a server started again by itself asks nothing (0787).
+    if (-not $Fresh -and $global:MediaHygieneNas -and $global:MediaHygieneNas[$unc]) { return $global:MediaHygieneNas[$unc] }
     $kept = _{{ f }}_nas_file $file
     if (-not $Fresh -and (Test-Path -LiteralPath $kept)) {
         try { return Import-Clixml -LiteralPath $kept } catch { }
@@ -29,10 +31,14 @@ function global:_{{ f }}_nas_credential([string]$unc, [string]$file, [switch]$Fr
     return New-Object System.Management.Automation.PSCredential($user, $secure)
 }
 
-# A volume of the share, read-only, proven readable; its name, or '' when the NAS does not
-# answer, refuses the password or offers an older SMB (each said in one line).
+# True when that password needs nobody: kept, or typed in this window.
+function global:_{{ f }}_nas_known([string]$unc, [string]$file) {
+    return [bool](($global:MediaHygieneNas -and $global:MediaHygieneNas[$unc]) -or (Test-Path -LiteralPath (_{{ f }}_nas_file $file)))
+}
+
+# A volume of the share, read-only, proven readable; its name, or '' when the NAS refuses the
+# password or offers an older SMB (each said in one line).
 function global:_{{ f }}_nas_volume([string]$unc, [string]$address, [string]$share, $credential) {
-    if (-not (_{{ f }}_nas_up $address)) { Write-Host "{{ nas.off }}"; return '' }
     $secret = $credential.GetNetworkCredential().Password
     if ($secret -match '[,"]') { Write-Host "{{ nas.unsafe }}"; return '' }
     $ip = $address
@@ -47,13 +53,23 @@ function global:_{{ f }}_nas_volume([string]$unc, [string]$address, [string]$sha
     return ''
 }
 
-# The NAS backups of one command: their -v and --backup options, the volumes to remove.
+# The NAS backups of one command: their -v and --backup options, the volumes to remove; the NAS
+# off (`off`) that the home page takes back once they answer. No password asked for a NAS off.
 function global:_{{ f }}_nas_mount([string]$command) {
-    $made = @{ mounts = @(); backups = @(); volumes = @(); shares = @() }
+    $made = @{ mounts = @(); backups = @(); volumes = @(); shares = @(); off = @() }
 {% for share in script.nas %}
     $unc = '{{ share.unc }}'
-    $volume = _{{ f }}_nas_volume $unc '{{ share.host }}' '{{ share.share }}' (_{{ f }}_nas_credential $unc '{{ share.credential }}')
+    $volume = ''
+    if (_{{ f }}_nas_up '{{ share.host }}') {
+        $credential = _{{ f }}_nas_credential $unc '{{ share.credential }}'
+        $volume = _{{ f }}_nas_volume $unc '{{ share.host }}' '{{ share.share }}' $credential
+    } elseif ($global:MediaHygieneDetach -and (_{{ f }}_nas_known $unc '{{ share.credential }}')) {
+        Write-Host "{{ nas.later }}"
+        $made.off += '{{ share.host }}'
+    } else { Write-Host "{{ nas.off }}" }
     if ($volume) {
+        if (-not $global:MediaHygieneNas) { $global:MediaHygieneNas = @{} }
+        $global:MediaHygieneNas[$unc] = $credential
         $made.mounts += '-v', "${volume}:{{ share.point.as_posix() }}:ro"
         $made.volumes += $volume
         $made.shares += $unc
@@ -72,6 +88,7 @@ function global:_{{ f }}_nas_release($volumes) {
 # volume read once, kept when the user agrees. True when the share can be read.
 function global:_{{ f }}_nas_add([string]$unc) {
     $parts = $unc.TrimStart('\').Split('\')
+    if (-not (_{{ f }}_nas_up $parts[0])) { Write-Host "{{ nas.off }}"; return $false }
     $credential = _{{ f }}_nas_credential $unc '' -Fresh
     $volume = _{{ f }}_nas_volume $unc $parts[0] $parts[1] $credential
     if (-not $volume) { return $false }

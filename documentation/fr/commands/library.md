@@ -668,6 +668,9 @@ recherche*.
   servie par la page d'accueil elle-même : aucun autre conteneur ne démarre, l'index reste ouvert
   pour la session. *⌂ Retour à l'accueil* est un simple lien (le bouton Précédent du navigateur
   marche aussi). Tapée seule (`mh library`), elle démarre toujours sa propre page, avec le même bouton.
+- **Une photo sur un disque pas branché**, ou sur un NAS qui ne répond pas, reste trouvée : sa
+  vignette ou sa grande vue le dit, et elle est de retour avec le disque
+  ([détails](home.md#une-clé-usb-ou-un-nas-qui-va-et-vient)).
 - Sans `/reports` (ou avec un dossier où l'outil ne peut pas écrire), **🗑 Mettre de côté** dit
   pourquoi et n'enregistre rien ; la recherche elle-même fonctionne.
 - La recherche ne lit que le cache : relancez [`audit`](audit.md) puis [`tags`](tags.md) pour

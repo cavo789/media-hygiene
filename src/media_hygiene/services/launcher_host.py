@@ -23,6 +23,7 @@ from media_hygiene.i18n import _
 from media_hygiene.paths.docker_run import Shell
 from media_hygiene.paths.mount_kind import MountKind
 from media_hygiene.review.home_fields import STEP_FILE_NAME
+from media_hygiene.services.eject_state import EJECT
 from media_hygiene.services.launcher_menu import shell_safe, with_variable
 from media_hygiene.services.next_command import (
     LAUNCHER_FUNCTION,
@@ -44,16 +45,15 @@ PHONE_FLAG: Final = "--phone"
 # To a NAS and back: Windows copies, the bash `mh` refuses (0264, 0436).
 PUSH: Final = "push"
 PULL: Final = "pull"
-HOST_COMMANDS: Final = (OPEN, SHORTCUT, EXPLORER, FOLDERS, UPDATE, PUSH, PULL)
-WINDOWS_ONLY: Final = (SHORTCUT, EXPLORER)
+HOST_COMMANDS: Final = (OPEN, SHORTCUT, EXPLORER, FOLDERS, UPDATE, PUSH, PULL, EJECT)
+WINDOWS_ONLY: Final = (SHORTCUT, EXPLORER, EJECT)
 # The name of the shortcut and of the right-click entry.
 LABEL: Final = "Media Hygiene"
 # HKCU: the user's own key, no administrator needed.
 EXPLORER_KEY: Final = r"HKCU:\Software\Classes\Directory\shell\MediaHygiene"
 # The same entry on the background of an open folder, where `%V` is that folder (0188).
 BACKGROUND_KEY: Final = EXPLORER_KEY.replace(r"\shell", r"\Background\shell")
-# Explorer puts the folder after a `#`: a comment for PowerShell, so that no character
-# of its name (an apostrophe) breaks the command; `mh` reads it from the command line.
+# Explorer puts the folder after a `#`, a comment: no character of its name breaks it.
 FROM_EXPLORER: Final = "--from-explorer"
 # The icon of both (0194): `mh` copies it next to `mh.ps1` with `docker cp`.
 ICON_NAME: Final = "media-hygiene.ico"

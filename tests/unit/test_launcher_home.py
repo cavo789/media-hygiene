@@ -660,8 +660,9 @@ def test_powershell_watches_the_server_in_the_background(tmp_path: Path) -> None
     assert "Start-Process -FilePath docker -ArgumentList 'wait', $id" in watch
     assert "while (-not $waiter.HasExited) {" in watch
     assert "Start-Sleep -Milliseconds 250" in watch
-    # wait, stop on a folder plugged in or removed (0359), on Ctrl+C: never per poll
-    assert watch.count("docker ") == 3
+    # wait, stop on a folder plugged in or removed (0359), on a drive to let go (0788),
+    # on Ctrl+C: never per poll
+    assert watch.count("docker ") == 4
     assert "if (-not $ended) { $null = docker stop $id" in watch
     assert "[IO.File]::WriteAllText($done," in watch  # no byte order mark
     assert "if ($detach) { $tty = @('-d', '--cidfile', $detach) }" in text
@@ -766,7 +767,7 @@ def test_powershell_follows_the_folders_during_the_session(tmp_path: Path) -> No
     code = int(ExitCode.REMOUNT)
     assert "if ($global:MediaHygieneDetach) { Write-Host" in text
     assert "not plugged in, shown once it is" in text
-    assert "(Test-Path -LiteralPath \"E:\\Photos\")) { '-v';" in text
+    assert "(_mh_there \"E:\\Photos\")) { '-v';" in text
     assert "(_mh_present) -ne $seen" in text
     assert f"if ($moved) {{ $global:LASTEXITCODE = {code}; return }}" in text
     assert text.index(f"if ($status -eq {code}) {{") < text.index("$crashed = Get-Date")

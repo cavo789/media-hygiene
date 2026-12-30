@@ -1,12 +1,21 @@
 {# The script of home.html.j2 telling the server a tab still shows it, and the acts of its buttons. #}
 // ---- Presence: a tab still shows the page; leaving, it says so (0261) ----------
-// A beat that finds nobody (the window of mh closed, Ctrl+C) shows the stop within ALIVE_MS,
-// and at once when the tab is shown again (a hidden tab's timers run once a minute), never
-// while a step runs: the server is gone on purpose then (0284).
+// A beat that finds nobody (the window of mh closed, Ctrl+C) shows the stop within ALIVE_MS
+// and 5 s, or 5 s after the tab is shown again (a hidden tab's timers run once a minute), never
+// while a step runs: the server is gone on purpose then (0284). Another run answers, a disk
+// plugged in or removed: the page reloads (0791).
+{% include "run_follow.js.j2" %}
 const presence = { away: false };
 function wirePresence() {
+  const follower = mhRunFollower({
+    ask: window.fetch.bind(window),
+    quiet: () => presence.away,
+    gone: stopped,
+    back: () => $("#stoppedDlg").close(),
+  });
   const alive = (leaving) => fetch(P.alive, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leaving: leaving }) })
-    .catch(() => { if (!leaving && !presence.away) stopped(); });
+    .then((response) => { if (!leaving) follower.seen(response); })
+    .catch(() => { if (!leaving) follower.lost(); });
   window.addEventListener("pageshow", () => alive(false));
   window.addEventListener("pagehide", () => alive(true));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") alive(false); });

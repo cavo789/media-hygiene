@@ -2755,6 +2755,12 @@ msgid ""
 "127.0.0.1."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Docker Desktop still holds {drive}: quit Docker Desktop, then eject the "
+"drive in Windows. Do not pull it out before."
+msgstr ""
+
 msgid ""
 "Docker is not started: start it (Docker Desktop, or the docker service), "
 "then type the command again."
@@ -5203,6 +5209,9 @@ msgstr ""
 msgid "Media Hygiene is stopped"
 msgstr ""
 
+msgid "Media Hygiene lets go of it; then you eject it in Windows."
+msgstr ""
+
 msgid "Media Hygiene on this phone"
 msgstr ""
 
@@ -5510,6 +5519,9 @@ msgid "NAME"
 msgstr ""
 
 msgid "NAMES/IGNORED"
+msgstr ""
+
+msgid "NAS not reachable"
 msgstr ""
 
 msgid "NUMBER"
@@ -6539,6 +6551,9 @@ msgstr ""
 msgid "Not opened by mh? Type the command yourself; this page is closed."
 msgstr ""
 
+msgid "Not plugged in"
+msgstr ""
+
 msgid "Not readable"
 msgstr ""
 
@@ -6621,6 +6636,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Not undone: {error}"
+msgstr ""
+
+msgid "Not within reach now"
 msgstr ""
 
 #, python-brace-format
@@ -7868,6 +7886,9 @@ msgstr ""
 msgid "Plug it in over USB: only the new ones are copied, nothing is erased."
 msgstr ""
 
+msgid "Plug it in: the home page takes it back by itself, in a few seconds."
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Plug {drive} in and keep one of its photo folders in mh ('mh folders "
@@ -8333,10 +8354,17 @@ msgstr ""
 msgid "Remove Media Hygiene from the right-click"
 msgstr ""
 
+msgid "Remove a USB stick"
+msgstr ""
+
 msgid "Remove a folder"
 msgstr ""
 
 msgid "Remove from the favourites"
+msgstr ""
+
+#, python-brace-format
+msgid "Remove the USB stick ({drive}:)"
 msgstr ""
 
 msgid "Remove the ticked entries (a copy is kept first):"
@@ -10701,6 +10729,12 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"The home page is working on your photos (a step, an audit): wait for its "
+"end, or stop it, before removing {drive}:"
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "The home page opens to the devices of your VPN, at {address}, for this "
 "launch only. Never forward a port of your router to mh."
 msgstr ""
@@ -10709,6 +10743,10 @@ msgstr ""
 msgid ""
 "The home page opens to the phones of the home network too, at {address}, "
 "until mh stops. Never the internet."
+msgstr ""
+
+#, python-brace-format
+msgid "The home page starts again without {drive}:"
 msgstr ""
 
 msgid ""
@@ -10815,6 +10853,9 @@ msgstr ""
 msgid ""
 "The layouts of {path} that differ from the sort convention (year/year-"
 "month/event):"
+msgstr ""
+
+msgid "The letter of its drive"
 msgstr ""
 
 msgid "The link"
@@ -12678,6 +12719,11 @@ msgstr ""
 msgid "Waiting: the drafts are encoded one at a time."
 msgstr ""
 
+msgid ""
+"Wake the NAS up, or switch it on: the home page takes it back by itself, "
+"within about a minute."
+msgstr ""
+
 msgid "Walk"
 msgstr ""
 
@@ -12962,6 +13008,10 @@ msgid ""
 "Windows counts this network as public: its firewall blocks the phone. On "
 "a home network, set it to private in Windows' Settings (Network and "
 "Internet)."
+msgstr ""
+
+#, python-brace-format
+msgid "Windows let go of {drive}: you can remove it."
 msgstr ""
 
 msgid "Windows lets you choose the folder; mh keeps it for every command."
@@ -13312,6 +13362,9 @@ msgstr ""
 msgid "Your favourites"
 msgstr ""
 
+msgid "Your file was not touched: only its folder is out of reach."
+msgstr ""
+
 msgid "Your folders"
 msgstr ""
 
@@ -13326,6 +13379,9 @@ msgid "Your folders, the latest first"
 msgstr ""
 
 msgid "Your folders, the update, Windows and the advanced settings."
+msgstr ""
+
+msgid "Your home page is already open: this page opens there, in your browser."
 msgstr ""
 
 msgid ""
@@ -13992,6 +14048,9 @@ msgstr ""
 msgid "edit the yellow cells and save; nothing moves until 'sort'."
 msgstr ""
 
+msgid "eject usb stick drive remove unplug"
+msgstr ""
+
 #, python-brace-format
 msgid "elapsed {time}"
 msgstr ""
@@ -14512,6 +14571,9 @@ msgid ""
 msgstr ""
 
 msgid "mh backup never ran."
+msgstr ""
+
+msgid "mh eject <drive>: releases a USB stick, for example E:"
 msgstr ""
 
 msgid "mh forgets it; its photos do not move."
@@ -17413,7 +17475,21 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{drive}: holds folders of Media Hygiene itself: close its page and its "
+"windows, then eject the drive in Windows."
+msgstr ""
+
+#, python-brace-format
+msgid "{drive}: is a fixed disk, not a USB stick: mh does not release it."
+msgstr ""
+
+#, python-brace-format
 msgid "{drive}: is a removable drive: shared with Docker Desktop."
+msgstr ""
+
+#, python-brace-format
+msgid "{drive}: is not plugged in: nothing to release."
 msgstr ""
 
 #, python-brace-format
@@ -17422,6 +17498,29 @@ msgid ""
 "the command again (↑ then Enter). Before ejecting the drive: sudo umount "
 "/mnt/{letter}; if Windows still says it is in use, wsl --shutdown in "
 "PowerShell (it stops Docker Desktop too)."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{drive}: is released. Eject it now in Windows (the USB icon near the "
+"clock); this page then says that you can remove it."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{drive}: is released. Now eject it in Windows (the USB icon near the "
+"clock, or a right-click on it in the Explorer), and wait for mh to say "
+"that you can remove it."
+msgstr ""
+
+#, python-brace-format
+msgid "{drive}: is still there: remove it only once Windows says that it is safe."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{drive}: is used by an mh command in another window: wait for its end, "
+"then try again."
 msgstr ""
 
 #, python-brace-format
@@ -17623,6 +17722,10 @@ msgid "{folder} is not one of your folders: mh folders lists them."
 msgstr ""
 
 #, python-brace-format
+msgid "{folder} is not plugged in."
+msgstr ""
+
+#, python-brace-format
 msgid "{folder} is not plugged in: its part of the backup is left as it is."
 msgstr ""
 
@@ -17684,6 +17787,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{folder}: not plugged in, shown once it is."
+msgstr ""
+
+#, python-brace-format
+msgid "{folder}: the NAS does not answer (asleep, or powered off?)."
 msgstr ""
 
 #, python-brace-format
@@ -18723,6 +18830,12 @@ msgid ""
 "{share} could not be read by Docker: an older SMB? On a Synology: Control"
 " Panel, File Services, SMB, Advanced Settings, Maximum SMB protocol: "
 "SMB3."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{share} does not answer (the NAS is off?): the home page starts without "
+"it, and takes it back within a minute or so once it answers."
 msgstr ""
 
 #, python-brace-format

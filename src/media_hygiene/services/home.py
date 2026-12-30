@@ -19,6 +19,7 @@ from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.home_app import FAVOURITES_PATH, HomeApp
 from media_hygiene.review.home_assets import ASSETS_PREFIX
 from media_hygiene.review.home_audit_api import AUDIT_PATH
+from media_hygiene.review.home_eject_api import EJECT_PATH
 from media_hygiene.review.home_more_api import MORE_PATHS
 from media_hygiene.review.home_tags_api import INLINE_PATH, RUN_NAMES, TAGS_RUN
 from media_hygiene.review.home_texts import home_texts
@@ -88,6 +89,7 @@ def home_page(
             "importChain": IMPORT_CHAIN_PATH,  # where it is (0604)
             **{name: path if path in runs else "" for name, path in RUN_NAMES.items()},
             "alive": PRESENCE_PATH,
+            "eject": EJECT_PATH,  # the USB sticks to remove (0788)
             "stop": STOP_PATH,
             "assets": ASSETS_PREFIX,
             "lan": LAN_PATH,
@@ -135,6 +137,7 @@ def serve_home(runtime: Runtime, sources: HomeSources, port: int) -> int:
         config_file=runtime.locations.config_file,
         samples=sources.samples,
         safety=sources.safety,
+        cache_dir=runtime.locations.cache_dir,
         chain=ChainDoor(
             chain_file(runtime),
             runtime.locations.reports_dir,

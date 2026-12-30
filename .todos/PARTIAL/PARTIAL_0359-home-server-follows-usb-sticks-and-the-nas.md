@@ -86,3 +86,8 @@ to close one (the port guard of 0250).
   (`mh_drives.sh.j2`), so the bash follow-up works on native Linux only.
 - The Windows run: `.\mh-measure.ps1 -Only 37 -Count 1 -Image media-hygiene` after
   `mh update` with the image of branch `iterate/2026-10-29`. **Reason:** Windows only.
+
+### Since (2026-12-31)
+- The code items above are done by 0787 (NAS), 0788 (eject), 0789 (not plugged in), 0790
+  (another window) and 0791 (the tab reloads). A NAS mounted then asleep does not start the
+  server again: its pages say so. Left: the Windows run (steps 37 and 54 of `mh-measure.ps1`).

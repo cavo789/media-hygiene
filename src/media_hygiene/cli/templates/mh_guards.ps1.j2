@@ -93,6 +93,7 @@ function global:_{{ function }}_removable([string[]]$folders) {
     $ErrorActionPreference = 'Continue'
     $shared = @{ mounted = @(); labels = @() }
     $drives = @($folders | Where-Object { "$_" -match '^[A-Za-z]:' } | ForEach-Object { "$_".Substring(0, 1).ToUpper() } | Where-Object { $_ -ne 'C' } | Sort-Object -Unique)
+    $global:MediaHygieneRemovable = @()  # the USB sticks, for the page's button (0788)
     foreach ($drive in $drives) {
         $volume = Get-Volume -DriveLetter $drive -ErrorAction SilentlyContinue
         if (-not $volume -or "$($volume.DriveType)" -ne 'Removable') { continue }
@@ -104,6 +105,7 @@ function global:_{{ function }}_removable([string[]]$folders) {
             return $null
         }
         if ($LASTEXITCODE -eq 0) { $shared.mounted += $letter }
+        $global:MediaHygieneRemovable += $drive
         $shared.labels += '--label', "{{ guards.drive }}.$letter=1"
         Write-Host "{{ guards.texts.shared }}"
     }

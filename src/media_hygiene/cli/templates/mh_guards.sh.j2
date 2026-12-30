@@ -30,6 +30,26 @@ _{{ function }}_page_free() {
     return 0
 }
 
+{% if host.step_file %}
+# This user's own home page, open in another terminal (0790): its container id is the one this
+# user's `{{ function }}` wrote, it holds the port, its label names a shell still open. Then its tab opens on
+# the page asked for; anything else fails, never a guess.
+_{{ function }}_page_open() {
+    local cid id line opener pattern='(^|,){{ guards.label | replace(".", "[.]") }}=bash-([0-9]+)-([0-9]+)(,|$)'
+    cid="$(dirname "{{ host.step_file }}")/{{ watch.cid }}"
+    if [[ ! -r "$cid" ]]; then return 1; fi
+    id="$(<"$cid")"
+    if [[ ! "$id" =~ ^[0-9a-f]{12,64}$ ]]; then return 1; fi
+    line="$(docker ps --filter "id=$id" --filter "publish={{ script.commands.port }}" --format '{% raw %}{{.Labels}}{% endraw %}' 2>/dev/null)"
+    if [[ ! "$line" =~ $pattern ]]; then return 1; fi
+    if [[ "${BASH_REMATCH[2]}" == "$$" || "$(_{{ function }}_started "${BASH_REMATCH[2]}")" != "${BASH_REMATCH[3]}" ]]; then return 1; fi
+    opener="$(_{{ function }}_opener)"
+    if [[ -z "$opener" ]]; then return 1; fi
+    "$opener" "http://127.0.0.1:{{ script.commands.port }}$1" >/dev/null 2>&1  # explorer.exe answers 1
+    printf '%s\n' "{{ eject.texts.here }}" >&2
+}
+
+{% endif %}
 # Docker refused to bind the port of the pages (0543): a program listening on it (another
 # local server) is named, never Docker's raw "address already in use" (0253). ss tells the program of a
 # socket of this user only; without ss, or for another user's, Docker says it. Linux

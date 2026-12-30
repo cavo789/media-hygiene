@@ -93,6 +93,10 @@ mh audit
   onglet ; *Appliquer maintenant* lance d'abord `mh clean --decisions`, avec sa question. Ctrl+C ou
   l'onglet fermé rendent l'invite, comme avant. Avec un simple `docker run`, aucun `mh` n'attend
   derrière la page : elle dit quoi taper à la place.
+- **Une seule page d'accueil suffit** : une page tapée dans une autre fenêtre (`mh library`) alors
+  que votre page d'accueil est ouverte s'y ouvre, dans un nouvel onglet du navigateur, quand la
+  page d'accueil la sert sans autre option. `mh` vérifie que cette page d'accueil est bien la
+  sienne, pas un autre programme sur le même port.
 - **Le moins de droits possible pour le conteneur** : aucun privilège Linux ni moyen d'en gagner
   (`--cap-drop ALL --security-opt no-new-privileges`), un plafond de processus (`--pids-limit`),
   et **aucun réseau** (`--network none`) pour les commandes qui ne servent pas de page et
@@ -128,6 +132,7 @@ Docker. Le `--help` de l'image ne les liste donc pas ; cette page et le menu de 
 | `mh shortcut` | Windows : pose une icône *Media Hygiene* sur votre Bureau et dans le menu Démarrer. Un double-clic ouvre la page d'accueil dans votre navigateur et une fenêtre PowerShell, réduite dans la barre des tâches : gardez-la ouverte (la fermer arrête Media Hygiene, et la page le dit dans les 10 secondes) ; chaque étape choisie sur la page s'y lance. Relancée, elle réécrit les deux ; un raccourci fait par un `mh` plus ancien est réécrit réduit au prochain chargement de `mh.ps1`. |
 | `mh explorer` | Windows : ajoute *Media Hygiene* au clic droit de chaque dossier dans l'Explorateur, et de l'espace vide d'un dossier ouvert : la page d'accueil s'ouvre sur ce dossier. Pour votre compte seulement, sans administrateur. `mh explorer --remove` retire les deux. Sous Windows 11, il peut se trouver sous *Afficher d'autres options*. |
 | `mh folders` | Liste vos dossiers de photos et les quarantaines, chacun *présent* ou *introuvable* (un disque pas branché) ; une quarantaine pas encore créée est dite telle : le premier `clean` la crée. `add` et `remove` les changent : [plus bas](#changer-vos-dossiers--mh-folders). |
+| `mh eject E:` | Windows : libère une clé USB, pour que vous puissiez l'éjecter : [plus bas](#retirer-une-clé-usb--mh-eject). |
 | `mh update` | Télécharge la nouvelle version de l'image, puis réécrit `mh` avec les mêmes dossiers : [plus bas](#une-nouvelle-version--mh-update). |
 | `mh import --phone` | Windows : copie uniquement les **nouvelles** photos et vidéos d'un téléphone branché en USB ; avec `--free`, supprime ensuite du téléphone ce que le PC détient, prouvé par son contenu : [`import`](import.md#depuis-un-téléphone--mh-import---phone). |
 | `mh push` | Windows : copie vos dossiers de photos dans un dossier rien qu'à eux sur le NAS, seulement ce qui lui manque ; Windows l'écrit (robocopy), le conteneur décide : [`push`](push.md). |
@@ -205,6 +210,35 @@ image : tapez `mh update`, puis relancez `mh`.
   nouveau.
 - **Le dossier d'un disque pas branché** peut être retiré ; celui à ajouter doit être là.
 - Windows ignore la casse : `C:\photos` est `C:\Photos`, déjà un de vos dossiers.
+
+## Retirer une clé USB : `mh eject`
+
+Tant que la page d'accueil est ouverte, Docker Desktop tient les clés USB qu'elle montre : Windows
+peut refuser de les éjecter (*le périphérique est en cours d'utilisation*). Tapez ceci dans une
+autre fenêtre, avec la lettre de la clé, ou cliquez sur **⏏ Retirer la clé USB (E:)** sur la page
+d'accueil :
+
+```powershell
+mh eject E:
+```
+
+1. La page d'accueil s'arrête, Docker Desktop libère la clé, et la page redémarre sans elle (son
+   onglet se recharge).
+2. *E: est libéré* : **vous** l'éjectez dans Windows, par l'icône USB près de l'horloge ou un clic
+   droit dans l'Explorateur. `mh` n'éjecte jamais rien lui-même.
+3. *Windows a libéré E:, vous pouvez le retirer* : dit seulement une fois que Windows ne montre
+   plus le disque. Toujours là après 2 minutes : `mh` le dit.
+
+Vos fichiers ne sont pas touchés. La clé reste hors de la page d'accueil jusqu'à ce que vous la
+rebranchiez.
+
+Elle refuse, et dit pourquoi :
+
+- **un disque fixe**, y compris les disques durs externes que Windows présente comme fixes : seul
+  ce que Windows appelle amovible (clés USB, cartes mémoire) est libéré ;
+- **un disque utilisé** : un audit ou une étape en cours sur la page, ou une commande `mh` dans une
+  autre fenêtre ;
+- **un disque qui contient les dossiers de Media Hygiene lui-même** (sa quarantaine, ses rapports).
 
 ## Une nouvelle version : `mh update`
 

@@ -524,6 +524,30 @@ read is kept. A network Windows counts as **public** is never remembered without
 [`mh push`](push.md) or [`mh backup`](backup.md). Delete the file to forget every home: the next
 private network is then the new one.
 
+## A USB stick or a NAS that comes and goes
+
+`mh` starts the home page with what is there, and follows the rest while the page is open.
+
+| | What happens |
+|---|---|
+| **A disk or a stick not plugged in** | The page starts without its folder (one line in the window: *not plugged in, shown once it is*). `mh` checks your folders every 3 seconds: plugged in, the page starts again with it (2 to 3 seconds, estimated). |
+| **A disk pulled out** | The same, the other way: the page starts again without it. |
+| **A NAS off when the page starts** (your backup) | The page starts without it. `mh` knocks at its door once a minute, without waiting for it; as soon as it answers, the page starts again with it. Only when its password is kept, or was typed in this window: nothing is asked again. |
+| **A NAS that falls asleep** | The page stays open, and nothing knocks to wake it up. A photo of it that you open is given a few seconds, then said out of reach. |
+
+The page never starts again while it works on your photos (an audit, a step): it waits for the
+end. **An open tab follows by itself**: it reloads once the page has started again, where you
+were. *Media Hygiene stopped* shows only when nothing has answered for 5 seconds.
+
+**A photo whose disk is away** stays in the library: its tile shows a grey *Not plugged in* (or
+*NAS not reachable*) in place of the picture when no preview was kept, and the large view says
+which folder to plug in, or that the NAS does not answer. Nothing is deleted, and nothing is
+noted as unreadable: plug it in, the photo is back. On the TV, such a photo is passed over.
+
+**To remove a USB stick**, use **⏏ Remove the USB stick (E:)** at the top of the page: it lets go
+of the stick, you eject it in Windows, and the page says when you can pull it out
+([`mh eject`](launcher.md#remove-a-usb-stick-mh-eject)).
+
 ## Showing photos to visitors
 
 A tablet at the in-laws', a friend's phone at home: pair it as a **guest**, and it sees only
@@ -574,11 +598,9 @@ fonts and pictures come from the image itself: the page asks nothing of any othe
 
 ## Good to know
 
-- **A USB stick or a disk plugged in later** (0359): `mh` starts the home page without a photo
-  folder that is not there (one line: *not plugged in, shown once it is*), checks your folders
-  every 3 seconds, and starts the page again with the folder once it is plugged in (about
-  2–3 s; the tab reloads by itself). Unplugged the same way. A command typed alone still refuses
-  a missing folder.
+- **A USB stick, a disk or a NAS that comes and goes**: the page follows it
+  ([above](#a-usb-stick-or-a-nas-that-comes-and-goes)). A command typed alone still refuses a
+  missing folder.
 - The page answers only at `127.0.0.1` or `localhost` (and, under `mh --lan`, at the PC's address
   to a paired phone), and only to its own buttons: another site cannot choose a step for you.
 - Closing the page's browser tab, or Ctrl+C in the terminal stops the page

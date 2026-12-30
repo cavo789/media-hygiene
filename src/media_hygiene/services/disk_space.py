@@ -21,7 +21,7 @@ from media_hygiene.places.toml_edit import (
     table_of,
     write_document,
 )
-from media_hygiene.report.preview_cache import trim_previews
+from media_hygiene.report.preview_trim import trim_previews
 from media_hygiene.services.disk_only import counts_by_run
 from media_hygiene.services.disk_purge import PurgeReadBack
 from media_hygiene.services.status import read_status

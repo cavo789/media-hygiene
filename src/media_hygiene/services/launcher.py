@@ -29,6 +29,7 @@ from media_hygiene.review.step_watch import WATCH
 from media_hygiene.services.launcher_ascii import ascii_powershell
 from media_hygiene.services.launcher_cloud import cloud_check
 from media_hygiene.services.launcher_drives import with_drive_quarantines
+from media_hygiene.services.launcher_drives_away import drives_away
 from media_hygiene.services.launcher_file import header
 from media_hygiene.services.launcher_folders import checked_folders
 from media_hygiene.services.launcher_guards import launcher_guards
@@ -165,6 +166,7 @@ def render_script(script: LauncherScript) -> str:
         typed_page=TYPED_VARIABLE,
         gone_review=int(ExitCode.GONE_REVIEW),
         nas=nas_texts(),
+        eject=drives_away(script.commands.pages),
         smb=SMB_OPTIONS,
     )
     return ascii_powershell(text) if script.shell is Shell.POWERSHELL else text

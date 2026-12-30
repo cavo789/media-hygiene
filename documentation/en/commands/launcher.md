@@ -89,6 +89,9 @@ mh audit
   page, then `mh` opens the home page in the same window and the same tab; *Apply now* runs `mh
   clean --decisions` first, with its question. Ctrl+C or closing the tab gives the prompt back, as
   before. With a bare `docker run`, no `mh` waits behind the page: it says what to type instead.
+- **One home page is enough**: a page typed in another window (`mh library`) while your home page is
+  open opens there, in a new tab of your browser, when the home page serves it without further
+  options. `mh` checks that this home page is its own, not another program on the same port.
 - **The fewest rights for the container**: no Linux privilege and no way to gain one
   (`--cap-drop ALL --security-opt no-new-privileges`), a cap on its processes (`--pids-limit`),
   and **no network at all** (`--network none`) for the commands which neither serve a page nor
@@ -123,6 +126,7 @@ So `--help` of the image does not list them; this page and the `mh` menu do.
 | `mh shortcut` | Windows: puts a *Media Hygiene* icon on your Desktop and in the Start menu. A double-click opens the home page in your browser and a PowerShell window, minimised in the taskbar: keep it open (closing it stops Media Hygiene, and the page says so within 10 seconds); each step chosen on the page runs in it. Run again, it rewrites both; a shortcut made by an older `mh` is rewritten minimised the next time `mh.ps1` is loaded. |
 | `mh explorer` | Windows: adds *Media Hygiene* to the right-click menu of every folder in Explorer, and of the empty space inside an open folder: the home page opens on that folder. Your account only, no administrator. `mh explorer --remove` takes both away. On Windows 11, it may sit under *Show more options*. |
 | `mh folders` | Lists your photo folders and the quarantines, each *found* or *not found* (a disk not plugged in); a quarantine not created yet is said so: the first `clean` creates it. `add` and `remove` change them: [below](#change-your-folders-mh-folders). |
+| `mh eject E:` | Windows: lets go of a USB stick, so that you can eject it: [below](#remove-a-usb-stick-mh-eject). |
 | `mh update` | Downloads the new version of the image, then writes `mh` again with the same folders: [below](#a-new-version-mh-update). |
 | `mh import --phone` | Windows: copies only the **new** photos and videos of a phone plugged in over USB; with `--free`, then deletes from the phone what the PC holds, proven by its content: [`import`](import.md#from-a-phone-mh-import---phone). |
 | `mh push` | Windows: copies your photo folders into a folder of their own on the NAS, only what it lacks; Windows writes it (robocopy), the container decides: [`push`](push.md). |
@@ -195,6 +199,32 @@ handed no list, your `mh` is older than its image: type `mh update`, then start 
 - **The last folder** cannot be removed: `mh` needs at least one. Add the new one first.
 - **A folder of a disk not plugged in** can be removed; one to add must be there.
 - Windows ignores case: `C:\photos` is `C:\Photos`, already one of your folders.
+
+## Remove a USB stick: `mh eject`
+
+While the home page is open, Docker Desktop holds the USB sticks it shows: Windows may refuse to
+eject them (*the device is in use*). Type this in another window, with the letter of the stick,
+or click **⏏ Remove the USB stick (E:)** on the home page:
+
+```powershell
+mh eject E:
+```
+
+1. The home page stops, Docker Desktop lets go of the stick, and the page starts again without it
+   (its tab reloads).
+2. *E: is released*: **you** eject it in Windows, with the USB icon near the clock or a
+   right-click in the Explorer. `mh` never ejects anything itself.
+3. *Windows let go of E:, you can remove it*: said only once Windows no longer shows the drive.
+   Not gone after 2 minutes: `mh` says that it is still there.
+
+Your files are not touched. The stick stays out of the home page until you plug it in again.
+
+It refuses, and says why:
+
+- **a fixed disk**, external hard disks that Windows presents as fixed included: only what Windows
+  calls removable (USB sticks, memory cards) is released;
+- **a drive in use**: an audit or a step running on the page, or an `mh` command in another window;
+- **a drive holding Media Hygiene's own folders** (its quarantine, its reports).
 
 ## A new version: `mh update`
 

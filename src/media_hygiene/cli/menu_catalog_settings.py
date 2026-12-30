@@ -5,8 +5,9 @@ from __future__ import annotations
 from typing import Final
 
 from media_hygiene.cli.menu_catalog_clean import LAUNCHER_SELF
-from media_hygiene.cli.menu_entry import Doc, Kind, Risk, Space, Step
+from media_hygiene.cli.menu_entry import Doc, Field, Kind, Risk, Space, Step
 from media_hygiene.i18n import _
+from media_hygiene.services.eject_state import EJECT
 
 # Its confirmation lists the names it deletes, read when the page asks (0795).
 FORGET_NAMES: Final = "people-forget-names"
@@ -20,6 +21,25 @@ def settings_steps() -> tuple[Step, ...]:
     """
     space = Space.SETTINGS
     return (
+        Step(
+            EJECT,
+            space,
+            _("Remove a USB stick"),
+            _("Media Hygiene lets go of it; then you eject it in Windows."),
+            f"{EJECT} {{drive}}",
+            Risk.SAFE,
+            Kind.HOST,
+            icon="folder",
+            keywords=_("eject usb stick drive remove unplug"),
+            doc=Doc(
+                "commands/launcher/",
+                "#remove-a-usb-stick-mh-eject",
+                "#retirer-une-clé-usb--mh-eject",
+            ),
+            fields=(Field("drive", _("The letter of its drive"), "E:", "[A-Za-z]:"),),
+            optional=True,
+            windows=True,
+        ),
         Step(
             "shortcut",
             space,

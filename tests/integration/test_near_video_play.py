@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from media_hygiene.review.file_part import CHUNK
 from media_hygiene.review.near_app import NearApp
-from media_hygiene.review.respond import CHUNK
 from media_hygiene.scan.progress import NullProgress
 from media_hygiene.services.audit import AuditService
 from media_hygiene.services.near_reviewing import open_near_review

@@ -297,7 +297,7 @@ def test_powershell_checks_the_page_and_the_removable_drives(locale: Locale) -> 
         'mkdir -p /mnt/host/$letter && mount -t drvfs ${drive}: /mnt/host/$letter"'
     ) in shown
     # The drives of every folder mounted, the --photos ones too, are checked.
-    assert '$hosts = @("C:\\Photos\\Vidéos", "D:\\Été 2019"' in shown
+    assert '$hosts = @(@("C:\\Photos\\Vidéos", "D:\\Été 2019"' in shown
     assert "$shared = _mh_removable $hosts" in shown
     # The check runs before the run, never with a compile or a policy bypass (Avast).
     assert shown.index("_mh_removable $hosts") < shown.index("docker run --rm")

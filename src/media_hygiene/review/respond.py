@@ -17,22 +17,23 @@ year (`IMMUTABLE_S`) and `immutable`, never asked again.
 
 from __future__ import annotations
 
-import asyncio
 import secrets
 from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.dev_reload import templates_line
+from media_hygiene.review.file_part import CHUNK, send_part
 from media_hygiene.review.http import HEADER_ENCODING
 from media_hygiene.review.nonce import sealed
 from media_hygiene.review.packing import packed
 from media_hygiene.review.page_files import KEPT_S
 
 if TYPE_CHECKING:
+    import asyncio
+
     from media_hygiene.review.http import FilePart, Response
 
-CHUNK: Final = 256 * 1024
 KEEP_SECONDS: Final = 15.0  # a connection waits that long for the next request (0676)
 _TOLD_SECONDS: Final = int(KEEP_SECONDS) - 1  # the browser gives it up first
 _NO_BODY: Final = frozenset({HTTPStatus.NO_CONTENT, HTTPStatus.NOT_MODIFIED})
@@ -108,7 +109,7 @@ async def write_response(
     await writer.drain()
     if bodiless or part is None:
         return keep
-    return await _send_part(writer, part) and keep
+    return await send_part(writer, part) and keep
 
 
 def _connection_head(*, keep: bool) -> tuple[str, ...]:
@@ -156,38 +157,3 @@ def _range_head(status: HTTPStatus, part: FilePart | None) -> tuple[str, ...]:
     if status is HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE:
         return accept, f"Content-Range: bytes */{part.size}"
     return (accept,)
-
-
-async def _send_part(writer: asyncio.StreamWriter, part: FilePart) -> bool:
-    """Read the part a chunk at a time, in a thread, and send each chunk.
-
-    A file that vanished or shrank since its size was read ends the body early: the
-    browser sees a short answer, and the connection is closed.
-
-    Args:
-        writer: The connection.
-        part: What to send.
-
-    Returns:
-        True when the whole part was sent.
-    """
-    if not part.length:
-        return True
-    try:
-        source = await asyncio.to_thread(part.path.open, "rb")
-    except OSError:
-        return False
-    with source:
-        await asyncio.to_thread(source.seek, part.start)
-        left = part.length
-        while left > 0:
-            try:
-                chunk = await asyncio.to_thread(source.read, min(CHUNK, left))
-            except OSError:
-                return False
-            if not chunk:
-                return False
-            writer.write(chunk)
-            await writer.drain()
-            left -= len(chunk)
-    return True

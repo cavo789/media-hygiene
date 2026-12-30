@@ -252,7 +252,8 @@ sauvegarde qui les contient toutes ; l'outil s'arrête donc avant de comparer qu
 - Avec `mh`, rien à faire : avant chaque commande, il partage un disque amovible avec Docker
   Desktop et le dit (*D: est un disque amovible : partagé avec Docker Desktop.*). Si le partage
   échoue, il s'arrête avec le conseil ci-dessous. Après la commande, il cesse de partager le
-  disque : l'option *Retirer le périphérique en toute sécurité* de Windows peut l'éjecter. Un disque
+  disque : l'option *Retirer le périphérique en toute sécurité* de Windows peut l'éjecter. Tant que la page d'accueil
+  est ouverte, [`mh eject D:`](commands/launcher.md#retirer-une-clé-usb--mh-eject) le libère. Un disque
   qu'une autre fenêtre de `mh` utilise encore reste partagé (*D: reste partagé avec Docker
   Desktop : une autre fenêtre de mh l'utilise.*) jusqu'à l'arrêt de Docker Desktop ; pour
   l'éjecter quand la commande de cette fenêtre est finie, tapez d'abord

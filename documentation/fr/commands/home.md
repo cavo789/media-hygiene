@@ -569,6 +569,31 @@ a lu est gardé. Un réseau que Windows considère comme **public** n'est jamais
 par [`mh push`](push.md) ni [`mh backup`](backup.md). Supprimez ce fichier pour oublier toutes les
 maisons : le prochain réseau privé devient alors la nouvelle.
 
+## Une clé USB ou un NAS qui va et vient
+
+`mh` démarre la page d'accueil avec ce qui est là, et suit le reste tant que la page est ouverte.
+
+| | Ce qui se passe |
+|---|---|
+| **Un disque ou une clé pas branchés** | La page démarre sans leur dossier (une ligne dans la fenêtre : *pas branché, affiché dès qu'il l'est*). `mh` regarde vos dossiers toutes les 3 secondes : une fois branché, la page redémarre avec lui (2 à 3 secondes, estimé). |
+| **Un disque retiré** | La même chose dans l'autre sens : la page redémarre sans lui. |
+| **Un NAS éteint au démarrage de la page** (votre sauvegarde) | La page démarre sans lui. `mh` frappe à sa porte une fois par minute, sans l'attendre ; dès qu'il répond, la page redémarre avec lui. Seulement si son mot de passe est gardé, ou a été tapé dans cette fenêtre : rien n'est redemandé. |
+| **Un NAS qui se met en veille** | La page reste ouverte, et rien ne frappe pour le réveiller. Une de ses photos que vous ouvrez a quelques secondes pour venir, puis elle est dite hors de portée. |
+
+La page ne redémarre jamais pendant qu'elle travaille sur vos photos (un audit, une étape) : elle
+attend la fin. **Un onglet ouvert suit tout seul** : il se recharge une fois la page redémarrée, là
+où vous étiez. L'arrêt de Media Hygiene n'est annoncé que si rien n'a répondu pendant 5 secondes.
+
+**Une photo dont le disque est absent** reste dans la photothèque : sa vignette montre un *Pas
+branché* gris (ou *NAS injoignable*) à la place de l'image quand aucun aperçu n'a été gardé, et la
+grande vue dit quel dossier brancher, ou que le NAS ne répond pas. Rien n'est supprimé, et rien
+n'est noté comme illisible : branchez-le, la photo est de retour. Sur la télé, une telle photo est
+passée.
+
+**Pour retirer une clé USB**, prenez **⏏ Retirer la clé USB (E:)** en haut de la page : elle libère
+la clé, vous l'éjectez dans Windows, et la page dit quand vous pouvez la retirer
+([`mh eject`](launcher.md#retirer-une-clé-usb--mh-eject)).
+
 ## Montrer des photos à des visiteurs
 
 Une tablette chez les beaux-parents, le téléphone d'un ami à la maison : appairez-le comme
@@ -623,11 +648,9 @@ aucun autre site.
 
 ## Bon à savoir
 
-- **Une clé USB ou un disque branché plus tard** (0359) : `mh` démarre la page d'accueil sans
-  un dossier de photos absent (une ligne : *pas branché, affiché dès qu'il l'est*), regarde vos
-  dossiers toutes les 3 secondes et relance la page avec le dossier dès qu'il est branché
-  (2 à 3 s environ ; l'onglet se recharge seul). De même quand il est retiré. Une commande tapée
-  seule refuse toujours un dossier absent.
+- **Une clé USB, un disque ou un NAS qui va et vient** : la page le suit
+  ([plus haut](#une-clé-usb-ou-un-nas-qui-va-et-vient)). Une commande tapée seule refuse toujours
+  un dossier absent.
 - La page ne répond qu'à `127.0.0.1` ou `localhost` (et, sous `mh --lan`, à l'adresse du PC pour
   un téléphone appairé), et seulement à ses propres boutons : un autre site ne peut pas choisir
   une étape à votre place.

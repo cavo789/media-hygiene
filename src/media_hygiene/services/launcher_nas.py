@@ -42,6 +42,7 @@ class NasTexts:  # pylint: disable=too-many-instance-attributes
     """The lines `mh.ps1` says about a NAS; `${unc}` holds the share."""
 
     off: str
+    later: str  # the home page follows it: it comes back by itself (0787)
     user: str
     password: str
     keep: str
@@ -97,6 +98,12 @@ def nas_texts() -> NasTexts:
             _(
                 "{share} does not answer (the NAS is off?): this command runs "
                 "without it. Power it on, then type the command again."
+            )
+        ),
+        later=said(
+            _(
+                "{share} does not answer (the NAS is off?): the home page starts "
+                "without it, and takes it back within a minute or so once it answers."
             )
         ),
         user=shell_safe(_("User name on the NAS")),

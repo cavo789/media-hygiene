@@ -163,6 +163,8 @@
 #      then mh review --intruders typed, back to the home page, timed              (0512)
 #  52. the same pictures: every verb with no privilege and no network, its exit code; the pages
 #      answer; an audit timed with and without the flags                           (0686)
+#  54. a USB stick plugged in: mh library typed twice, mh eject C: refused, mh eject of the stick,
+#      its photos said not plugged in, the stick back; then your NAS off, then on  (0787 to 0791)
 #
 # The test folder is a copy of a few photos of C:\Photos, made under -Work and removed at the
 # end (-Keep to keep it); C:\Photos itself is only read. Build the image from the branch to
@@ -212,6 +214,7 @@
 #   .\mh-measure.ps1 -Only 51 -Count 1   (steps run from the page without the window, a typed page back home: 0506, 0586, 0512)
 #   .\mh-measure.ps1 -Only 52 -Count 1   (every verb with the least privilege, an audit timed with and without: 0686)
 #   .\mh-measure.ps1 -Only 53 -Count 1   (home network remembered, mh --lan --vpn on a phone over 4G: 0685)
+#   .\mh-measure.ps1 -Only 54 -Count 1   (a USB stick let go, a page typed twice, a NAS off then on: 0787 to 0791)
 
 param(
     [string]$Photos = "C:\Photos",
@@ -4082,10 +4085,10 @@ if (Wanted 50) {
 }
 
 # Synthetic pictures for steps 51 and 52: each one twice, and a file that is no photo.
-function Pictures51([string]$folder, [int]$many) {
+function Pictures51([string]$folder, [int]$many, [int]$seed = 51) {
     Add-Type -AssemblyName System.Drawing
     New-Item -ItemType Directory -Force -Path (Join-Path $folder "2021"), (Join-Path $folder "copies") | Out-Null
-    $dice = New-Object Random 51
+    $dice = New-Object Random $seed
     foreach ($rank in 1..$many) {
         $picture = New-Object Drawing.Bitmap 640, 480
         $pen = [Drawing.Graphics]::FromImage($picture)
@@ -4104,7 +4107,7 @@ function Pictures51([string]$folder, [int]$many) {
 }
 
 # The launcher of a test library, its tool folders and its cache under -Work.
-function Launcher51([string]$name, [string]$library) {
+function Launcher51([string]$name, [string[]]$library) {
     $home51 = Join-Path $Work $name
     $mounts = @("-v", "${volume}-${name}:/cache")
     foreach ($kind in "config", "journal", "quarantine", "reports") {
@@ -4113,15 +4116,17 @@ function Launcher51([string]$name, [string]$library) {
         $mounts += "-v", "${made}:/$kind"
     }
     $script = Join-Path $home51 "mh.ps1"
-    & docker run --rm -e "MEDIA_HYGIENE_IMAGE=$Image" @mounts $Image launcher --photos $library > $script
+    $given = @(foreach ($folder in $library) { "--photos", $folder })
+    & docker run --rm -e "MEDIA_HYGIENE_IMAGE=$Image" @mounts $Image launcher @given > $script
     return $script
 }
 
-# A command of mh in a window of its own, its exit code written in a file.
+# A command of mh in a window of its own, its exit code written in a file. Under your own execution
+# policy, never Bypass (Avast, see the usage above).
 function Window51([string]$script, [string]$command, [string]$ended) {
     Remove-Item -LiteralPath $ended -Force -ErrorAction SilentlyContinue
     $line = ". '$script'; $command; Set-Content -LiteralPath '$ended' -Value `$LASTEXITCODE -Encoding Ascii"
-    return Start-Process -FilePath powershell.exe -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "`"$line`"" -PassThru
+    return Start-Process -FilePath powershell.exe -ArgumentList "-NoProfile", "-Command", "`"$line`"" -PassThru
 }
 
 $site51 = "http://127.0.0.1:8088"
@@ -4332,6 +4337,101 @@ if (Wanted 53) {
         MhLeftovers "53"
         docker volume rm -f "${volume}-tool53" | Out-Null
     }
+    $ErrorActionPreference = $saved
+}
+
+# --- 54: what comes and goes while the home page runs (0787, 0788, 0789, 0790, 0791) ---------
+# Synthetic pictures under -Work, and 10 in X:\mh-measure54 of a USB stick, written after a yes
+# and removed at the end. The stick is ejected by you, in Windows. 54h: your own mh, by hand.
+if (Wanted 54) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 54. a USB stick removed, a page typed twice, a NAS off (0787 to 0791)"
+    $letter = if ($OtherDrive -ne "" -and (Removable $OtherDrive)) { $OtherDrive.Substring(0, 1).ToUpper() } else {
+        "$(@(Get-Volume | Where-Object { "$($_.DriveType)" -eq 'Removable' -and $_.DriveLetter -and $_.Size })[0].DriveLetter)"
+    }
+    $agreed = ""
+    if ($letter) { $agreed = Read-Host "54 : ecrire 20 images de test dans ${letter}:\mh-measure54 (cle USB), effacees a la fin ? (o/n)" }
+    if (Run51) {
+        Log "   54. a page of mh is open on port 8088: close it, then run this step again. SKIPPED"
+    } elseif ($agreed -notmatch '^[oy]') {
+        Log "   54a. skipped: no USB stick plugged in, or not agreed (removable drive found: '$letter')"
+    } else {
+        $library = Join-Path $Work "photos54"
+        $onStick = "${letter}:\mh-measure54"
+        $toolsOnStick = Test-Path -LiteralPath "${letter}:\media-hygiene"
+        Pictures51 $library 10
+        Pictures51 $onStick 10 54
+        $script54 = Launcher51 "tool54" @($library, $onStick)
+        $ended = Join-Path $Work "ended54.txt"
+        $second = Join-Path $Work "second54.txt"
+        function Second54([string]$command, [int]$seconds) {
+            $null = Window51 $script54 $command $second
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            while (-not (Test-Path -LiteralPath $second) -and $watch.Elapsed.TotalSeconds -lt $seconds) { Start-Sleep -Milliseconds 100 }
+            $code = "$(Get-Content -LiteralPath $second -ErrorAction SilentlyContinue)"
+            return ("exit code '{0}' after {1:N1} s" -f $code, $watch.Elapsed.TotalSeconds)
+        }
+        $window = Window51 $script54 "mh audit; mh" $ended
+        $run = Wait51 ""
+        $drives = (Get51 "/api/eject").drives -join ","
+        Log "   54a. the home page answers: $([bool]$run), sticks it can let go of: '$drives' ($letter expected)"
+
+        $said = Second54 "mh library" 60
+        $pages = @(docker ps --quiet --filter "publish=8088").Count
+        Log "   54b. mh library in a second window: $said; containers on port 8088: $pages (1 expected); same server: $((Run51) -eq $run)"
+        $tab = Read-Host "54b. Un onglet s'est-il ouvert sur la phototheque ? (o/n)"
+        Log "   54b. the tab opened on the library: $tab"
+
+        Log "   54c. mh eject C: $(Second54 'mh eject C:' 60) (1 expected); same server: $((Run51) -eq $run)"
+
+        $null = Read-Host "54d. Laissez l'onglet de la page d'accueil visible, puis Entree"
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        $asked = Window51 $script54 "mh eject ${letter}:" $second
+        $next = Wait51 $run
+        $told = Get51 "/api/eject"
+        Log ("   54d. mh eject {0}: the server started again: {1}, {2:N1} s after the command; state '{3}' (released expected)" -f $letter, [bool]$next, $watch.Elapsed.TotalSeconds, $told.state)
+        Write-Host "54d : maintenant, ejectez ${letter}: dans Windows (icone USB pres de l'horloge), sans la debrancher avant."
+        $watch.Restart()
+        while ((Get51 "/api/eject").state -ne "gone" -and $watch.Elapsed.TotalSeconds -lt 120) { Start-Sleep -Milliseconds 500 }
+        Log ("   54d. state '{0}' after {1:N0} s (gone expected), drive still in Windows: {2}; the command ended with '{3}'" -f (Get51 "/api/eject").state, $watch.Elapsed.TotalSeconds, (Test-Path -LiteralPath "${letter}:\"), "$(Get-Content -LiteralPath $second -ErrorAction SilentlyContinue)")
+        $used = Read-Host "54d. Windows a-t-il ejecte la cle SANS dire qu'elle est utilisee ? (o/n)"
+        $follows = Read-Host "54e. L'onglet de la page d'accueil s'est-il recharge tout seul, sans rester sur 'arrete' ? (o/n)"
+        $says = Read-Host "54e. La page dit-elle que vous pouvez retirer la cle ? (o/n)"
+        Log "   54d. ejected by Windows without 'in use': $used"
+        Log "   54e. the tab reloaded by itself: $follows; the page says it can be removed: $says"
+
+        Write-Host "54f : dans la phototheque (Rechercher), affichez toutes les photos, sans rebrancher la cle."
+        $tile = Read-Host "54f. Les photos de la cle montrent-elles 'Pas branche' au lieu d'une image cassee ? (o/n)"
+        $large = Read-Host "54f. Ouvrez-en une en grand : la page nomme-t-elle le dossier a brancher ? (o/n)"
+        Log "   54f. tiles say not plugged in: $tile; the large view names the folder: $large"
+
+        $run = Run51
+        $null = Read-Host "54g. Debranchez la cle, rebranchez-la, puis Entree aussitot"
+        $watch.Restart()
+        $back = Wait51 $run
+        Log ("   54g. plugged in again: server started again {0}, {1:N1} s after Enter; sticks '{2}', state '{3}' (empty expected)" -f [bool]$back, $watch.Elapsed.TotalSeconds, ((Get51 "/api/eject").drives -join ","), (Get51 "/api/eject").state)
+
+        $null = Post51 "/api/stop" @{}
+        for ($i = 0; $i -lt 100 -and -not (Test-Path -LiteralPath $ended); $i++) { Start-Sleep -Milliseconds 200 }
+        MhLeftovers "54"
+        docker volume rm -f "${volume}-tool54" | Out-Null
+        if (Test-Path -LiteralPath $onStick) { Remove-Item -LiteralPath $onStick -Recurse -Force -ErrorAction SilentlyContinue }
+        # The quarantine folder mh made on the stick: only when this step made it, and it holds no file.
+        $made = "${letter}:\media-hygiene"
+        if (-not $toolsOnStick -and (Test-Path -LiteralPath $made) -and -not @(Get-ChildItem -LiteralPath $made -Recurse -File -Force).Count) { Remove-Item -LiteralPath $made -Recurse -Force -ErrorAction SilentlyContinue }
+        Log "   54. test pictures left on the stick: $(Test-Path -LiteralPath $onStick) (False expected)"
+    }
+    $away = Read-Host "54h. Votre mh a-t-il le NAS en sauvegarde (mot de passe garde), et pouvez-vous eteindre le NAS maintenant ? (o/n)"
+    if ($away -match '^[oy]') {
+        Write-Host "54h : NAS eteint, dans une NOUVELLE fenetre : mh update puis mh."
+        $without = Read-Host "54h. La page s'ouvre-t-elle sans le NAS, la fenetre disant qu'elle le reprendra ? (o/n)"
+        Write-Host "54h : allumez le NAS, ne tapez rien, regardez la fenetre et l'onglet."
+        $again = Read-Host "54h. Moins de deux minutes apres son demarrage, la page est-elle revenue avec lui, sans mot de passe demande ? (o/n)"
+        $sleep = Read-Host "54i. Plus tard, page ouverte et NAS en veille : reste-t-il en veille ? (o / n / a : pas verifie)"
+        Log "   54h. started without the NAS: $without; taken back by itself: $again; 54i. left asleep: $sleep"
+    } else { Log "   54h. skipped: no NAS among the backups, or it cannot be switched off now" }
     $ErrorActionPreference = $saved
 }
 

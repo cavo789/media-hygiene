@@ -1,0 +1,13 @@
+{% extends "page_frame.html.j2" %}
+{# An original whose folder cannot be read now (0789, `review/away.py`): why, and what brings it back. #}
+{% set page_name = _("Not within reach now") %}
+{% block bar %}
+  <strong>{{ page_name }}</strong>
+{% endblock %}
+{% block content %}
+<main id="awayFile">
+  <p>{{ why }}</p>
+  <p>{{ _("Wake the NAS up, or switch it on: the home page takes it back by itself, within about a minute.") if nas else _("Plug it in: the home page takes it back by itself, in a few seconds.") }}</p>
+  <p>{{ _("Your file was not touched: only its folder is out of reach.") }}</p>
+</main>
+{% endblock %}

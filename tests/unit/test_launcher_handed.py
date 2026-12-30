@@ -124,6 +124,9 @@ def test_powershell_writes_utf8_without_a_mark_then_moves_it_into_place() -> Non
     assert "(New-Object Text.UTF8Encoding($false))" in hand[write:]
     assert write < hand.index('Move-Item -LiteralPath "$file.new"')
     assert "Add-Type" not in hand
+    # A window that shared no stick holds no list: [], never [null] (0788).
+    kept = "@($global:MediaHygieneRemovable | Where-Object { $_ })"
+    assert f"removable = {kept}" in hand
     assert (
         "if ($command -eq 'home' -and (_mh_hand $nas)) { $handed = @('-v', "
         f'"$HOME\\media-hygiene\\{HANDED_FOLDER}:/cache/{HANDED_FOLDER}:ro") }}'

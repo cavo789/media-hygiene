@@ -83,6 +83,7 @@
       <ul class="folder-list" id="folderList"></ul>
       <button class="folder-add" type="button" data-run="folders-add"><svg class="i" aria-hidden="true"><use href="#i-folder-plus"></use></svg> {{ texts.addFolder }}</button>
     </details>
+    <section class="lan-card" id="ejectCard" hidden aria-live="polite"></section>
     <section class="lan-card" id="lanCard" hidden aria-labelledby="lanTitle">
       <p class="lan-title" id="lanTitle">{{ texts.lanTitle }}</p>
       <p class="lan-note lan-problem" id="lanNone" hidden>{{ texts.lanNone }}</p>
@@ -231,6 +232,7 @@
 {% include "home_lan_renew.js.j2" %}
 {% include "home_lan_where.js.j2" %}
 {% include "home_imports.js.j2" %}
+{% include "home_eject.js.j2" %}
   start();
 })();
 {% endscript %}

@@ -23,8 +23,10 @@ from media_hygiene.i18n import _
 from media_hygiene.paths.locations import Locations
 from media_hygiene.paths.mount_kind import MountKind
 from media_hygiene.paths.mounts import MountTable
+from media_hygiene.review.reach import register_away
 from media_hygiene.review.shell_folders import register_folders
 from media_hygiene.services.runtime import Runtime
+from media_hygiene.services.whereabouts import Whereabouts
 from media_hygiene.services.writable import writable_tip
 
 if TYPE_CHECKING:
@@ -96,6 +98,7 @@ def build_runtime(cli_layer: Layer, *, stderr: bool = False) -> Runtime:
     runtime = Runtime(loaded, locations, MountTable.current(), output, cli_layer)
     if runtime.persistent(MountKind.CONFIG):
         _create_default_config(runtime)
+    register_away(Whereabouts(runtime))  # a disk unplugged, a NAS asleep (0787, 0789)
     register_folders(
         partial(home_folders, runtime)
     )  # the frame's *Your folders* (0579)

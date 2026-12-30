@@ -426,7 +426,7 @@ def test_powershell_folders_says_a_quarantine_is_made_by_the_first_clean() -> No
         )
     assert "function global:_mh_state($folder, $quarantine = $false) {" in back
     assert '    _mh_state "$HOME\\media-hygiene\\quarantine" $true\n' in back
-    assert "(Test-Path -LiteralPath $root)) { return 'unborn' }" in back
+    assert "(_mh_there $root)) { return 'unborn' }" in back
     assert "($known -eq 'unborn') { $state = \"pas encore cr\u00e9\u00e9e" in back
 
 

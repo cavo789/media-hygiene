@@ -16,6 +16,7 @@ import pytest
 from media_hygiene.review import connection, kept, reading
 from media_hygiene.review.connection import MAX_REQUESTS, Served, serve_within
 from media_hygiene.review.doors import LAN_DOOR_VARIABLE
+from media_hygiene.review.file_part import CHUNK
 from media_hygiene.review.http import FilePart, Request, Response
 from media_hygiene.review.kept import KeptConnections
 from media_hygiene.review.lan import COOKIE_NAME, LanAccess
@@ -24,7 +25,7 @@ from media_hygiene.review.lan_gate import PER_ADDRESS, PER_DOOR, DoorGate, gated
 from media_hygiene.review.lan_phones import PhoneBook
 from media_hygiene.review.lan_tls import certificates, server_context
 from media_hygiene.review.listen import lan_handle, listening
-from media_hygiene.review.respond import CHUNK, RUN_HEADER, RUN_TAG
+from media_hygiene.review.respond import RUN_HEADER, RUN_TAG
 from media_hygiene.share.album_link_door import LINK_PREFIX, AlbumLinkDoor
 
 if TYPE_CHECKING:

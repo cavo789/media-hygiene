@@ -3337,6 +3337,14 @@ msgstr ""
 "docker run, et Ollama démarré avec OLLAMA_HOST=0.0.0.0 pour écouter au-"
 "delà de 127.0.0.1."
 
+#, python-brace-format
+msgid ""
+"Docker Desktop still holds {drive}: quit Docker Desktop, then eject the "
+"drive in Windows. Do not pull it out before."
+msgstr ""
+"Docker Desktop tient encore {drive}: : quittez Docker Desktop, puis "
+"éjectez le disque dans Windows. Ne le retirez pas avant."
+
 msgid ""
 "Docker is not started: start it (Docker Desktop, or the docker service), "
 "then type the command again."
@@ -6262,6 +6270,9 @@ msgstr ""
 msgid "Media Hygiene is stopped"
 msgstr "Media Hygiene est arrêté"
 
+msgid "Media Hygiene lets go of it; then you eject it in Windows."
+msgstr "Media Hygiene la libère ; vous l'éjectez ensuite dans Windows."
+
 msgid "Media Hygiene on this phone"
 msgstr "Media Hygiene sur ce téléphone"
 
@@ -6613,6 +6624,9 @@ msgstr "NOM"
 
 msgid "NAMES/IGNORED"
 msgstr "NOMS/IGNORÉS"
+
+msgid "NAS not reachable"
+msgstr "NAS injoignable"
 
 msgid "NUMBER"
 msgstr "NOMBRE"
@@ -7831,6 +7845,9 @@ msgstr "Pas sur la télé : son format ({format}) n'y est pas lu."
 msgid "Not opened by mh? Type the command yourself; this page is closed."
 msgstr "Pas ouverte par mh ? Tapez la commande vous-même ; cette page est fermée."
 
+msgid "Not plugged in"
+msgstr "Pas branché"
+
 msgid "Not readable"
 msgstr "Illisible"
 
@@ -7916,6 +7933,9 @@ msgstr "Pas tournées : {reasons}"
 #, python-brace-format
 msgid "Not undone: {error}"
 msgstr "Pas annulé : {error}"
+
+msgid "Not within reach now"
+msgstr "Hors de portée pour l'instant"
 
 #, python-brace-format
 msgid "Not {name}"
@@ -9434,6 +9454,11 @@ msgstr "Branchez d'abord votre NAS ou un ancien disque, puis lancez l'audit."
 msgid "Plug it in over USB: only the new ones are copied, nothing is erased."
 msgstr "Branchez-le en USB : seules les nouvelles sont copiées, rien n'est effacé."
 
+msgid "Plug it in: the home page takes it back by itself, in a few seconds."
+msgstr ""
+"Branchez-le : la page d'accueil le reprend toute seule, en quelques "
+"secondes."
+
 #, python-brace-format
 msgid ""
 "Plug {drive} in and keep one of its photo folders in mh ('mh folders "
@@ -9975,11 +10000,18 @@ msgstr "Retirez ':ro' de leurs options -v pour laisser '{command}' agir."
 msgid "Remove Media Hygiene from the right-click"
 msgstr "Retirer Media Hygiene du clic droit"
 
+msgid "Remove a USB stick"
+msgstr "Retirer une clé USB"
+
 msgid "Remove a folder"
 msgstr "Retirer un dossier"
 
 msgid "Remove from the favourites"
 msgstr "Retirer des favoris"
+
+#, python-brace-format
+msgid "Remove the USB stick ({drive}:)"
+msgstr "Retirer la clé USB ({drive}:)"
 
 msgid "Remove the ticked entries (a copy is kept first):"
 msgstr "Retirer les entrées cochées (une copie est gardée d'abord) :"
@@ -12798,6 +12830,14 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"The home page is working on your photos (a step, an audit): wait for its "
+"end, or stop it, before removing {drive}:"
+msgstr ""
+"La page d'accueil travaille sur vos photos (une étape, un audit) : "
+"attendez la fin, ou arrêtez-la, avant de retirer {drive}:"
+
+#, python-brace-format
+msgid ""
 "The home page opens to the devices of your VPN, at {address}, for this "
 "launch only. Never forward a port of your router to mh."
 msgstr ""
@@ -12812,6 +12852,10 @@ msgid ""
 msgstr ""
 "La page d'accueil s'ouvre aussi aux téléphones du réseau de la maison, à "
 "{address}, jusqu'à l'arrêt de mh. Jamais sur Internet."
+
+#, python-brace-format
+msgid "The home page starts again without {drive}:"
+msgstr "La page d'accueil redémarre sans {drive}:"
 
 msgid ""
 "The home page stopped unexpectedly twice in a row: type mh to start it "
@@ -12937,6 +12981,9 @@ msgid ""
 msgstr ""
 "Les rangements de {path} qui diffèrent de la convention de tri (année"
 "/année-mois/événement) :"
+
+msgid "The letter of its drive"
+msgstr "La lettre de son disque"
 
 msgid "The link"
 msgstr "Le lien"
@@ -15204,6 +15251,13 @@ msgstr "En attente dans la quarantaine"
 msgid "Waiting: the drafts are encoded one at a time."
 msgstr "En attente : les brouillons sont encodés un à la fois."
 
+msgid ""
+"Wake the NAS up, or switch it on: the home page takes it back by itself, "
+"within about a minute."
+msgstr ""
+"Réveillez le NAS, ou allumez-le : la page d'accueil le reprend toute "
+"seule, en une minute environ."
+
 msgid "Walk"
 msgstr "Promenade"
 
@@ -15556,6 +15610,10 @@ msgstr ""
 "Windows considère ce réseau comme public : son pare-feu bloque le "
 "téléphone. Sur le réseau de la maison, passez-le en privé dans les "
 "Paramètres de Windows (Réseau et Internet)."
+
+#, python-brace-format
+msgid "Windows let go of {drive}: you can remove it."
+msgstr "Windows a libéré {drive}: : vous pouvez le retirer."
 
 msgid "Windows lets you choose the folder; mh keeps it for every command."
 msgstr ""
@@ -16002,6 +16060,9 @@ msgstr ""
 msgid "Your favourites"
 msgstr "Vos favoris"
 
+msgid "Your file was not touched: only its folder is out of reach."
+msgstr "Votre fichier n'a pas été touché : seul son dossier est hors de portée."
+
 msgid "Your folders"
 msgstr "Vos dossiers"
 
@@ -16017,6 +16078,11 @@ msgstr "Vos dossiers, les plus récents d'abord"
 
 msgid "Your folders, the update, Windows and the advanced settings."
 msgstr "Vos dossiers, la mise à jour, Windows et les réglages avancés."
+
+msgid "Your home page is already open: this page opens there, in your browser."
+msgstr ""
+"Votre page d'accueil est déjà ouverte : cette page s'y ouvre, dans votre "
+"navigateur."
 
 msgid ""
 "Your latest proposal used another shape: run classify again to see this "
@@ -16765,6 +16831,9 @@ msgstr "p. ex. Durbuy ours, gâteau anniversaire, neige 2008"
 msgid "edit the yellow cells and save; nothing moves until 'sort'."
 msgstr "modifiez les cellules jaunes et enregistrez ; rien ne bouge avant 'sort'."
 
+msgid "eject usb stick drive remove unplug"
+msgstr "éjecter clé usb disque retirer débrancher"
+
 #, python-brace-format
 msgid "elapsed {time}"
 msgstr "écoulé {time}"
@@ -17320,6 +17389,9 @@ msgstr ""
 
 msgid "mh backup never ran."
 msgstr "mh backup n'a jamais tourné."
+
+msgid "mh eject <drive>: releases a USB stick, for example E:"
+msgstr "mh eject <disque> : libère une clé USB, par exemple E:"
 
 msgid "mh forgets it; its photos do not move."
 msgstr "mh l'oublie ; ses photos ne bougent pas."
@@ -20782,8 +20854,24 @@ msgstr ""
 "l'éjecter, quittez d'abord Docker Desktop."
 
 #, python-brace-format
+msgid ""
+"{drive}: holds folders of Media Hygiene itself: close its page and its "
+"windows, then eject the drive in Windows."
+msgstr ""
+"{drive}: contient des dossiers de Media Hygiene lui-même : fermez sa page"
+" et ses fenêtres, puis éjectez le disque dans Windows."
+
+#, python-brace-format
+msgid "{drive}: is a fixed disk, not a USB stick: mh does not release it."
+msgstr "{drive}: est un disque fixe, pas une clé USB : mh ne le libère pas."
+
+#, python-brace-format
 msgid "{drive}: is a removable drive: shared with Docker Desktop."
 msgstr "{drive}: est un disque amovible : partagé avec Docker Desktop."
+
+#, python-brace-format
+msgid "{drive}: is not plugged in: nothing to release."
+msgstr "{drive}: n'est pas branché : rien à libérer."
 
 #, python-brace-format
 msgid ""
@@ -20796,6 +20884,38 @@ msgstr ""
 " puis à nouveau la commande (↑ puis Entrée). Avant d'éjecter le lecteur :"
 " sudo umount /mnt/{letter} ; si Windows dit encore qu'il est utilisé, wsl"
 " --shutdown dans PowerShell (il arrête aussi Docker Desktop)."
+
+#, python-brace-format
+msgid ""
+"{drive}: is released. Eject it now in Windows (the USB icon near the "
+"clock); this page then says that you can remove it."
+msgstr ""
+"{drive}: est libéré. Éjectez-le maintenant dans Windows (l'icône USB près"
+" de l'horloge) ; cette page dit ensuite que vous pouvez le retirer."
+
+#, python-brace-format
+msgid ""
+"{drive}: is released. Now eject it in Windows (the USB icon near the "
+"clock, or a right-click on it in the Explorer), and wait for mh to say "
+"that you can remove it."
+msgstr ""
+"{drive}: est libéré. Éjectez-le maintenant dans Windows (l'icône USB près"
+" de l'horloge, ou un clic droit dessus dans l'Explorateur), et attendez "
+"que mh dise que vous pouvez le retirer."
+
+#, python-brace-format
+msgid "{drive}: is still there: remove it only once Windows says that it is safe."
+msgstr ""
+"{drive}: est toujours là : ne le retirez qu'une fois que Windows dit que "
+"vous le pouvez."
+
+#, python-brace-format
+msgid ""
+"{drive}: is used by an mh command in another window: wait for its end, "
+"then try again."
+msgstr ""
+"{drive}: est utilisé par une commande mh dans une autre fenêtre : "
+"attendez sa fin, puis réessayez."
 
 #, python-brace-format
 msgid "{drive}: stays shared with Docker Desktop: another mh window uses it."
@@ -21028,6 +21148,10 @@ msgid "{folder} is not one of your folders: mh folders lists them."
 msgstr "{folder} n'est pas un de vos dossiers : mh folders les liste."
 
 #, python-brace-format
+msgid "{folder} is not plugged in."
+msgstr "{folder} n'est pas branché."
+
+#, python-brace-format
 msgid "{folder} is not plugged in: its part of the backup is left as it is."
 msgstr ""
 "{folder} n'est pas branché : sa partie de la sauvegarde reste telle "
@@ -21100,6 +21224,10 @@ msgstr "{folder} : donnez le chemin complet, depuis la lettre du lecteur."
 #, python-brace-format
 msgid "{folder}: not plugged in, shown once it is."
 msgstr "{folder} : pas branché, affiché dès qu'il l'est."
+
+#, python-brace-format
+msgid "{folder}: the NAS does not answer (asleep, or powered off?)."
+msgstr "{folder} : le NAS ne répond pas (en veille, ou éteint ?)."
 
 #, python-brace-format
 msgid "{folder}: {count} file of your photos is not in this backup ({size})."
@@ -22268,6 +22396,14 @@ msgstr ""
 "{share} n'a pas pu être lu par Docker : un SMB trop ancien ? Sur un "
 "Synology : Panneau de configuration, Services de fichiers, SMB, "
 "Paramètres avancés, Protocole SMB maximum : SMB3."
+
+#, python-brace-format
+msgid ""
+"{share} does not answer (the NAS is off?): the home page starts without "
+"it, and takes it back within a minute or so once it answers."
+msgstr ""
+"{share} ne répond pas (le NAS est éteint ?) : la page d'accueil démarre "
+"sans lui, et le reprend en une minute environ dès qu'il répond."
 
 #, python-brace-format
 msgid ""

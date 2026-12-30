@@ -68,6 +68,16 @@
     # Beside the home server, which holds the port: files handed (0599), a step without a page (0586).
     if [[ " $* " == *" --chosen "* || -n "${_{{ function }}_step:-}" ]]; then page=(); fi
     if [[ -n "${page[*]}" ]]; then
+{% if host.step_file %}
+        # Typed in another terminal while this user's home page runs: opened there, no second server (0790).
+        if [[ -z "${typed[*]}${_{{ function }}_detach:-}${_{{ function }}_relay:-}" ]]; then
+            case "$*" in
+{% for words, path in eject.pages %}
+                "{{ words }}") if _{{ function }}_page_open "{{ path }}"; then return 0; fi ;;
+{% endfor %}
+            esac
+        fi
+{% endif %}
         # A page left by a closed terminal holds the port: stopped when its shell is gone (0250).
         _{{ function }}_page_free || return 1
         page+=(--label "{{ guards.label }}=bash-$$-$(_{{ function }}_started $$)")

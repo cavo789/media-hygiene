@@ -136,9 +136,11 @@ def test_the_page_says_the_stop_within_a_beat_never_during_a_step() -> None:
     """0284: a beat finding nobody shows the stop; not while a step or Quit runs."""
     text = page_text(home_page(relays_steps=True))
     wire = text.index("function wirePresence() {")
-    assert text.index(
-        ".catch(() => { if (!leaving && !presence.away) stopped(); });", wire
-    )
+    # Missed, then asked for a few seconds: a restart is no stop (0791).
+    assert text.index(".catch(() => { if (!leaving) follower.lost(); });", wire)
+    assert "gone: stopped," in text[wire:]
+    assert "quiet: () => presence.away," in text[wire:]
+    assert "if (since || quiet()) return;" in text
     assert 'document.addEventListener("visibilitychange"' in text[wire:]
     # A step the server stays up for (0355) keeps the beats: the page is not leaving.
     assert "if (!kept) presence.away = true;" in text[text.index("function openRun(") :]

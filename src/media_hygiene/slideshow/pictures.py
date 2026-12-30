@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.http import Response
 from media_hygiene.review.local_app import jpeg_response
+from media_hygiene.review.reach import away_from
 from media_hygiene.review.versioned import tagged
 from media_hygiene.search.views import JPEG, THUMB_PREFIX
 from media_hygiene.slideshow.films import FILM_PREFIX, film_path, film_response
@@ -174,9 +175,10 @@ class ShowPictures:
         if prefix == THUMB_PREFIX:
             return await self.thumbs.answer(path)
         photo = self.thumbs.source(key)
-        if photo is None:
-            return Response(HTTPStatus.NOT_FOUND)
-        return await jpeg_response(self.executor, self.screen.renderer(), photo)
+        if photo is None or await away_from(photo) is not None:
+            return Response(HTTPStatus.NOT_FOUND)  # the TV passes it over
+        render = self.screen.renderer()
+        return await jpeg_response(self.executor, render, photo)
 
     def film_source(self, key: str) -> Path | None:
         """The file of a video of the show (`films` checks it is one).

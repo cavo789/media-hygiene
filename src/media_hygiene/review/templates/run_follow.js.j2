@@ -1,0 +1,43 @@
+{# The open tab follows its server (0791): `mh` starts the home server again when a disk is
+   plugged in or removed, and each server sends its own run id (`RUN_HEADER`, review/respond.py).
+   A tab drawn by one run and answered by another reloads by itself: its pictures are numbered by
+   the run that listed them. A server gone is asked for every second, then less often after a
+   minute, and called stopped only after GRACE_MS: a restart takes 2 to 3 s (estimated, 0359). An
+   answer that is late is no server gone. HEAD on a path that only answers a POST: 405, nothing
+   drawn, the run id in its head. Included by `presence.html.j2` and `home_presence.js.j2`. #}
+function mhRunFollower({ ask, quiet, gone, back }) {
+  const HEADER = "X-Media-Hygiene-Run";
+  const GRACE_MS = 5000;
+  const POLL_MS = 1000;
+  const SLOW_MS = 10000;
+  const SLOW_AFTER_MS = 60000;
+  const ANSWER_MS = 2000;
+  let run = null;
+  let since = 0; // when the server was first missed; 0: it answers
+  const seen = (response) => {
+    const now = response.headers.get(HEADER);
+    if (!now || quiet()) return Boolean(now);
+    if (run !== null && now !== run) window.location.reload();
+    run = now;
+    return true;
+  };
+  const poll = () => {
+    ask("/api/alive", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(ANSWER_MS) })
+      .then((response) => {
+        if (!seen(response)) throw new Error("another program answers on this port");
+        since = 0;
+        back();
+      })
+      .catch((error) => {
+        const missed = Date.now() - since;
+        if (error.name !== "TimeoutError" && missed >= GRACE_MS && !quiet()) gone();
+        window.setTimeout(poll, missed < SLOW_AFTER_MS ? POLL_MS : SLOW_MS);
+      });
+  };
+  const lost = () => {
+    if (since || quiet()) return;
+    since = Date.now();
+    window.setTimeout(poll, POLL_MS);
+  };
+  return { seen: seen, lost: lost };
+}

@@ -1,0 +1,25 @@
+{# A file opened large whose folder is out of reach (0789, `review/away.py`): why, under its
+   kept preview, a video's too. Asked of the server when a file is opened, never shipped with
+   the tiles. Included by `pick_viewer.js.j2` (needs `$`, `files`, `current`). #}
+async function awayWhy(file) {
+  if (!file.path) return "";
+  const answer = await fetch("/api/away?path=" + encodeURIComponent(file.path), { cache: "no-store" }).catch(() => null);
+  if (!answer || !answer.ok) return "";
+  return (await answer.json().catch(() => ({}))).why || "";
+}
+
+// The file's picture instead of its video, and a line under it.
+function sayInstead(file, text) {
+  if (file.video) {
+    $("movie").hidden = true;
+    $("large").hidden = false;
+    $("large").src = file.preview;
+  }
+  $("movieSaid").textContent = text;
+  $("movieSaid").hidden = false;
+}
+
+async function showAway(file) {
+  const why = await awayWhy(file);
+  if (why && files[current] === file) sayInstead(file, why);
+}

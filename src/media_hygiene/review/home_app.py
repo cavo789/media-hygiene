@@ -24,8 +24,10 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final, override
 
+from media_hygiene.console.page_progress import AuditPhase
 from media_hygiene.i18n.live import page_of
 from media_hygiene.review.home_audit_api import AUDIT_PATH, audit_response
+from media_hygiene.review.home_eject_api import EJECT_PATH, eject_response
 from media_hygiene.review.home_favourites_api import favourites_response
 from media_hygiene.review.home_more_api import HomeMore, more_response
 from media_hygiene.review.home_step import step_response
@@ -39,6 +41,7 @@ from media_hygiene.review.report_shell import shelled_report
 from media_hygiene.review.step_api import step_route
 from media_hygiene.review.step_door import StepDoor
 from media_hygiene.review.step_watch import STEP_PATH, step_state
+from media_hygiene.services.home_tags_models import TagsPhase
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -79,6 +82,7 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
     samples: Callable[[], tuple[HomeSample, ...]] | None = None  # random photos, 0485
     chain: ChainDoor | None = None  # the chain after an import, followed (0604)
     safety: Callable[[], HomeFindings] | None = None  # its own route (0692)
+    cache_dir: Path | None = None  # the folders `mh` hands, its USB sticks (0788)
 
     @override
     async def answer(self, request: Request) -> Response:
@@ -133,6 +137,32 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
             return await presence_response(self.presence, request)
         return Response(HTTPStatus.METHOD_NOT_ALLOWED)
 
+    async def _told(self, path: str) -> Response:
+        """Say what `mh` wrote in the reports folder: its step, the drive it releases.
+
+        Args:
+            path: `STEP_PATH` or `EJECT_PATH`.
+
+        Returns:
+            The response.
+        """
+        if path == STEP_PATH:
+            return await step_state(self.reports_dir)
+        busy = self._busy()
+        return await eject_response(self.reports_dir, self.cache_dir, busy=busy)
+
+    def _busy(self) -> bool:
+        """Tell whether the page works on the photos.
+
+        Returns:
+            True during its audit, and while words, faces or meanings are read.
+        """
+        runs = {run.state().phase for run in self.runs.values()}
+        return self.audit.state().phase is AuditPhase.RUNNING or not {
+            TagsPhase.PREPARING,
+            TagsPhase.RUNNING,
+        }.isdisjoint(runs)
+
     async def _read(self, path: str) -> Response:
         """Answer a `GET`: the page, its state, the audit's progress, a report.
 
@@ -148,8 +178,8 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
             return await shelled_report(self.reports_dir, path)
         if path in self.runs:
             return tags_state(self.runs[path])
-        if path == STEP_PATH:
-            return await step_state(self.reports_dir)
+        if path in {STEP_PATH, EJECT_PATH}:
+            return await self._told(path)
         if path == STATE_PATH:
             state: BaseModel = await asyncio.to_thread(self.state)
         elif path == AUDIT_PATH:

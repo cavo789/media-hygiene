@@ -1,9 +1,10 @@
 {# The page's presence (0262, review/presence.py; 10 s is its ALIVE_SECONDS): the page says it is
-   alive, and that it leaves on pagehide, so its server ends once no tab shows it. When two pings
-   in a row find no server (PowerShell closed, Ctrl+C, the home page ended), the page says that
-   Media Hygiene stopped instead of staying silent until a click (0341). A page ending its server
+   alive, and that it leaves on pagehide, so its server ends once no tab shows it. When no server
+   answers for 5 s (PowerShell closed, Ctrl+C, the home page ended), the page says that Media
+   Hygiene stopped instead of staying silent until a click (0341); once another run answers, it
+   reloads (`run_follow.js.j2`, 0791). A page ending its server
    on purpose (home_link.html.j2's ⌂, the phone's Leave) calls `window.mhEnded()` first.
-   A page fetch that finds no server asks again at once: two failures in a row, the overlay (0416).
+   A page fetch that finds no server starts that wait at once (0416).
    `presence_probe` (the slideshow, the TV page, 0416): a server without a presence; the page only
    asks itself (HEAD: any answer means it is up) and never says it leaves.
    `presence_es5` (the TV page): the overlay alone, its own ES5 script asks (screen.js.j2).
@@ -21,27 +22,28 @@
 {% if not presence_es5 | default(false) %}
 <script nonce="{{ page_nonce }}">
 (() => {
+{% include "run_follow.js.j2" %}
   const ALIVE_MS = 10000;
-  const FAILURES = 2;
   const PROBE = {{ (presence_probe | default(false)) | tojson }};
   const own = window.fetch.bind(window);
-  let failed = 0;
   let ended = false;
   window.mhEnded = () => { ended = true; };
   const stopped = document.getElementById("mhStopped");
-  const lost = () => {
-    failed += 1;
-    if (!ended && failed >= FAILURES) { stopped.hidden = false; stopped.style.display = "flex"; }
-  };
+  const follower = mhRunFollower({
+    ask: own,
+    quiet: () => ended,
+    gone: () => { stopped.hidden = false; stopped.style.display = "flex"; },
+    back: () => { stopped.hidden = true; stopped.style.display = ""; },
+  });
   const ask = (leaving) => (PROBE
     ? own(window.location.pathname, { method: "HEAD", cache: "no-store" })
     : own("/api/alive", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leaving: leaving }) }));
   const alive = (leaving) => ask(leaving)
-    .then(() => { failed = 0; })
-    .catch(() => { if (!leaving) lost(); });
-  // A fetch of the page itself that finds no server (not one it cancelled): ask again at once.
+    .then((response) => { if (!leaving) follower.seen(response); })
+    .catch(() => { if (!leaving) follower.lost(); });
+  // A fetch of the page itself that finds no server (not one it cancelled): missed from now on.
   window.fetch = (...args) => own(...args).catch((error) => {
-    if (error && error.name !== "AbortError") { lost(); alive(false); }
+    if (error && error.name !== "AbortError") follower.lost();
     throw error;
   });
   window.addEventListener("pageshow", () => alive(false));

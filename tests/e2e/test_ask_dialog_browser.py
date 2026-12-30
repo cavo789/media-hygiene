@@ -37,8 +37,13 @@ _SUPPORT: Final = Path(__file__).parents[1] / "support"
 
 def _walk(tmp_path: Path, walk: str, template: str = "quarantine.html.j2") -> str:
     """Run `tests/support/<walk>` on a page (purge by default) in Chromium."""
+    return _walk_on(tmp_path, walk, render_page(template))
+
+
+def _walk_on(tmp_path: Path, walk: str, text: str) -> str:
+    """Run `tests/support/<walk>` on the text of a page in Chromium."""
     page = tmp_path / "quarantine.html"  # the name the browser's container reads
-    page.write_text(render_page(template), "utf-8")
+    page.write_text(text, "utf-8")
     shots = tmp_path / "shots"
     shots.mkdir()
     build_browser()
@@ -137,6 +142,34 @@ def test_another_network_is_asked_on_the_card_then_opened(tmp_path: Path) -> Non
         network="bridge",  # the script installs playwright first
     )
     assert run_browser(run, shots) == ""
+
+
+def test_the_home_page_follows_its_server_started_again(tmp_path: Path) -> None:
+    """Gone 2 s: reloaded by itself; gone for good: said, until it answers (0791)."""
+    page = tmp_path / "home.html"
+    page.write_text(page_text(home_page(relays_steps=True)), "utf-8")
+    told = tmp_path / "state.json"
+    state = home_state(make_runtime(make_locations(tmp_path)))
+    told.write_text(state.model_dump_json(), "utf-8")
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    build_browser()
+    run = BrowserRun(
+        name="media-hygiene-restart-home-walk",
+        scripts=(_SUPPORT / "restart_walk.py", page, told),
+        args=("/tmp/home.html", "/tmp/state.json"),  # noqa: S108  # in the browser's container
+        network="bridge",  # the script installs playwright first
+    )
+    assert run_browser(run, shots) == ""
+
+
+def test_the_library_follows_its_server_and_says_a_disk_unplugged(
+    tmp_path: Path,
+) -> None:
+    """The same on a page of photos; a file out of reach says why (0789, 0791)."""
+    alive = {"presence_es5": False, "presence_probe": False}  # as served
+    text = render_page("search.html.j2", given=alive)
+    assert _walk_on(tmp_path, "restart_walk.py", text) == ""
 
 
 def test_the_library_shows_few_controls_and_its_menus_open_by_the_keyboard(

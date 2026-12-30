@@ -241,7 +241,9 @@ so the tool stops before it compares anything.
 - With `mh`, nothing to do: before each command it shares a removable drive with Docker Desktop
   and says so (*D: is a removable drive: shared with Docker Desktop.*). If sharing fails, it
   stops with the advice below. After the command, it stops sharing the drive, so Windows'
-  *Safely Remove Hardware* can eject it. A drive another `mh` window still uses stays shared
+  *Safely Remove Hardware* can eject it. While the home page is
+  open, [`mh eject D:`](commands/launcher.md#remove-a-usb-stick-mh-eject) lets go of it. A drive
+  another `mh` window still uses stays shared
   (*D: stays shared with Docker Desktop: another mh window uses it.*) until Docker Desktop
   stops; to eject it once that window's command has ended, type
   `wsl -d docker-desktop umount /mnt/host/d` first.

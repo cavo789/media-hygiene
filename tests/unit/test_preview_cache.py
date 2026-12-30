@@ -12,8 +12,8 @@ from media_hygiene.report.preview_cache import (
     PreviewJob,
     cached_preview,
     render_kept,
-    trim_previews,
 )
+from media_hygiene.report.preview_trim import trim_previews
 
 if TYPE_CHECKING:
     from pathlib import Path

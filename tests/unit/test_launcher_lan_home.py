@@ -6,10 +6,7 @@ own; where `pwsh` is not installed (the devcontainer), its text only is checked.
 
 from __future__ import annotations
 
-import json
 import re
-import shutil
-import subprocess
 from dataclasses import replace
 from typing import TYPE_CHECKING, Final
 
@@ -23,6 +20,7 @@ from media_hygiene.services.launcher import (
     render_script,
 )
 from media_hygiene.services.launcher_lan import PRIVATE_IPV4, VPN_IPV4, lan_command
+from tests.support.powershell import needs_pwsh, run_powershell
 from tests.support.runtime import make_locations, make_runtime
 
 if TYPE_CHECKING:
@@ -32,9 +30,6 @@ _COMMANDS: Final = LauncherCommands(("audit", "home"), (), ("home",), (), 8088)
 _START: Final = "function global:_mh_lan {"
 _HOME: Final = "A0-B1-C2-D3-E4-F5"
 _HOTEL: Final = "10-20-30-40-50-60"
-_needs_pwsh = pytest.mark.skipif(
-    shutil.which("pwsh") is None, reason="PowerShell is not installed"
-)
 # Windows' commands, and what `mh` itself brings, played by the test. The network is in
 # `$net`: its address, its router, its category; `$tunnel` the adapters of a VPN.
 _STUBS: Final = r"""
@@ -93,20 +88,7 @@ def _run(tmp_path: Path, steps: str) -> dict[str, object]:
     """Run steps on the rendered functions of `mh --lan`, then read what they left."""
     script = _script(tmp_path)
     program = "\n".join((script[script.index(_START) :], _STUBS, steps, _RESULT))
-    tool = shutil.which("pwsh")
-    assert tool is not None
-    read = "Invoke-Expression ([Console]::In.ReadToEnd())"
-    done = subprocess.run(  # noqa: S603  # the script under test, on stubs only
-        (tool, "-NoProfile", "-Command", read),
-        input=program,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=120,
-    )
-    assert not done.stderr, done.stderr
-    found: dict[str, object] = json.loads(done.stdout)
-    return found
+    return run_powershell(program)
 
 
 def _lan(result: dict[str, object]) -> dict[str, object]:
@@ -115,7 +97,7 @@ def _lan(result: dict[str, object]) -> dict[str, object]:
     return lan
 
 
-@_needs_pwsh
+@needs_pwsh
 def test_the_first_private_network_is_remembered_then_opens_by_itself(
     tmp_path: Path,
 ) -> None:
@@ -133,7 +115,7 @@ $out += _mh_lan_open $true
     assert _HOME.replace("-", "") not in str(result["said"])
 
 
-@_needs_pwsh
+@needs_pwsh
 @pytest.mark.parametrize(
     "elsewhere",
     [
@@ -160,7 +142,7 @@ $opened = @(_mh_lan_page 'home')
     assert result["kept"] == [_HOME.replace("-", "")]
 
 
-@_needs_pwsh
+@needs_pwsh
 def test_a_first_network_windows_calls_public_is_asked_not_remembered(
     tmp_path: Path,
 ) -> None:
@@ -172,7 +154,7 @@ def test_a_first_network_windows_calls_public_is_asked_not_remembered(
     assert result["kept"] == []
 
 
-@_needs_pwsh
+@needs_pwsh
 @pytest.mark.parametrize(
     ("code", "expected"), [(8, ("new", 1)), (9, ("paired", 1)), (10, ("", 2))]
 )
@@ -201,7 +183,7 @@ $opened = @(_mh_lan_page 'home')
     assert not any(_HOTEL.replace("-", "") in str(word) for word in opened)
 
 
-@_needs_pwsh
+@needs_pwsh
 def test_an_unreadable_file_makes_no_network_home(tmp_path: Path) -> None:
     """Asked, never remembered over it (a folder at its place: every read fails)."""
     steps = f"""
@@ -215,7 +197,7 @@ Remove-Item -LiteralPath $file
     assert result["kept"] == []
 
 
-@_needs_pwsh
+@needs_pwsh
 def test_an_answer_about_another_network_opens_nothing(tmp_path: Path) -> None:
     """The PC moved between the question and the answer: asked again."""
     steps = f"""
@@ -231,7 +213,7 @@ _mh_lan_answer 10
     assert result["kept"] == [_HOME.replace("-", "")]
 
 
-@_needs_pwsh
+@needs_pwsh
 @pytest.mark.parametrize(("answer", "opens"), [("n", False), ("", False), ("o", True)])
 def test_the_slideshow_asks_in_the_console(
     tmp_path: Path, answer: str, *, opens: bool
@@ -253,7 +235,7 @@ $out = _mh_lan_open
         assert result["lan"] is None
 
 
-@_needs_pwsh
+@needs_pwsh
 @pytest.mark.parametrize(
     ("adapter", "taken"),
     [
@@ -288,7 +270,7 @@ $null = _mh_lan_open $true
         assert "MEDIA_HYGIENE_LAUNCHER_LAN_VPN=1" in opened
 
 
-@_needs_pwsh
+@needs_pwsh
 def test_an_operator_s_address_is_refused_without_the_option(tmp_path: Path) -> None:
     """100.64.0.0/10 on the adapter reaching the router: a mobile operator's."""
     result = _run(tmp_path, f"Net '100.64.0.7' '{_HOME}'\n$out = _mh_lan_open $true")

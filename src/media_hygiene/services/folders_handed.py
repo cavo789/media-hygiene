@@ -59,6 +59,7 @@ class HandedFolders(BaseModel):
     photos: tuple[HandedFolder, ...]
     backups: tuple[HandedFolder, ...]
     quarantines: tuple[HandedFolder, ...]
+    removable: tuple[str, ...] = ()  # the letters of the USB sticks shared (0788)
 
 
 @dataclass(frozen=True, slots=True)

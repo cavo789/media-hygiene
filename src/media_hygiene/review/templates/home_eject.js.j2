@@ -1,0 +1,28 @@
+{# The script of home.html.j2 for a USB stick to remove (0788): one button per stick mh shared
+   (`GET /api/eject`), a step like the others (`mh eject E:`); then where it stands: released,
+   still held, or gone from Windows, the only moment it is said that it can be pulled out. #}
+const EJECT_EVERY_MS = 2000;
+async function showEject() {
+  const answer = await fetch(P.eject, { cache: "no-store" }).catch(() => null);
+  if (!answer || !answer.ok) return; // the server starts again: the page reloads with it (0791)
+  drawEject(await answer.json());
+}
+function drawEject(told) {
+  const card = $("#ejectCard");
+  const lines = { released: T.ejectReleased, stuck: T.ejectStuck, gone: T.ejectGone };
+  const said = lines[told.state] ? `<p class="lan-note" role="status">${esc(fill(lines[told.state], { drive: told.drive }))}</p>` : "";
+  const buttons = told.drives.map((drive) => `<p class="lan-line"><button type="button" data-eject="${esc(drive)}">⏏ ${esc(fill(T.ejectButton, { drive: drive }))}</button></p>`).join("");
+  card.innerHTML = said + buttons;
+  card.hidden = !card.innerHTML;
+  $$("[data-eject]", card).forEach((button) => button.addEventListener("click", () => eject(button.dataset.eject)));
+  // Windows' own Eject is seen by mh alone: asked until the drive has gone.
+  if (told.state && told.state !== "gone") window.setTimeout(showEject, EJECT_EVERY_MS);
+}
+function eject(drive) {
+  const action = BY_ID.eject;
+  const command = `mh eject ${drive}:`;
+  if (!action || !RELAYS) { copyBox(command); return; }
+  post(P.step, { name: "eject", fields: { drive: `${drive}:` } })
+    .then((reply) => { if (reply.ok) taken(action, reply); else toast(reply.body.error || fill(T.failed, { status: reply.status }), "error"); })
+    .catch(() => stopped());
+}

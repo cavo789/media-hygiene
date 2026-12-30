@@ -26,6 +26,7 @@ function global:{{ function }} {
         if ($args[$i] -ne '--photos' -or $i + 1 -ge $args.Count) { $rest += $args[$i]; continue }
         $i++
         $folder = $args[$i]
+        if (_{{ function }}_out $folder) { Write-Host "{{ texts.unplugged }}"; continue }  # removed with `eject` (0788)
         $found = Resolve-Path -LiteralPath $folder -ErrorAction SilentlyContinue
         if (-not $found -or $found.ProviderPath -notmatch '^[A-Za-z]:') { Write-Host "{{ texts.missing }}"; $global:LASTEXITCODE = 2; return }
         $typed += '--photos', $found.ProviderPath
@@ -89,7 +90,7 @@ function global:{{ function }} {
 {% endfor %}
     }
     foreach ($folder in @({{ quoted(checked) }})) {
-        if (Test-Path -LiteralPath $folder) { continue }
+        if (_{{ function }}_there $folder) { continue }
         # The home server starts without a folder not plugged in: shown once it is (0359).
         if ($global:MediaHygieneDetach) { Write-Host "{{ texts.unplugged }}"; continue }
         Write-Host "{{ texts.missing }}"; $global:LASTEXITCODE = 2; return
@@ -117,6 +118,18 @@ function global:{{ function }} {
     # Beside the home server, which holds the port: files handed (0599), a step without a page (0586).
     if ($rest -contains '--chosen' -or $global:MediaHygieneStep) { $page = @() }
     if ($page) {
+{% if host.step_file %}
+        # Typed in another window while this user's home page runs: opened there, no second server (0790).
+        $there = if ($typed -or $global:MediaHygieneDetach -or $global:MediaHygieneRelay -or $global:MediaHygieneInside) { '' } else {
+            switch ("$rest") {
+{% for words, path in eject.pages %}
+                '{{ words }}' { '{{ path }}' }
+{% endfor %}
+                default { '' }
+            }
+        }
+        if ($there -and (_{{ function }}_page_open $there)) { $global:LASTEXITCODE = 0; return }
+{% endif %}
         # A page left by a closed window holds the port: stopped when its console is gone (0250).
         if (-not (_{{ function }}_page_free)) { $global:LASTEXITCODE = 1; return }
         $page += '--label', "{{ guards.label }}=powershell-$PID-$(_{{ function }}_started $PID)"
@@ -128,11 +141,11 @@ function global:{{ function }} {
     $network = @(if ($offline) { {{ listed(privilege.offline_words) }} })
     # A removable drive is shared with Docker Desktop first, or the command stops; the
     # drives this run mounted are unmounted after it, in finally (0252).
-    $hosts = @({{ quoted((script.data + script.backups + script.tools + script.drives) | map(attribute='host') | list) }}) + @(foreach ($volume in $given) { $volume }) + $source
+    $hosts = @(@({{ quoted((script.data + script.backups + script.tools + script.drives) | map(attribute='host') | list) }}) + @(foreach ($volume in $given) { $volume }) + $source | Where-Object { -not (_{{ function }}_out $_) })
     $shared = _{{ function }}_removable $hosts
     if ($null -eq $shared) { $global:LASTEXITCODE = 1; return }
     $marks = @($shared.labels)
-    $nas = {% if script.nas %}_{{ function }}_nas_mount $command{% else %}@{ mounts = @(); backups = @(); volumes = @(); shares = @() }{% endif %}  # 0245
+    $nas = {% if script.nas %}_{{ function }}_nas_mount $command{% else %}@{ mounts = @(); backups = @(); volumes = @(); shares = @(); off = @() }{% endif %}  # 0245
     $tty = @(if ($command -notin @({{ listed(script.commands.data) }})) { '-it' })
     # The home page in the background, its id in this file (`_{{ function }}_watch`, 0355).
     $detach = "$global:MediaHygieneDetach"
@@ -154,7 +167,10 @@ function global:{{ function }} {
     # The page names the folders given with --photos, a right-click's folder (0258).
     if ($relay -and $typed) { $relay += '-e', ('{{ photos }}=' + (@(for ($i = 1; $i -lt $typed.Count; $i += 2) { $typed[$i] }) -join '|')) }
 {% if script.folders %}
-    $null = New-Item -ItemType Directory -Force -Path {{ script.folders }}
+    # A quarantine on a drive not plugged in, or taken out: made once the drive is back.
+    foreach ($folder in @({{ script.folders }})) {
+        if (_{{ function }}_there ([IO.Path]::GetPathRoot($folder))) { $null = New-Item -ItemType Directory -Force -Path $folder }
+    }
 {% endif %}
     # `{{ function }} {{ share.verb }}`: an album's copies to send go to one fixed folder, mounted for this command only (0296).
     $share = @()
@@ -174,10 +190,13 @@ function global:{{ function }} {
     # The photo folders and backups; the home server leaves out those not plugged in (0359).
     $data = @(
 {% for volume in script.data %}
-        if (-not $detach -or "{{ volume.host }}" -notmatch '^[A-Za-z]:' -or (Test-Path -LiteralPath "{{ volume.host }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}${mode}" }
+        if (-not $detach -or "{{ volume.host }}" -notmatch '^[A-Za-z]:' -or (_{{ function }}_there "{{ volume.host }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}${mode}" }
 {% endfor %}
 {% for volume in script.backups %}
-        if (-not $detach -or "{{ volume.host }}" -notmatch '^[A-Za-z]:' -or (Test-Path -LiteralPath "{{ volume.host }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}:ro" }
+        if (-not $detach -or "{{ volume.host }}" -notmatch '^[A-Za-z]:' -or (_{{ function }}_there "{{ volume.host }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}:ro" }
+{% endfor %}
+{% for volume in script.drives %}
+        if (-not $detach -or (_{{ function }}_there "{{ volume.host[:3] }}")) { '-v'; "{{ volume.host }}:{{ volume.point.as_posix() }}" }
 {% endfor %}
     )
     # The home page lists every folder, a disk not plugged in included: `{{ function }}` alone knows them (0813).
@@ -221,7 +240,7 @@ function global:{{ function }} {
                 @photos `
                 @($nas.mounts) `
                 @(foreach ($volume in $source) { '-v'; "${volume}:ro" }) `
-{% for volume in script.tools + script.drives %}
+{% for volume in script.tools %}
                 -v "{{ volume.host }}:{{ volume.point.as_posix() }}" `
 {% endfor %}
                 @page `
@@ -348,6 +367,7 @@ function global:_{{ function }}_open {
 {% include 'mh_windows.ps1.j2' %}
 {% include 'mh_folders.ps1.j2' %}
 {% include 'mh_nas.ps1.j2' %}
+{% include 'mh_drives.ps1.j2' %}
 {% include 'mh_cloud.ps1.j2' %}
 {% include 'mh_phone.ps1.j2' %}
 {% include 'mh_phone_then.ps1.j2' %}

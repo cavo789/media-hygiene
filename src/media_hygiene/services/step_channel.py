@@ -29,8 +29,7 @@ finished, the journal closed (`services/step_stop.py`). A command of the host ha
 to look: `stoppable` says no, and the page shows no button.
 
 **The tab closed** changes nothing: the page opened again finds `running` or `done`.
-`mh` tells the server it knows all this with `QUIET_VARIABLE`; an older one runs every
-step in its window.
+`mh` tells the server it knows all this with `QUIET_VARIABLE`.
 """
 
 from __future__ import annotations
@@ -46,9 +45,10 @@ if TYPE_CHECKING:
 
 QUIET_VARIABLE: Final = "MEDIA_HYGIENE_LAUNCHER_QUIET"  # `1`: `mh` runs quiet steps
 STEP_VARIABLE: Final = "MEDIA_HYGIENE_STEP"  # the id of the step, in its container
-# They ask nothing, or run on the host with `_mh_ask`.
 _ALWAYS_QUIET: Final = frozenset({"audit", "share"})
-_HOST_QUIET: Final = frozenset({"shortcut", "explorer", "folders", "push", "pull"})
+_HOST_QUIET: Final = frozenset(
+    {"shortcut", "explorer", "folders", "push", "pull", "eject"}
+)
 # Quiet once confirmed in the page: the words then hold `--yes`.
 CONFIRMED: Final = frozenset({"clean", "import", "sort", "undo", "purge", "shrink"})
 # The password of a NAS, a phone, a page: never without the window or a port.
