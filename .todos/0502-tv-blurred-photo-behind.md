@@ -4,7 +4,7 @@
 - **Batch**: tv-slideshow
 - **Depends**: —
 - **Files**: `src/media_hygiene/slideshow/templates/screen.html.j2`, `src/media_hygiene/slideshow/templates/screen.js.j2`
-- **Needs maintainer**: a try on the Samsung TV's own browser (and the Chromecast): smooth or not
+- **Maintainer check after**: a try on the Samsung TV's own browser (and the Chromecast): smooth or not
 
 ## Why
 
@@ -26,3 +26,12 @@ tenter... Ce serait le même flou qu'une image de chapitre."
   browser at all. Keep a constant (or a `[slideshow]` setting only if TVs differ, see few-settings)
   to switch it off.
 - Tests: the page carries the layer, a video slide has none; the PC-made background when chosen.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The blurred background is made on the PC (small JPEG, Pillow, cached with the previews), from the start: no CSS blur behind the photos on the TV.
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

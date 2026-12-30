@@ -4,7 +4,7 @@
 - **Batch**: launcher
 - **Depends**: 0505
 - **Files**: `src/media_hygiene/services/launcher_host.py`, `src/media_hygiene/cli/templates/mh.ps1.j2`, `src/media_hygiene/review/templates/home_run.js.j2`, `src/media_hygiene/review/templates/album_bar.html.j2`, `src/media_hygiene/review/home_texts.py`, `tests/unit/`, `tests/measure/mh-measure.ps1`, `documentation/en/commands/launcher.md`, `documentation/fr/commands/launcher.md`
-- **Needs maintainer**: a run on Windows PowerShell 5.1 + Docker Desktop (with Avast) of the new host path
+- **Maintainer check after**: a run on Windows PowerShell 5.1 + Docker Desktop (with Avast) of the new host path
 
 ## Reported (maintainer, 2026-10-30)
 
@@ -34,3 +34,11 @@ That is what the page should do itself.
 4. PowerShell 5.1 only, ASCII; a step in `tests/measure/mh-measure.ps1` proves it on the
    maintainer's PC.
 5. Docs EN + FR; `docs_screenshots` should run after.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

@@ -4,7 +4,7 @@
 - **Batch**: launcher
 - **Depends**: 0503 (the relaunch on the same port must not fail on "Idle (process 0)"), 0511
 - **Files**: `src/media_hygiene/review/templates/page_header.html.j2`, `src/media_hygiene/review/templates/home_link.html.j2`, `src/media_hygiene/review/apply_api.py`, `src/media_hygiene/review/apply_relay.py`, `src/media_hygiene/services/review_serving.py`, `src/media_hygiene/cli/templates/mh.ps1.j2`, `src/media_hygiene/cli/templates/mh.sh.j2`, `src/media_hygiene/constants.py`, `tests/unit/`, `tests/measure/mh-measure.ps1`, `documentation/en/commands/launcher.md`, `documentation/fr/commands/launcher.md`
-- **Needs maintainer**: a run on Windows PowerShell 5.1 + Docker Desktop of the new path
+- **Maintainer check after**: a run on Windows PowerShell 5.1 + Docker Desktop of the new path
 
 ## Reported (maintainer, 2026-10-30)
 
@@ -42,3 +42,11 @@ both — by design, against the standard the maintainer expects.
 Before: a page opened from the console is a dead end (no way home, no Apply: Ctrl+C, type
 `mh`, type `clean --decisions`). After: the same two buttons on every page, however it was
 opened.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

@@ -4,7 +4,7 @@
 - **Batch**: tv-slideshow
 - **Depends**: 0502
 - **Files**: `src/media_hygiene/slideshow/templates/screen.html.j2`, `src/media_hygiene/slideshow/templates/screen.js.j2`, `src/media_hygiene/slideshow/templates/slideshow.html.j2`, `src/media_hygiene/slideshow/templates/slideshow.js.j2`, `src/media_hygiene/slideshow/show.py`, `src/media_hygiene/slideshow/routes.py`, `src/media_hygiene/i18n/locales/fr/LC_MESSAGES/media_hygiene.po`, `documentation/en/commands/slideshow.md`, `documentation/fr/commands/slideshow.md`
-- **Needs maintainer**: watch it on the family TV (smoothness of its browser)
+- **Maintainer check after**: watch it on the family TV (smoothness of its browser)
 
 ## Reported (maintainer, 2026-11-01)
 
@@ -29,3 +29,11 @@ switched on/off from the phone, as the music will be (0544).
   `prefers-reduced-motion`: Ken Burns off.
 - Tests: the toggle round-trip phone → show → TV page; docs in both languages; say that
   `docs_screenshots` should run.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

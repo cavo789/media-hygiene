@@ -4,7 +4,7 @@
 - **Batch**: launcher
 - **Depends**: 0376
 - **Files**: `src/media_hygiene/cli/templates/mh.ps1.j2`, a new `src/media_hygiene/cli/templates/mh_pull.ps1.j2`, `src/media_hygiene/cli/templates/mh.sh.j2`, `src/media_hygiene/services/pull_plan.py`, a new `pull-step` command in `src/media_hygiene/cli/`, `src/media_hygiene/actions/` (journal `Phase.PULL`), `src/media_hygiene/cli/menu_catalog_*.py`, `tests/support/docs/scenario.py`, `.config/mkdocs/mkdocs.yml`, `tests/measure/mh-measure.ps1`, `documentation/en/commands/`, `documentation/fr/commands/`
-- **Needs maintainer**: the crash rehearsal on Windows (a step of `mh-measure.ps1`)
+- **Maintainer check after**: the crash rehearsal on Windows (a step of `mh-measure.ps1`)
 
 ## Why
 
@@ -28,3 +28,12 @@ crash rehearsal step.
 ## Explicit NON-goals
 
 - Any write on the push target (NAS) during a pull.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- Built tonight although it writes photos and cannot run on Windows here. The first real use is a rehearsal on synthetic files in a temporary folder (the `mh-measure.ps1` step), never on the real library; say so in the pull request.
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

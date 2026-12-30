@@ -4,7 +4,7 @@
 - **Batch**: safety-net
 - **Depends**: —
 - **Files**: `src/media_hygiene/services/push_listing.py`, `src/media_hygiene/services/push_proof.py`, `src/media_hygiene/services/quarantine_ledger.py`, `src/media_hygiene/services/safety.py`
-- **Needs maintainer**: a `mh push` run on Windows to the real NAS after the change (a step of `mh-measure.ps1`)
+- **Maintainer check after**: a `mh push` run on Windows to the real NAS after the change (a step of `mh-measure.ps1`)
 
 Decided by the maintainer on 2026-11-11, review of the iterate of 2026-11-10 (PR #77).
 
@@ -21,3 +21,11 @@ only-copy count and the card read it.
 - [ ] A file already on the NAS is no longer an only copy (test with a fake listing)
 - [ ] The card's "files newer than the last push" read from it instead of index dates
 - [ ] What happens when the NAS folder moves or the target changes: written and tested
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

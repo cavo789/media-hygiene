@@ -4,7 +4,7 @@
 - **Batch**: tv-slideshow
 - **Depends**: 0508
 - **Files**: `src/media_hygiene/review/templates/` (a test page), `src/media_hygiene/review/shared_routes.py`, `tests/unit/` (route test)
-- **Needs maintainer**: the test on the family TV
+- **Maintainer check after**: the test on the family TV
 
 ## Reported (maintainer, 2026-10-31)
 
@@ -55,3 +55,11 @@ phone, not from the TV: whether the TV page may play sound then depends on the d
 
 One gesture instead of two (show + separate music app), music ending with the show; small gain,
 hence the test before any implementation.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

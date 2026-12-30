@@ -4,7 +4,7 @@
 - **Batch**: one-interface
 - **Depends**: 0506, 0586
 - **Files**: `src/media_hygiene/cli/templates/mh_phone.ps1.j2`, `src/media_hygiene/cli/templates/mh_nas.ps1.j2`, `src/media_hygiene/cli/templates/mh_push.ps1.j2`, `src/media_hygiene/cli/templates/mh_menu.ps1.j2`, `src/media_hygiene/cli/templates/mh_cloud.ps1.j2`, `src/media_hygiene/review/templates/home_run.js.j2`, `tests/unit/`, `tests/measure/mh-measure.ps1`
-- **Needs maintainer**: a run on Windows PowerShell 5.1 + Docker Desktop (with Avast) of each question moved
+- **Maintainer check after**: a run on Windows PowerShell 5.1 + Docker Desktop (with Avast) of each question moved
 
 Filed by the UX / speed / security review of 2026-11-10 (asked by the maintainer; analysis only, no code changed).
 
@@ -44,3 +44,12 @@ page back to the PowerShell window.
 
 Before: 10 console questions (measured). After: only those listed as kept on purpose
 (estimated: the menu's, perhaps the password).
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The NAS password moves to the page, **from the PC's door only**, never a phone, never written in clear to a file or a log, within the limits the *Proposal* sets. If no safe hand-over to `mh.ps1` is found, leave that one question in the console, build the others, and put it in the feedback file as a question.
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

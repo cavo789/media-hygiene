@@ -4,7 +4,7 @@
 - **Batch**: import
 - **Depends**: 0379
 - **Files**: `src/media_hygiene/cli/templates/mh_phone.ps1.j2`, `src/media_hygiene/services/launcher_phone.py`, `src/media_hygiene/services/launcher_phone_say.py`, `documentation/en/commands/import.md`, `documentation/fr/commands/import.md`
-- **Needs maintainer**: one `mh import --phone` with the phone plugged in, after the change
+- **Maintainer check after**: one `mh import --phone` with the phone plugged in, after the change
 
 ## Decided (review of 2026-10-27)
 
@@ -20,3 +20,11 @@
 ## Explicit NON-goals
 
 - Moving the existing `Phone\` folder.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

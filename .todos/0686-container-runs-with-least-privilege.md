@@ -4,7 +4,7 @@
 - **Batch**: launcher
 - **Depends**: —
 - **Files**: `src/media_hygiene/cli/templates/mh.ps1.j2`, `src/media_hygiene/cli/templates/mh.sh.j2`, `src/media_hygiene/services/launcher.py`, `tests/e2e/`, `tests/measure/mh-measure.ps1`, `documentation/en/reference-safety.md`, `documentation/fr/reference-safety.md`
-- **Needs maintainer**: a run on Windows PowerShell 5.1 + Docker Desktop of every verb with the new flags (a step of `mh-measure.ps1`)
+- **Maintainer check after**: a run on Windows PowerShell 5.1 + Docker Desktop of every verb with the new flags (a step of `mh-measure.ps1`)
 
 Filed by the UX / speed / security review of 2026-11-10 (asked by the maintainer; analysis only, no code changed).
 
@@ -46,3 +46,11 @@ can read every photo mounted and send them out.
 
 Before: a decoder bug gives code with the default capabilities and internet access next to
 the whole library. After: no capability, no way out for the verbs that read everything.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

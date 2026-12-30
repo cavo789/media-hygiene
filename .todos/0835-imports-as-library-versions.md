@@ -4,7 +4,6 @@
 - **Batch**: import
 - **Depends**: none
 - **Files**: `src/media_hygiene/services/import_run.py`, `src/media_hygiene/services/history_runs.py`, `src/media_hygiene/services/history_rows.py`, `src/media_hygiene/search/`, `src/media_hygiene/actions/copy_in.py`, `src/media_hygiene/cli/menu_catalog_import.py`, `documentation/en/commands/history.md`, `documentation/fr/commands/history.md`, `tests/unit/`
-- **Needs maintainer**: the name shown for a version (date only, date + source folder, a label typed at import?)
 
 ## Idea (maintainer, 2026-11-15)
 
@@ -42,3 +41,9 @@ Branches, diffs of edits, versioning of photo contents: the library stays plain 
 - Library filter by import, tested with the demo tree (two imports, one undone).
 - Undo after a `sort` move removes the moved copy (test), and the index forgets it.
 - Docs (en + fr), menu catalog entry, `.po` updated.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- A version is named by its date and its source folder ("14 November 2026, Marie's iPhone"): nothing to type at import.

@@ -4,7 +4,6 @@
 - **Batch**: search
 - **Depends**: —
 - **Files**: `.todos/PARTIAL/PARTIAL_0665-library-bar-and-filters-grouped-in-menus.md`, `src/media_hygiene/review/templates/pick_acting.html.j2`, `src/media_hygiene/review/templates/pick_bar.css.j2`, `src/media_hygiene/review/templates/pick_bar_panel.js.j2`, `src/media_hygiene/review/templates/slideshow_menu.html.j2`, `src/media_hygiene/review/templates/album_bar.html.j2`, `src/media_hygiene/search/templates/search.html.j2`
-- **Needs maintainer**: the first CI run's real count of visible controls
 
 Split from section 0665 of PARTIAL 0718 (`.todos/PARTIAL/PARTIAL_0718-code-left-in-partial-todos.md`), as decided by the maintainer in the review of 2026-11-12 (one TODO per remaining section). Source TODO: `.todos/PARTIAL/PARTIAL_0665-library-bar-and-filters-grouped-in-menus.md`.
 
@@ -23,3 +22,9 @@ Split from section 0665 of PARTIAL 0718 (`.todos/PARTIAL/PARTIAL_0718-code-left-
 - File follow-ups for what is really left; every figure says *measured* or *estimated*; a new limit: say whether it should be a setting.
 - Documentation EN + FR and French strings when something user-facing changes.
 - Part of this needs the maintainer (see *Needs maintainer*): do the code part, leave the rest said in the report, never guess it.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The real count of visible controls is read in the logs of the CI runs already done (`gh run view --log`), not asked to the maintainer.

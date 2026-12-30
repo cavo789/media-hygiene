@@ -4,7 +4,7 @@
 - **Batch**: people
 - **Depends**: none
 - **Files**: `src/media_hygiene/config/face_refs.py`, `src/media_hygiene/services/face_refs_audit.py`, `src/media_hygiene/services/face_ids_read.py`, `src/media_hygiene/services/photo_refs_audit.py`, `src/media_hygiene/people/person_files.py`
-- **Needs maintainer**: the result of the check below on the real `Maria-Angela.toml` (which folder the bare lines point to, whether it is analysed or a backup)
+- **Maintainer check after**: the result of the check below on the real `Maria-Angela.toml` (which folder the bare lines point to, whether it is analysed or a backup)
 
 ## Reported (maintainer, 2026-11-15)
 
@@ -43,3 +43,12 @@ and the file shows a container path (`/data/c/…`) a Windows reader does not kn
 - After an audit, a face in a backup folder keeps its line, with the host path, and is
   counted in the audit's line.
 - An old file with bare lines still loads (`tests/fixtures/` of 0570).
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- Build items 2 to 4 without waiting for the check on the real file; item 1 is done on the demo tree. Nothing is removed from a people file without the user's click.
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

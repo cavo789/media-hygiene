@@ -4,7 +4,7 @@
 - **Batch**: lan-security
 - **Depends**: —
 - **Files**: `src/media_hygiene/review/lan_address.py`, `src/media_hygiene/review/lan_problem.py`, `src/media_hygiene/cli/templates/mh_lan.ps1.j2`, `src/media_hygiene/services/launcher_lan.py`, `documentation/en/commands/home.md`, `documentation/fr/commands/home.md`, `documentation/en/reference-safety.md`, `documentation/fr/reference-safety.md`
-- **Needs maintainer**: a try with Tailscale (or WireGuard) on the PC and one phone, away from home (4G), once the VPN acceptance is built
+- **Maintainer check after**: a try with Tailscale (or WireGuard) on the PC and one phone, away from home (4G), once the VPN acceptance is built
 
 Filed by the UX / speed / security review of 2026-11-10 (asked by the maintainer; analysis only, no code changed).
 
@@ -77,3 +77,12 @@ Proposed: A + C now (documented), B as a setting later if the try is good, D nev
 Before: no stated way, and a laptop that opens the library to any network Windows calls
 private. After: a documented, safe way to show photos at relatives', and a door that opens
 by itself only at home.
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The VPN is an **option at each launch** (`mh --lan --vpn`), not a `config.toml` setting: without it a 100.64.0.0/10 address stays refused, and nothing stays open from one launch to the next. This replaces `[review] lan_vpn` of option B.
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.

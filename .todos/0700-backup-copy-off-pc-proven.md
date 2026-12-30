@@ -4,7 +4,7 @@
 - **Batch**: safety-net
 - **Depends**: —
 - **Files**: `src/media_hygiene/cli/templates/mh_backup.ps1.j2`, `src/media_hygiene/services/safety.py`, `src/media_hygiene/services/cache_backup.py`
-- **Needs maintainer**: a `mh backup` on Windows with a push target set, after the change
+- **Maintainer check after**: a `mh backup` on Windows with a push target set, after the change
 
 Decided by the maintainer on 2026-11-11, review of the iterate of 2026-11-10 (PR #77).
 
@@ -18,3 +18,11 @@ that copy, read back (archives counted and listed there), and the card turns gre
 
 - [ ] The note written only after the copy is read back; the card reads it
 - [ ] Amber again when the note is older than the last backup
+
+## Decided (2026-12-30)
+
+By the maintainer, before an unattended run:
+
+- The code, its tests and its docs do not wait for the check of the header: it comes after,
+  before the merge. Put it in the feedback file and the pull request with the exact command,
+  and say plainly that it was not run.
