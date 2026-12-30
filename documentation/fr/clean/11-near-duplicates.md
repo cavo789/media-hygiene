@@ -132,7 +132,7 @@ mh review --near
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v "D:\Ancien disque:/data/d/Ancien disque:ro" `
   -v media-hygiene-cache:/cache `
@@ -223,7 +223,7 @@ mh clean --tier near-all --decisions
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v media-hygiene-cache:/cache `
@@ -274,7 +274,7 @@ prochain 'review' repart de zéro.
 💡 Après un undo, 'media-hygiene clean --decisions
 decisions.applied-20261127-222146.json' l'applique à nouveau.
 💡 Vous changez d'avis ? 'media-hygiene undo 20261127-222146' restaure tout :
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v "$HOME\media-hygiene\config:/config" `
@@ -285,7 +285,7 @@ docker run --rm -it `
   cavo789/media-hygiene --locale fr undo 20261127-222146
 👉 Et maintenant : une fois vérifié, 'purge' libère la place des fichiers mis de
 côté.
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v "$HOME\media-hygiene\config:/config" `

@@ -13,6 +13,7 @@ from importlib.metadata import version
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.cli.home_actions import home_actions, home_next
+from media_hygiene.cli.home_confirm import with_asks
 from media_hygiene.cli.home_cycle import CycleFacts, home_spaces
 from media_hygiene.cli.home_favourites import (
     SUGGESTED,
@@ -66,13 +67,13 @@ def home_state(runtime: Runtime) -> HomeState:
     """
     status = read_status(runtime)
     purge_days = runtime.settings.clean.purge_hint_days
-    windows = windows_menu()
-    menu = build_menu(status, purge_days, windows=windows)
+    menu = build_menu(status, purge_days, windows=windows_menu())
     page = with_forget_names(_on_page(menu), runtime.locations.config_file)
     areas = full_catalog().areas
     update = home_update(runtime, menu)
     reports = _reports_dir(runtime)
-    actions = home_actions(page)
+    pending = home_pending(reports)
+    actions = with_asks(home_actions(page), status, pending)
     known = {action.name for action in actions}
     starred = shown_favourites(read_favourites(runtime.locations.config_file), known)
     config = runtime.locations.config_file
@@ -101,12 +102,12 @@ def home_state(runtime: Runtime) -> HomeState:
         else None,
         update=update,
         stale=say_stamp(),
-        windows=windows,
+        windows=windows_menu(),
         ai=bool(runtime.settings.classify.ai.model),
         favourites=starred or shown_favourites(SUGGESTED, known),
         suggested=not starred,
         family_title=runtime.settings.home.family_title,
-        pending=home_pending(reports),
+        pending=pending,
     )
 
 

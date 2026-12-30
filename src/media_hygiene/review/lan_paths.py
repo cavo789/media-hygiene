@@ -17,8 +17,8 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.docs.pages import DOCS_PREFIX
 from media_hygiene.review.album_show import ALBUM_STEP, SLIDESHOW_PAGE, TV_CHOOSE
-from media_hygiene.review.home_app import AUDIT_PATH
 from media_hygiene.review.home_assets import ASSETS_PREFIX, FAVICON_PATH
+from media_hygiene.review.home_audit_api import AUDIT_PATH
 from media_hygiene.review.home_more_api import SAFETY_PATH
 from media_hygiene.review.home_views import REPORTS_PREFIX
 from media_hygiene.review.http import ContentType

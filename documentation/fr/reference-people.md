@@ -9,7 +9,7 @@ audits ont listées, depuis le cache : lancez d'abord un [audit](start/01-first-
 sur votre ordinateur.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -108,7 +108,7 @@ Une fois nommées, les personnes sont des mots de [`library`](commands/library.m
 lancer d'autre :
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
   cavo789/media-hygiene --locale fr search Chloé montagne
 ```
@@ -206,7 +206,7 @@ personnelles le plus sensible (RGPD, article 9). L'outil les traite comme telles
 ## Mesurer d'abord : `--sample`
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
   cavo789/media-hygiene --locale fr people --sample 200
 ```
 

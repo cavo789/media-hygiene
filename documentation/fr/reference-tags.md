@@ -9,7 +9,7 @@ lancez d'abord un [audit](start/01-first-audit.md), avec `/cache` monté
 photos.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -90,7 +90,7 @@ Avec Docker Engine (Linux, WSL), ajoutez `--add-host=host.docker.internal:host-g
 ### Mesurer d'abord : `--sample`
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene --locale fr tags --sample 20
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene --locale fr tags --sample 20
 ```
 
 Il décrit 20 photos prises au hasard, affiche leur phrase, leurs mots et leur temps, puis
@@ -116,7 +116,7 @@ dates et des lieux, et les réponses déjà dans le cache.
 ### Un dossier d'abord : `--path`
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene --locale fr tags --path "C:\Photos\2022"
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene --locale fr tags --path "C:\Photos\2022"
 ```
 
 Seulement les photos sous ce dossier (répétez `--path` pour plusieurs).
@@ -124,7 +124,7 @@ Seulement les photos sous ce dossier (répétez `--path` pour plusieurs).
 ## Retrouver une photo par ses mots : `library`
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene --locale fr search
@@ -164,7 +164,7 @@ carte graphique, rien n'est envoyé), et `library` classe ensuite les photos par
 montrent, en français ou en anglais :
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene tags --meaning   # intégré : un modèle sur le processeur de ce PC
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene tags --meaning   # intégré : un modèle sur le processeur de ce PC
 ```
 
 - **Ce qu'il trouve** : ce qui se voit. Mesuré sur 1 000 photos du mainteneur avec 20 recherches
@@ -201,7 +201,7 @@ Lightroom ou Immich (bibliothèque externe), `xmp` les écrit dans des **fichier
 de petits fichiers `.xmp` à côté des photos : les photos elles-mêmes ne sont jamais modifiées.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

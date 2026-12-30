@@ -323,7 +323,7 @@ def test_powershell_asks_before_reading_onedrive_cloud_only_photos() -> None:
     assert roots in text
     assert "$global:MediaHygieneCloud[$part] = $seen" in text
     assert "ContainsKey($part)) { return $global:MediaHygieneCloud[$part] }" in text
-    assert 'Read-Host "Continuer ? (o/N)"' in text
+    assert '_mh_ask "Continuer ? (o/N)"' in text
     assert "if ($answer -notin @('y', 'o')) { return $false }" in text
     assert "sont uniquement dans le cloud OneDrive" in text
     assert "Toujours conserver sur cet appareil" in text

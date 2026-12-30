@@ -20,7 +20,7 @@ mh undo
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v media-hygiene-cache:/cache `

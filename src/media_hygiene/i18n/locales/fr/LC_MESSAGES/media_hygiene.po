@@ -806,6 +806,9 @@ msgstr ""
 ": un dossier listé il y a plus de ce nombre de jours est relu de toute "
 "façon. 0 relit tous les dossiers à chaque fois."
 
+msgid "A folder to restore. Repeatable."
+msgstr "Un dossier à remettre. Répétable."
+
 #, python-brace-format
 msgid "A full run would analyse {count} more photos: about {duration}."
 msgstr ""
@@ -1031,6 +1034,9 @@ msgstr ""
 msgid "A proposal to apply"
 msgstr "Une proposition à appliquer"
 
+msgid "A question waits in the window where mh runs: answer it there."
+msgstr "Une question attend dans la fenêtre où tourne mh : répondez-y là."
+
 msgid ""
 "A restore keeps the current content as a version first: it can always be "
 "taken back."
@@ -1252,6 +1258,9 @@ msgstr "Ajouter un dossier de photos"
 msgid "Add it as a place"
 msgstr "L'ajouter comme lieu"
 
+msgid "Add its folder with mh folders add, then type the undo again."
+msgstr "Ajoutez son dossier avec mh folders add, puis retapez l'annulation."
+
 msgid ""
 "Add or remove a photo folder: mh folders add (a window to choose it) or "
 "mh folders add <folder>, mh folders remove <folder>. A backup, compared, "
@@ -1358,6 +1367,9 @@ msgstr "Avancé : analyse (remplace scan.* de config.toml)"
 
 msgid "Advanced: the short command that keeps your folders."
 msgstr "Avancé : la commande courte qui retient vos dossiers."
+
+msgid "After a crash: put the photos back"
+msgstr "Après une panne : remettre les photos"
 
 msgid ""
 "After an 'import', name the new photos' places online (buildings, "
@@ -1471,6 +1483,9 @@ msgstr "Toutes vos photos dans Excel"
 #, python-brace-format
 msgid "All {total} files found are picked"
 msgstr "Les {total} fichiers trouvés sont choisis"
+
+msgid "Already at their place"
+msgstr "Déjà à leur place"
 
 #, python-brace-format
 msgid "Already copied by an earlier mh import --phone: {count}."
@@ -1687,6 +1702,9 @@ msgstr ""
 msgid "Another step runs: wait for its end."
 msgstr "Une autre étape tourne : attendez sa fin."
 
+msgid "Another version on the PC: left alone"
+msgstr "Une autre version sur le PC : laissée telle quelle"
+
 msgid ""
 "Answered: the files marked 🗑️ are remembered with 'clean --decisions', "
 "set aside if they come back; the others are forgotten."
@@ -1750,6 +1768,12 @@ msgstr "Appliquer tourne toutes les photos montrées."
 
 msgid "Apply your choices"
 msgstr "Appliquer vos choix"
+
+#, python-brace-format
+msgid "Apply {count} choice?"
+msgid_plural "Apply {count} choices?"
+msgstr[0] "Appliquer {count} choix ?"
+msgstr[1] "Appliquer {count} choix ?"
 
 msgid "April"
 msgstr "avril"
@@ -1887,6 +1911,18 @@ msgstr ""
 
 msgid "Back after being set aside"
 msgstr "Revenus après une mise de côté"
+
+#, python-brace-format
+msgid "Back at its place: {count} file ({size}), its SHA-256 checked."
+msgid_plural "Back at their place: {count} files ({size}), each SHA-256 checked."
+msgstr[0] "De retour à sa place : {count} fichier ({size}), son SHA-256 vérifié."
+msgstr[1] ""
+"De retour à leur place : {count} fichiers ({size}), chaque SHA-256 "
+"vérifié."
+
+#, python-brace-format
+msgid "Back from {target}:"
+msgstr "De retour depuis {target} :"
 
 #, python-brace-format
 msgid "Back on the disk, read again at {time}: {count} files."
@@ -2201,6 +2237,9 @@ msgstr "Changé d'avis ? Recopiez {backup} sur {config}."
 msgid "Changed your mind? This puts back what was renamed or set aside:"
 msgstr "Changé d'avis ? Ceci remet ce qui a été renommé ou mis de côté :"
 
+msgid "Changed your mind? This removes the copies you have not edited:"
+msgstr "Changé d'avis ? Ceci retire les copies que vous n'avez pas modifiées :"
+
 #, python-brace-format
 msgid "Changed: {keys}"
 msgstr "Changé : {keys}"
@@ -2275,6 +2314,11 @@ msgid ""
 msgstr ""
 "Vérifié sur Docker Hub au plus une fois par jour ; {setting} dans "
 "config.toml coupe la vérification."
+
+msgid "Checking each copy against the backup (its SHA-256): it may be long…"
+msgstr ""
+"Vérification de chaque copie avec la sauvegarde (son SHA-256) : cela peut"
+" être long…"
 
 msgid "Checking that files can be read"
 msgstr "Vérification de la lisibilité des fichiers"
@@ -2653,8 +2697,14 @@ msgstr "Copies à envoyer"
 msgid "Copies without showing the files: the page shows them first."
 msgstr "Copie sans montrer les fichiers : la page les montre d'abord."
 
+msgid "Copy"
+msgstr "Copier"
+
 msgid "Copy and paste this command to run it again."
 msgstr "Copiez-collez cette commande pour relancer."
+
+msgid "Copy every new file of this folder?"
+msgstr "Copier chaque nouveau fichier de ce dossier ?"
 
 msgid ""
 "Copy into your photos what only a folder holds (your NAS, a USB disk, an "
@@ -2684,6 +2734,9 @@ msgstr "Copier la commande"
 msgid "Copy the command {command}"
 msgstr "Copier la commande {command}"
 
+msgid "Copy the files only your backup has?"
+msgstr "Copier les fichiers que seule votre sauvegarde a ?"
+
 msgid "Copy the link"
 msgstr "Copier le lien"
 
@@ -2708,6 +2761,9 @@ msgstr ""
 "Copier d'abord la quarantaine dans ce dossier, vérifier chaque octet de "
 "la copie, et seulement ensuite l'effacer."
 
+msgid "Copy them back? (y/n)"
+msgstr "Les recopier ? (o/n)"
+
 msgid "Copy them into your photos?"
 msgstr "Les copier dans vos photos ?"
 
@@ -2726,12 +2782,22 @@ msgstr ""
 msgid "Copy without asking first."
 msgstr "Copier sans demander d'abord."
 
+#, python-brace-format
+msgid "Copy {count} file only your backup has?"
+msgid_plural "Copy {count} files only your backup has?"
+msgstr[0] "Copier {count} fichier que seule votre sauvegarde a ?"
+msgstr[1] "Copier {count} fichiers que seule votre sauvegarde a ?"
+
 msgid "Copying"
 msgstr "Copie"
 
 #, python-brace-format
 msgid "Copying: {done} of {total}…"
 msgstr "Copie : {done} sur {total}…"
+
+#, python-brace-format
+msgid "Copying: {made} of {total} files…"
+msgstr "Copie : {made} fichiers sur {total}…"
 
 msgid "Correct it, then run the same command again."
 msgid_plural "Correct them, then run the same command again."
@@ -2753,6 +2819,14 @@ msgstr "Impossible de supprimer {key}."
 #, python-brace-format
 msgid "Could not write {path}."
 msgstr "Impossible d'écrire {path}."
+
+#, python-brace-format
+msgid ""
+"Counted by the last audit ({size}); the step looks at your folders again "
+"and compares every byte."
+msgstr ""
+"Comptées par le dernier audit ({size}) ; l'étape regarde à nouveau vos "
+"dossiers et compare chaque octet."
 
 msgid "Counting the photos to look at…"
 msgstr "Décompte des photos à regarder…"
@@ -3030,6 +3104,9 @@ msgstr "Supprimer du téléphone"
 msgid "Delete the copies at once"
 msgstr "Supprimer les copies tout de suite"
 
+msgid "Delete the extra copies at once?"
+msgstr "Supprimer tout de suite les copies en trop ?"
+
 msgid "Delete the place"
 msgstr "Supprimer le lieu"
 
@@ -3046,6 +3123,12 @@ msgstr[0] ""
 msgstr[1] ""
 "Supprimer le lieu {name} ? Ses {n} photos placées à la main reviennent à "
 "leur GPS. Les photos restent où elles sont."
+
+#, python-brace-format
+msgid "Delete {count} extra copy at once?"
+msgid_plural "Delete {count} extra copies at once?"
+msgstr[0] "Supprimer tout de suite {count} copie en trop ?"
+msgstr[1] "Supprimer tout de suite {count} copies en trop ?"
 
 #, python-brace-format
 msgid "Delete {ticked} files ({size}) from the phone"
@@ -3455,6 +3538,13 @@ msgstr ""
 "ou réécrit par un programme qui a gardé sa date — regardez. À gauche, le "
 "fichier tel qu'il est ; à droite, sa bonne copie."
 
+msgid ""
+"Each file comes back where it was, never over another one. A sort done in"
+" several runs is undone whole."
+msgstr ""
+"Chaque fichier revient où il était, jamais par-dessus un autre. Un tri "
+"fait en plusieurs exécutions est annulé en entier."
+
 msgid "Each file goes back exactly where it was."
 msgstr "Chaque fichier revient exactement où il était."
 
@@ -3477,6 +3567,13 @@ msgid ""
 msgstr ""
 "Chaque fichier que la relecture a trouvé abîmé, à côté de sa bonne copie "
 ": restaurez-le, journalisé ; undo remet le fichier abîmé."
+
+msgid ""
+"Each goes to the folder the plan gives it, never over another file, none "
+"is deleted."
+msgstr ""
+"Chacun va dans le dossier que le plan lui donne, jamais par-dessus un "
+"autre fichier, aucun n'est supprimé."
 
 msgid ""
 "Each group holds faces that look alike: probably one person. Type a name "
@@ -4659,6 +4756,9 @@ msgid "For mh import --phone: which files of a phone are new, from its listing."
 msgstr ""
 "Pour mh import --phone : quels fichiers d'un téléphone sont nouveaux, "
 "d'après sa liste."
+
+msgid "For mh pull: one step of a restore, on stdin and stdout."
+msgstr "Pour mh pull : une étape d'une remise en place, sur stdin et stdout."
 
 msgid "For mh push: one step of a backup, its lines on stdin and stdout."
 msgstr "Pour mh push : une étape d'une sauvegarde, ses lignes sur stdin et stdout."
@@ -6321,6 +6421,9 @@ msgstr ""
 "tri année/année-mois/événement : montre chaque changement, demande, "
 "écrit."
 
+msgid "Move the files as the plan says?"
+msgstr "Déplacer les fichiers comme le plan le dit ?"
+
 msgid ""
 "Move the files of this event to the folder said above, journaled: undo "
 "puts them back. Then the next event to decide."
@@ -6395,6 +6498,12 @@ msgid "Move to their month…"
 msgstr "Déplacer vers leur mois…"
 
 #, python-brace-format
+msgid "Move {count} file?"
+msgid_plural "Move {count} files?"
+msgstr[0] "Déplacer {count} fichier ?"
+msgstr[1] "Déplacer {count} fichiers ?"
+
+#, python-brace-format
 msgid "Move {count} files into {folders} folders?"
 msgstr "Déplacer {count} fichiers dans {folders} dossiers ?"
 
@@ -6426,6 +6535,9 @@ msgid ""
 msgstr ""
 "Déplacés hors du téléphone avec un autre contenu que celui prouvé : "
 "{count}, gardés dans {folder}."
+
+msgid "Moved on the PC since: not copied a second time"
+msgstr "Déplacé sur le PC depuis : pas copié une seconde fois"
 
 msgid "Moved on the PC: renamed on the backup, nothing sent"
 msgstr "Déplacés sur le PC : renommés dans la sauvegarde, rien n'est renvoyé"
@@ -7009,6 +7121,16 @@ msgstr "Aucun config.toml créé : le conteneur ne peut pas écrire dans {folder
 
 msgid "No copy of it is left on the PC to show."
 msgstr "Il n'en reste pas de copie à montrer sur le PC."
+
+msgid ""
+"No count is known yet: the step compares the folder with your library "
+"first. To see the files before, use the import page."
+msgstr ""
+"Nombre pas encore connu : l'étape compare d'abord le dossier à votre "
+"bibliothèque. Pour voir les fichiers avant, utilisez la page d'import."
+
+msgid "No count is known: the step looks at your folders first."
+msgstr "Nombre pas encore connu : l'étape regarde d'abord vos dossiers."
 
 msgid "No damaged file known. 🔒 Nothing was changed."
 msgstr "Aucun fichier abîmé connu. 🔒 Rien n'a été modifié."
@@ -7602,6 +7724,12 @@ msgstr ""
 "Non comparés, car media-hygiene ne les regarde pas (rien à faire) : "
 "{details}."
 
+#, python-brace-format
+msgid "Not copied back: {count} file. Type mh pull again:"
+msgid_plural "Not copied back: {count} files. Type mh pull again:"
+msgstr[0] "Pas recopié : {count} fichier. Retapez mh pull :"
+msgstr[1] "Pas recopiés : {count} fichiers. Retapez mh pull :"
+
 msgid "Not enough room left in /cache: the drafts stop here."
 msgstr "Plus assez de place dans /cache : les brouillons s'arrêtent ici."
 
@@ -7848,6 +7976,13 @@ msgstr ""
 "davantage."
 
 msgid ""
+"Nothing goes to the quarantine: undo makes them again from the copy kept,"
+" as long as that copy exists."
+msgstr ""
+"Rien ne va en quarantaine : undo les refait à partir de la copie gardée, "
+"tant que cette copie existe."
+
+msgid ""
 "Nothing is applied when the files set aside and replaced exceed this "
 "share of the backup, in percent: a drive missing? many files changed at "
 "once? 'mh push --anyway' goes on."
@@ -7989,6 +8124,9 @@ msgstr "Rien à ajouter : l'album contient déjà chaque fichier trouvé."
 
 msgid "Nothing to clean: no duplicate and no broken file."
 msgstr "Rien à nettoyer : aucun doublon et aucun fichier cassé."
+
+msgid "Nothing to copy back: no file of the backup is missing."
+msgstr "Rien à recopier : aucun fichier de la sauvegarde ne manque."
 
 msgid "Nothing to copy: every file of the folder is dealt with."
 msgstr "Rien à copier : tous les fichiers du dossier sont traités."
@@ -8603,6 +8741,13 @@ msgstr ""
 "Seul ce PC peut ouvrir le diaporama. Pour la télé et votre téléphone, "
 "tapez sur le PC : {command}"
 
+msgid ""
+"Only this photo folder (C:\\Photos). D/Photos=E:\\Photos puts the folder "
+"that was on D: back on E:. Repeatable."
+msgstr ""
+"Ce dossier de photos seulement (C:\\Photos). D/Photos=E:\\Photos remet "
+"sur E: le dossier qui était sur D:. Répétable."
+
 msgid "Only what is left"
 msgstr "Seulement ce qui reste"
 
@@ -8631,6 +8776,13 @@ msgid "Open a folder left in the search page, pick, then Move to an event…:"
 msgstr ""
 "Ouvrez un dossier restant dans la page de recherche, choisissez, puis "
 "Déplacer vers un événement… :"
+
+msgid ""
+"Open a second PowerShell window, paste the command there (right click), "
+"then Enter: this page stays open."
+msgstr ""
+"Ouvrez une deuxième fenêtre PowerShell, collez-y la commande (clic "
+"droit), puis Entrée : cette page reste ouverte."
 
 msgid "Open index.html in the folder mounted on /reports: it lists every report."
 msgstr ""
@@ -10351,6 +10503,14 @@ msgstr ""
 msgid "Running, a few seconds…"
 msgstr "En cours, quelques secondes…"
 
+#, python-brace-format
+msgid ""
+"Running: {command}. You can close this dialog, even this tab: the step "
+"goes on."
+msgstr ""
+"En cours : {command}. Vous pouvez fermer cette fenêtre, et même cet "
+"onglet : l'étape continue."
+
 msgid "Runs"
 msgstr "Exécutions"
 
@@ -10987,6 +11147,9 @@ msgstr "Nommer"
 msgid "Set the extra copies aside"
 msgstr "Mettre les copies en trop de côté"
 
+msgid "Set the extra copies aside?"
+msgstr "Mettre de côté les copies en trop ?"
+
 msgid "Set the failed photos aside"
 msgstr "Écarter les photos ratées"
 
@@ -11010,6 +11173,12 @@ msgid "Set this {n} file aside"
 msgid_plural "Set these {n} files aside"
 msgstr[0] "Mettre ce {n} fichier de côté"
 msgstr[1] "Mettre ces {n} fichiers de côté"
+
+#, python-brace-format
+msgid "Set {count} extra copy aside?"
+msgid_plural "Set {count} extra copies aside?"
+msgstr[0] "Mettre de côté {count} copie en trop ?"
+msgstr[1] "Mettre de côté {count} copies en trop ?"
 
 msgid "Setting"
 msgstr "Réglage"
@@ -11469,6 +11638,10 @@ msgstr ""
 msgid "Started"
 msgstr "Lancé le"
 
+#, python-brace-format
+msgid "Started from the page: {command}. Follow it, or stop it, on the page."
+msgstr "Lancée depuis la page : {command}. Suivez-la, ou arrêtez-la, sur la page."
+
 msgid "Starting the show on the TV…"
 msgstr "Lancement du diaporama sur la télé…"
 
@@ -11555,13 +11728,6 @@ msgstr "Arrêter l'audit"
 msgid "Stop the show (S)"
 msgstr "Arrêter le diaporama (S)"
 
-msgid ""
-"Stop this page with Ctrl+C in the window where mh runs, paste the command"
-" there (right click), then Enter."
-msgstr ""
-"Arrêtez cette page avec Ctrl+C dans la fenêtre où mh tourne, collez-y la "
-"commande (clic droit), puis Entrée."
-
 msgid "Stopped (Ctrl+C)."
 msgstr "Arrêté (Ctrl+C)."
 
@@ -11633,6 +11799,9 @@ msgstr[0] ""
 msgstr[1] ""
 "Arrêt : les {count} fichiers en cours se terminent d'abord, pour que rien"
 " ne reste à moitié fait…"
+
+msgid "Stopping: the file under way is finished first."
+msgstr "Arrêt : le fichier en cours se termine d'abord."
 
 msgid "Straighten the photos lying on their side"
 msgstr "Redresser les photos couchées sur le côté"
@@ -12396,6 +12565,9 @@ msgstr ""
 "Les fichiers mis de côté sont enregistrés dans /reports : montez-le, "
 "sinon ils sont perdus."
 
+msgid "The files set aside go to the quarantine, in one run."
+msgstr "Les fichiers mis de côté vont en quarantaine, en une seule exécution."
+
 msgid "The files the classify rule of this name decided."
 msgstr "Les fichiers que la règle de classify de ce nom a décidés."
 
@@ -12451,6 +12623,21 @@ msgstr ""
 "Le dossier est seulement lu. Rien n'est copié avant le bouton Copier ; "
 "chaque copie est comparée à sa source et journalisée : 'mh undo' retire "
 "les copies."
+
+msgid "The folder is only read; nothing is overwritten in your library."
+msgstr "Le dossier est seulement lu ; rien n'est écrasé dans votre bibliothèque."
+
+msgid "The folder mh push filled, as Windows writes it (\\\\NAS\\backup_photos)."
+msgstr ""
+"Le dossier rempli par mh push, comme Windows l'écrit "
+"(\\\\NAS\\backup_photos)."
+
+msgid ""
+"The folder of mh push is not known on this PC (lost with the disk?): type"
+" mh pull --from <the NAS folder>."
+msgstr ""
+"Le dossier de mh push n'est pas connu sur ce PC (perdu avec le disque ?) "
+": tapez mh pull --from <le dossier du NAS>."
 
 msgid ""
 "The folder of the import, as Explorer shows it (mounted read-only): its "
@@ -13227,6 +13414,11 @@ msgstr ""
 msgid "The reports folder cannot be written: copy the command."
 msgstr "Le dossier des rapports ne peut pas être écrit : copiez la commande."
 
+msgid "The reports folder cannot be written: stop it in the window of mh."
+msgstr ""
+"Le dossier des rapports ne peut pas être écrit : arrêtez-la dans la "
+"fenêtre de mh."
+
 msgid "The reports only: your photos are not concerned."
 msgstr "Les rapports seulement : vos photos ne sont pas concernées."
 
@@ -13330,6 +13522,9 @@ msgstr ""
 "Le journal de l'exécution est perdu : remettre ses fichiers d'après la "
 "disposition de sa quarantaine, montrés d'abord, jamais par-dessus un "
 "fichier."
+
+msgid "The run, for prove and done."
+msgstr "Le passage, pour prove et done."
 
 msgid "The run, for undo and undone."
 msgstr "Le passage, pour undo et undone."
@@ -13874,6 +14069,9 @@ msgstr ""
 msgid "They are not copied; the folder keeps them"
 msgstr "Ils ne sont pas copiés ; le dossier les garde"
 
+msgid "They go to the quarantine; one copy of each photo stays in place."
+msgstr "Elles vont en quarantaine ; une copie de chaque photo reste en place."
+
 msgid ""
 "They move without being shown: the classify report shows them first ('mh "
 "reports' lists it). Journaled: 'undo' puts them back."
@@ -13883,6 +14081,14 @@ msgstr ""
 
 msgid "They stay where they are"
 msgstr "Ils restent où ils sont"
+
+#, python-brace-format
+msgid ""
+"This PC has no drive {letter}: any more. Say where its folders go, on "
+"another drive:"
+msgstr ""
+"Ce PC n'a plus de lecteur {letter}:. Dites où vont ses dossiers, sur un "
+"autre lecteur :"
 
 #, python-brace-format
 msgid "This browser cannot play this video ({format}): here is its frame."
@@ -14103,8 +14309,14 @@ msgstr "Cette photo est dans un dossier protégé : elle ne bouge jamais."
 msgid "This step already runs: wait for its end, or stop it."
 msgstr "Cette étape tourne déjà : attendez sa fin, ou arrêtez-la."
 
+msgid "This step cannot be stopped from the page."
+msgstr "Cette étape ne peut pas être arrêtée depuis la page."
+
 msgid "This step does not run in the page."
 msgstr "Cette étape ne tourne pas dans la page."
+
+msgid "This step has ended already."
+msgstr "Cette étape est déjà terminée."
 
 msgid ""
 "This step no longer answers: the window of mh was probably closed. Open "
@@ -14305,6 +14517,13 @@ msgstr "À confirmer (≈ et ?)"
 msgid "To copy"
 msgstr "À copier"
 
+msgid "To copy back"
+msgstr "À recopier"
+
+#, python-brace-format
+msgid "To copy back, in all: {size}"
+msgstr "À recopier, en tout : {size}"
+
 #, python-brace-format
 msgid "To copy, in all: {size}"
 msgstr "À copier, en tout : {size}"
@@ -14324,6 +14543,13 @@ msgid ""
 msgstr ""
 "Pour récupérer une exécution : recopiez le dossier de chaque disque dans "
 "la quarantaine de ce disque, puis lancez 'undo <exécution>'."
+
+msgid ""
+"To go to the home page: Ctrl+C in the console ends this page, then type "
+"mh there."
+msgstr ""
+"Pour aller à la page d'accueil : Ctrl+C dans la console ferme cette page,"
+" puis tapez-y mh."
 
 msgid "To keep Media Hygiene as an app: Share, then Add to Home Screen."
 msgstr ""
@@ -14352,12 +14578,12 @@ msgstr "Pour préparer les copies à envoyer, tapez dans le terminal :"
 #, python-brace-format
 msgid ""
 "To prepare {name} for sending (resized copies, without the GPS position "
-"unless kept, a folder and a zip): close this page (Ctrl+C in the window "
-"where mh runs), then type (copied):"
+"unless kept, a folder and a zip): open a second PowerShell window and "
+"type there (copied):"
 msgstr ""
 "Pour préparer {name} pour l'envoi (des copies réduites, sans la position "
-"GPS sauf si gardée, un dossier et un zip) : fermez cette page (Ctrl+C "
-"dans la fenêtre où tourne mh), puis tapez (copié) :"
+"GPS sauf si gardée, un dossier et un zip) : ouvrez une deuxième fenêtre "
+"PowerShell et tapez-y (copié) :"
 
 msgid ""
 "To see them turned first: the page Photos to straighten of the home page "
@@ -14377,17 +14603,25 @@ msgstr "À régler une fois : {settings}."
 
 #, python-brace-format
 msgid ""
-"To show {name} on the TV: close this page (Ctrl+C in the window where mh "
-"runs), then type (copied):"
+"To show {name} on the TV: open a second PowerShell window, close this "
+"tab, then type there (copied):"
 msgstr ""
-"Pour montrer {name} sur la télé : fermez cette page (Ctrl+C dans la "
-"fenêtre où tourne mh), puis tapez (copié) :"
+"Pour montrer {name} sur la télé : ouvrez une deuxième fenêtre PowerShell,"
+" fermez cet onglet, puis tapez-y (copié) :"
 
 msgid "To sort"
 msgstr "À trier"
 
 msgid "To sort by place and by trip; no position leaves the PC."
 msgstr "Pour trier par lieu et par voyage ; aucune position ne quitte le PC."
+
+#, python-brace-format
+msgid "To take it all back afterwards: {command}, or the History page."
+msgstr "Pour tout reprendre ensuite : {command}, ou la page Historique."
+
+#, python-brace-format
+msgid "To take it back: {command}"
+msgstr "Pour la reprendre : {command}"
 
 msgid "To undo it all:"
 msgstr "Pour tout annuler :"
@@ -14511,6 +14745,9 @@ msgstr ""
 msgid "Try stopped: its drafts are removed, nothing was changed."
 msgstr "Essai arrêté : ses brouillons sont supprimés, rien n'a changé."
 
+msgid "Try with the latest month"
+msgstr "Essayer avec le mois le plus récent"
+
 msgid ""
 "Turn every photo found lying on its side (the page Photos to straighten "
 "shows them first), after one question, journaled: mh undo gives them "
@@ -14631,13 +14868,6 @@ msgid "Type {command}: your browser shows every report."
 msgstr "Tapez {command} : votre navigateur montre tous les rapports."
 
 msgid ""
-"Typed in the console: Ctrl+C there ends this page, then mh opens the home"
-" page."
-msgstr ""
-"Tapée dans la console : Ctrl+C y ferme cette page, puis mh ouvre la page "
-"d'accueil."
-
-msgid ""
 "Unanswered: nothing is remembered. D: deleted on purpose, M: moved "
 "elsewhere, G: the whole group deleted on purpose."
 msgstr ""
@@ -14701,6 +14931,10 @@ msgstr "Annuler la dernière exécution"
 #, python-brace-format
 msgid "Undo the run {run_id} from its quarantine"
 msgstr "Annulation de l'exécution {run_id} depuis sa quarantaine"
+
+#, python-brace-format
+msgid "Undo the run {run}?"
+msgstr "Annuler l'exécution {run} ?"
 
 #, python-brace-format
 msgid "Undo the {command} run {run_id}"
@@ -15023,6 +15257,13 @@ msgstr ""
 "console."
 
 msgid ""
+"What your photo folders lack comes back from the NAS, each file checked; "
+"nothing on the PC is replaced."
+msgstr ""
+"Ce qui manque à vos dossiers de photos revient du NAS, chaque fichier "
+"vérifié ; rien n'est remplacé sur le PC."
+
+msgid ""
 "What your photos lack, compared by content; never what you set aside or "
 "deleted before. Leave out what you do not want: the rest is copied, each "
 "file in its folder below From <source>."
@@ -15202,6 +15443,14 @@ msgstr ""
 "Windows ne peut pas ouvrir {target} : le NAS est-il allumé, le dossier "
 "partagé créé, le mot de passe juste ? Rien n'a été changé."
 
+#, python-brace-format
+msgid ""
+"Windows cannot open {to}: is the NAS on, the name right? Nothing was "
+"changed."
+msgstr ""
+"Windows ne peut pas ouvrir {to} : le NAS est-il allumé, le nom juste ? "
+"Rien n'a été changé."
+
 msgid ""
 "Windows counts this Wi-Fi as public: its firewall blocks the phone. "
 "Settings > Network & Internet > Wi-Fi > Private network."
@@ -15229,6 +15478,16 @@ msgid ""
 msgstr ""
 "Windows peut demander si Docker Desktop peut accepter des connexions : "
 "autorisez-le sur les réseaux privés seulement."
+
+msgid ""
+"Windows only, as mh pull: after a crash, put back in your photo folders "
+"the files mh push copied to the NAS, each one checked; never over a file "
+"(journaled, undoable). Run here, it shows the plan."
+msgstr ""
+"Windows seulement, par mh pull : après une panne, remettre dans vos "
+"dossiers de photos les fichiers que mh push a copiés sur le NAS, chacun "
+"vérifié ; jamais par-dessus un fichier (journalisé, annulable). Lancée "
+"ici, elle montre le plan."
 
 msgid ""
 "Windows only, as mh push: copy your photo folders into a folder of their "
@@ -15549,6 +15808,11 @@ msgid ""
 msgstr ""
 "Vos albums sur la télé, sur un téléphone, prêts à envoyer par mail, ou en"
 " dossier sur le disque."
+
+msgid "Your backup is only read; nothing is overwritten in your library."
+msgstr ""
+"Votre sauvegarde est seulement lue ; rien n'est écrasé dans votre "
+"bibliothèque."
 
 msgid "Your backups, compared, never changed:"
 msgstr "Vos sauvegardes, comparées, jamais modifiées :"
@@ -16523,6 +16787,9 @@ msgstr "nom du dossier"
 msgid "folders list disks"
 msgstr "dossiers liste disques"
 
+msgid "folders, plan, start, prove or done."
+msgstr "folders, plan, start, prove ou done."
+
 msgid "found"
 msgstr "présent"
 
@@ -16598,6 +16865,10 @@ msgstr "ignorer le groupe"
 
 msgid "ignored folders:"
 msgstr "dossiers ignorés :"
+
+#, python-brace-format
+msgid "in Windows PowerShell, type mh pull --from {target}: Windows copies."
+msgstr "dans Windows PowerShell, tapez mh pull --from {target} : Windows copie."
 
 #, python-brace-format
 msgid ""
@@ -17024,6 +17295,23 @@ msgid ""
 msgstr ""
 "mh a besoin d'au moins un dossier de photos : ajoutez d'abord le nouveau,"
 " puis retirez celui-ci."
+
+msgid ""
+"mh pull is for Windows only: Windows copies back what it copied with mh "
+"push. Nothing was started."
+msgstr ""
+"mh pull est pour Windows seulement : Windows recopie ce qu'il a copié "
+"avec mh push. Rien n'a été lancé."
+
+msgid ""
+"mh pull puts back what your photo folders lack from the folder of mh "
+"push; --from <that folder> when mh does not know it; --folder <a photo "
+"folder> for that one only; --undo <run> removes the copies of a run."
+msgstr ""
+"mh pull remet ce qui manque à vos dossiers de photos depuis le dossier de"
+" mh push ; --from <ce dossier> quand mh ne le connaît pas ; --folder <un "
+"dossier de photos> pour celui-là seulement ; --undo <passage> retire les "
+"copies d'un passage."
 
 msgid "mh push"
 msgstr "mh push"
@@ -17678,6 +17966,9 @@ msgstr "rapports anciens supprimer ranger prune"
 
 msgid "restore backup index cache lost"
 msgstr "remettre restaurer sauvegarde index cache perdu restore"
+
+msgid "restore crash disk lost nas recover"
+msgstr "restaurer panne disque perdu nas récupérer remettre"
 
 msgid "restore them from their good copy (listed again, then asked):"
 msgstr "restaurez-les depuis leur bonne copie (listés à nouveau, puis demandé) :"
@@ -18428,6 +18719,9 @@ msgstr "tapez un nom, p. ex. Crète 2023"
 
 msgid "type a new search"
 msgstr "taper une nouvelle recherche"
+
+msgid "type mh audit: it reads only what the index does not know."
+msgstr "tapez mh audit : il ne lit que ce que l'index ne connaît pas."
 
 msgid "typed by hand"
 msgstr "tapé à la main"
@@ -19335,6 +19629,20 @@ msgstr[1] ""
 "avant une purge."
 
 #, python-brace-format
+msgid ""
+"{count} file set aside on purpose stays in {folder}: copy it back by hand"
+" if you miss it."
+msgid_plural ""
+"{count} files set aside on purpose stay in {folder}: copy them back by "
+"hand if you miss them."
+msgstr[0] ""
+"{count} fichier mis de côté volontairement reste dans {folder} : "
+"recopiez-le à la main s'il vous manque."
+msgstr[1] ""
+"{count} fichiers mis de côté volontairement restent dans {folder} : "
+"recopiez-les à la main s'ils vous manquent."
+
+#, python-brace-format
 msgid "{count} file to copy into your photos ({size}):"
 msgid_plural "{count} files to copy into your photos ({size}):"
 msgstr[0] "{count} fichier à copier dans vos photos ({size}) :"
@@ -19438,6 +19746,18 @@ msgid "{count} folder left empty was removed."
 msgid_plural "{count} folders left empty were removed."
 msgstr[0] "{count} dossier laissé vide a été supprimé."
 msgstr[1] "{count} dossiers laissés vides ont été supprimés."
+
+#, python-brace-format
+msgid "{count} folder or file could not be read: type mh pull again once it can."
+msgid_plural ""
+"{count} folders or files could not be read: type mh pull again once they "
+"can."
+msgstr[0] ""
+"{count} dossier ou fichier n'a pas pu être lu : retapez mh pull quand il "
+"pourra l'être."
+msgstr[1] ""
+"{count} dossiers ou fichiers n'ont pas pu être lus : retapez mh pull "
+"quand ils pourront l'être."
 
 #, python-brace-format
 msgid "{count} folder pair whose folder is gone dropped"
@@ -20475,6 +20795,10 @@ msgstr ""
 "jusqu'à sa correction."
 
 #, python-brace-format
+msgid "{file} could not take its place: {why}"
+msgstr "{file} n'a pas pu prendre sa place : {why}"
+
+#, python-brace-format
 msgid ""
 "{file} is missing: restore it, or remove the line file = '{file}' of "
 "config.toml (its faces are then forgotten)"
@@ -20637,6 +20961,14 @@ msgstr ""
 #, python-brace-format
 msgid "{folder} is protected: its copies are always kept."
 msgstr "{folder} est protégé : ses copies sont toujours gardées."
+
+#, python-brace-format
+msgid ""
+"{folder} overlaps another folder of this restore, or the backup itself: "
+"nothing was changed."
+msgstr ""
+"{folder} recouvre un autre dossier à remettre, ou la sauvegarde elle-même"
+" : rien n'a été changé."
 
 #, python-brace-format
 msgid "{folder} — gone since {day}: {first} to {last} of {total}"
@@ -21539,6 +21871,14 @@ msgid "{path} is in a backup folder: it is never moved."
 msgstr "{path} est dans un dossier de sauvegarde : il ne bouge jamais."
 
 #, python-brace-format
+msgid ""
+"{path} is in a folder that is not one of your photo folders: nothing was "
+"changed."
+msgstr ""
+"{path} est dans un dossier qui n'est pas un de vos dossiers de photos : "
+"rien n'a été changé."
+
+#, python-brace-format
 msgid "{path} is in a protected folder: it is never moved."
 msgstr "{path} est dans un dossier protégé : il ne bouge jamais."
 
@@ -21687,6 +22027,10 @@ msgstr "{photos} et {videos} décrites ; gardées dans le cache."
 #, python-brace-format
 msgid "{photos} photos · {videos} videos · {size}"
 msgstr "{photos} photos · {videos} vidéos · {size}"
+
+#, python-brace-format
+msgid "{place} is not one of the photo folders of mh yet. Add it:"
+msgstr "{place} n'est pas encore un des dossiers de photos de mh. Ajoutez-le :"
 
 #, python-brace-format
 msgid ""
@@ -21895,6 +22239,14 @@ msgstr "{subject} : page '{page}', classeur '{workbook}'"
 #, python-brace-format
 msgid "{table} in config.toml"
 msgstr "{table} dans config.toml"
+
+#, python-brace-format
+msgid "{target} holds no folder {folder}: nothing was changed."
+msgstr "{target} ne contient pas de dossier {folder} : rien n'a été changé."
+
+#, python-brace-format
+msgid "{target} holds no photo folder of mh push: nothing to restore."
+msgstr "{target} ne contient aucun dossier de photos de mh push : rien à remettre."
 
 #, python-brace-format
 msgid "{target} lacks {missing} for the copy: nothing copied, nothing erased."

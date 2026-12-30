@@ -32,6 +32,7 @@ def option_words() -> dict[str, str]:
                 "--target",
                 "--folder",
                 "--to",
+                "--from",
                 "--imported",
                 "--destination",
                 "--staging",

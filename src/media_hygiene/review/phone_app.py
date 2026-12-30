@@ -17,7 +17,8 @@ from typing import TYPE_CHECKING, ClassVar, Final, override
 from pydantic import BaseModel, ConfigDict, Field
 
 from media_hygiene.review.decide_route import DecidingApp, decide_route
-from media_hygiene.review.ending import STOPPED, Ending
+from media_hygiene.review.ending import Ending
+from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.phone_session import PhoneSession
 from media_hygiene.share.album_api import ALBUMS_PATH
 from media_hygiene.share.album_route import album_route

@@ -146,6 +146,7 @@ class ExitCode(IntEnum):
         5  # the home server ended on an unforeseen error: mh starts it again (0365)
     )
     REMOUNT = 6  # mh stopped the home server: a photo folder came or left (0359)
+    GO_HOME = 7  # a page typed in the console goes back home: mh starts it (0512)
     KILLED = (
         137  # 128 + SIGKILL: Docker killed the container (out of memory), a crash too
     )

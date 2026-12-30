@@ -23,12 +23,12 @@ from media_hygiene.review import presence
 from media_hygiene.review.app import DECIDE_PATH, FILE_PATH, ReviewApp
 from media_hygiene.review.ending import (
     STOP_PATH,
-    STOPPED,
     Ending,
     EndingDoor,
     run_server,
     serve_until_ended,
 )
+from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.home_app import HomeApp
 from media_hygiene.review.home_fields import STEP_FILE_NAME
 from media_hygiene.review.home_views import FIELDS_STEP, STEP_EXIT_BASE

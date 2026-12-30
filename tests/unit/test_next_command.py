@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 from media_hygiene.cli.next_steps import carried
 from media_hygiene.constants import Locale
-from media_hygiene.paths.docker_run import PUBLISHED_IMAGE
+from media_hygiene.paths.docker_run import LEAST_PRIVILEGE, PUBLISHED_IMAGE
 from media_hygiene.paths.host_folders import HostFolder
 from media_hygiene.paths.locations import Locations
 from media_hygiene.paths.mount_kind import MountKind
@@ -73,7 +73,7 @@ def test_clean_after_an_audit_drops_ro_and_adds_the_tool_folders(
         'mkdir -Force "$HOME\\media-hygiene\\journal", '
         '"$HOME\\media-hygiene\\quarantine"'
     )
-    assert lines[1] == "docker run --rm -it `"
+    assert lines[1] == f"docker run --rm -it {LEAST_PRIVILEGE} `"
     assert '  -v "C:\\Photos:/data/c/Photos" `' in lines
     assert '  -v "C:\\Users\\me\\reports:/reports" `' in lines
     assert '  -v "media-hygiene-cache:/cache" `' in lines
@@ -97,7 +97,7 @@ def test_a_page_keeps_the_photos_read_only_and_publishes_its_port() -> None:
     )
     built = next_command(runtime, NextVerb("review", port=8088))
     lines = built.command.splitlines()
-    assert lines[0] == "docker run --rm -it \\"
+    assert lines[0] == f"docker run --rm -it {LEAST_PRIVILEGE} \\"
     assert '  --user "$(id -u):$(id -g)" \\' in lines
     assert '  -v "/home/me/Photos:/data/home/me/Photos:ro" \\' in lines
     assert "  -p 127.0.0.1:8088:8088 \\" in lines

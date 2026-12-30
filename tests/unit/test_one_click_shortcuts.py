@@ -183,7 +183,8 @@ def test_the_end_of_a_step_notifies_only_a_tab_away_and_asks_once() -> None:
     assert "Notification.requestPermission().then(keep)" in notify
     assert "if (!document.hidden" in notify
     assert 'if (action.kind !== "page") notifyAsk();' in run
-    assert "notifyEnd(ended);" in run
+    follow = (_ROOT / "review/templates/home_follow.js.j2").read_text("utf-8")
+    assert "notifyEnd(ended);" in follow
 
 
 def test_the_album_of_the_found_sits_in_the_album_menu() -> None:

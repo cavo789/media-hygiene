@@ -44,7 +44,7 @@ explains these lines and the result, part by part.
 Just to try, or in a **WSL** (or Linux) terminal, one command audits a folder without `mh`:
 
 ```bash
-docker run --rm -it -v "/mnt/c/Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "/mnt/c/Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
 ```
 
 What it finds:
@@ -182,7 +182,7 @@ cleans; to audit, add `:ro` to your folders and write `audit` instead of `clean`
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\reports", "$HOME\media-hygiene\config", "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v media-hygiene-cache:/cache `
@@ -197,7 +197,7 @@ From WSL, write Linux paths and run as yourself, so that new files belong to you
 
 ```bash
 mkdir -p ~/media-hygiene/{reports,config,journal,quarantine}
-docker run --rm -it --user "$(id -u):$(id -g)" \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
   -v "/mnt/c/Photos:/data/c/Photos" \
   -v "/mnt/d/Old disk:/data/d/Old disk" \
   -v media-hygiene-cache:/cache \

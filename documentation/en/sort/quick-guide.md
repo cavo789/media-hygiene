@@ -362,7 +362,7 @@ this guide](../reference-glossary.md). An error message?
     `-it` for the ones that open a page (`library`, `places`, `people`):
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `
@@ -374,7 +374,7 @@ this guide](../reference-glossary.md). An error message?
     added; replace `sort` with the command of the step:
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `

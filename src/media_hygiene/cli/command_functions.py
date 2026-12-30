@@ -20,6 +20,7 @@ from media_hygiene.cli.cmd_menu import menu_command
 from media_hygiene.cli.cmd_people import people_command
 from media_hygiene.cli.cmd_person import person_command
 from media_hygiene.cli.cmd_places import places_command
+from media_hygiene.cli.cmd_pull import pull_command
 from media_hygiene.cli.cmd_purge import purge_command
 from media_hygiene.cli.cmd_push import push_command
 from media_hygiene.cli.cmd_reports import reports_command
@@ -50,6 +51,7 @@ def command_functions() -> dict[str, Callable[..., None]]:
         "album": album_command,
         "audit": audit_command,
         "push": push_command,
+        "pull": pull_command,
         "backup": backup_command,
         "classify": classify_command,
         "clean": clean_command,

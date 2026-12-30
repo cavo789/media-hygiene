@@ -46,7 +46,7 @@ Juste pour essayer, ou dans un terminal **WSL** (ou Linux), une seule commande a
 sans `mh` :
 
 ```bash
-docker run --rm -it -v "/mnt/c/Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "/mnt/c/Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
 ```
 
 Ce qu'il trouve :
@@ -188,7 +188,7 @@ nettoie ; pour un audit, ajoutez `:ro` à vos dossiers et écrivez `audit` au li
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\reports", "$HOME\media-hygiene\config", "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v media-hygiene-cache:/cache `
@@ -204,7 +204,7 @@ fichiers créés vous appartiennent :
 
 ```bash
 mkdir -p ~/media-hygiene/{reports,config,journal,quarantine}
-docker run --rm -it --user "$(id -u):$(id -g)" \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
   -v "/mnt/c/Photos:/data/c/Photos" \
   -v "/mnt/d/Ancien disque:/data/d/Ancien disque" \
   -v media-hygiene-cache:/cache \

@@ -75,3 +75,10 @@ class PageClosed(Exception):  # noqa: N818  # not an error: the user's own gestu
     and exits with `ExitCode.PAGE_CLOSED`, which ends the loop of `mh` instead of
     opening the home page again.
     """
+
+
+class WentHome(Exception):  # noqa: N818  # not an error: the user's own gesture
+    """A page typed in the console goes back to the home page: its command ends (0512).
+
+    `user_errors` exits with `ExitCode.GO_HOME`, on which `mh` starts the home page.
+    """

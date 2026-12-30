@@ -16,7 +16,7 @@ Without `--apply`, it only shows what it would write.
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene xmp
@@ -38,7 +38,7 @@ docker run --rm -it `
 First see what it would write (the folders may stay `:ro`), then add `--apply`:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

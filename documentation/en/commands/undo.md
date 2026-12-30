@@ -16,7 +16,7 @@ wanted is in the quarantine, say. Before any `purge` of that run.
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
@@ -39,7 +39,7 @@ docker run --rm -it `
 The same command as the run, with `undo` as the last word:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v media-hygiene-cache:/cache `

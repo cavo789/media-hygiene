@@ -204,7 +204,7 @@ sur le PC par son contenu : [libérer le téléphone](../commands/import.md#lib�
     | `D:\Ancien disque` | `-v "D:\Ancien disque:/data/d/Ancien disque:ro"` |
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v "D:\Ancien disque:/data/d/Ancien disque:ro" `
       -v media-hygiene-cache:/cache `
@@ -220,7 +220,7 @@ sur le PC par son contenu : [libérer le téléphone](../commands/import.md#lib�
     appartiennent :
 
     ```bash
-    docker run --rm -it --user "$(id -u):$(id -g)" \
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
       -v "/mnt/c/Photos:/data/c/Photos:ro" \
       -v "/mnt/d/Ancien disque:/data/d/Ancien disque:ro" \
       -v media-hygiene-cache:/cache \
@@ -231,7 +231,7 @@ sur le PC par son contenu : [libérer le téléphone](../commands/import.md#lib�
     photos dans `~/Images` et un disque USB sous `/media` :
 
     ```bash
-    docker run --rm -it --user "$(id -u):$(id -g)" \
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
       -v "$HOME/Images:/data$HOME/Images:ro" \
       -v "/media/$USER/Disque/Photos:/data/media/$USER/Disque/Photos:ro" \
       -v media-hygiene-cache:/cache \

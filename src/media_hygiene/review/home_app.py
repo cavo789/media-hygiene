@@ -21,17 +21,14 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from enum import StrEnum
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Final, override
 
-from pydantic import BaseModel, ConfigDict, ValidationError
-
-from media_hygiene.i18n import _
 from media_hygiene.i18n.live import page_of
+from media_hygiene.review.home_audit_api import AUDIT_PATH, audit_response
 from media_hygiene.review.home_favourites_api import favourites_response
 from media_hygiene.review.home_more_api import HomeMore, more_response
-from media_hygiene.review.home_step import StepDoor, step_response
+from media_hygiene.review.home_step import step_response
 from media_hygiene.review.home_tags_api import INLINE_PATH, tags_response, tags_state
 from media_hygiene.review.home_views import REPORTS_PREFIX
 from media_hygiene.review.http import ContentType, Response
@@ -39,12 +36,15 @@ from media_hygiene.review.inline_step import InlineRunner, inline_response
 from media_hygiene.review.local_app import PAGE_PATH, STATE_PATH, LocalApp
 from media_hygiene.review.presence import PRESENCE_PATH, presence_response
 from media_hygiene.review.report_shell import shelled_report
-from media_hygiene.review.serving import json_response, refused_post
+from media_hygiene.review.step_api import step_route
+from media_hygiene.review.step_door import StepDoor
 from media_hygiene.review.step_watch import STEP_PATH, step_state
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
+
+    from pydantic import BaseModel
 
     from media_hygiene.review.ending import Ending
     from media_hygiene.review.home_parts import HomeFindings, HomeSample
@@ -55,24 +55,8 @@ if TYPE_CHECKING:
     from media_hygiene.services.home_audit import HomeAudit
     from media_hygiene.services.home_tags import HomeTags
 
-AUDIT_PATH: Final = "/api/audit"
 FAVOURITES_PATH: Final = "/api/favourites"
 _GET, _POST = "GET", "POST"
-
-
-class AuditAction(StrEnum):
-    """What `POST /api/audit` asks."""
-
-    START = "start"
-    STOP = "stop"
-
-
-class _AuditAsked(BaseModel):
-    """`POST /api/audit`: start or stop the audit."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    action: AuditAction
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +93,8 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
         more = HomeMore(self.config_file, self.samples, self.chain, self.safety)
         if (answer := await more_response(more, request)) is not None:
             return answer
+        if (answer := await step_route(self.reports_dir, request)) is not None:
+            return answer  # a quiet step's output, its Stop (0586)
         if request.path == INLINE_PATH:  # a short step run here (0505)
             return await inline_response(self.inline, request)
         if request.method == _GET:
@@ -138,7 +124,7 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
             )
             return await step_response(door, request)
         if path == AUDIT_PATH:
-            return await self._audit(request)
+            return await audit_response(self.audit, request)
         if path in self.runs:
             return await tags_response(self.runs[path], request)
         if path == FAVOURITES_PATH and self.config_file is not None:
@@ -173,27 +159,3 @@ class HomeApp(LocalApp):  # pylint: disable=too-many-instance-attributes
         return Response(
             HTTPStatus.OK, state.model_dump_json().encode(), ContentType.JSON
         )
-
-    async def _audit(self, request: Request) -> Response:
-        """Start the audit, or stop it.
-
-        Args:
-            request: `POST /api/audit`.
-
-        Returns:
-            The audit's state; 409 when one already runs.
-        """
-        refused = refused_post(request)
-        if refused is not None:
-            return refused
-        try:
-            asked = _AuditAsked.model_validate_json(request.body)
-        except ValidationError:
-            return Response(HTTPStatus.BAD_REQUEST)
-        if asked.action is AuditAction.STOP:
-            await asyncio.to_thread(self.audit.stop)
-        elif not self.audit.start():
-            message = _("An audit already runs: wait for its end, or stop it.")
-            return json_response(HTTPStatus.CONFLICT, {"error": message})
-        body = self.audit.state().model_dump_json().encode()
-        return Response(HTTPStatus.OK, body, ContentType.JSON)

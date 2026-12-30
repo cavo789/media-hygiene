@@ -49,7 +49,7 @@ mh classify
 <summary>Without <code>mh</code>: the full command</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\reports:/reports" `
@@ -118,7 +118,7 @@ C:\Users\you\media-hygiene\reports\20261127-221653-classify\classify.xlsx
 ✅ Report with the photos:
 C:\Users\you\media-hygiene\reports\20261127-221653-classify\report.html
 👉 What next: edit the yellow cells and save; nothing moves until 'sort'.
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v "$HOME\media-hygiene\config:/config" `

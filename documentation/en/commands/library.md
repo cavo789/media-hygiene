@@ -28,7 +28,7 @@ photos are tagged.
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `
@@ -51,7 +51,7 @@ docker run --rm -it `
 ## Run it
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\reports:/reports" `
@@ -620,7 +620,7 @@ search by meaning. The page keeps these tips short, in *How to write a search*.
 - **Opened from the home page** (`mh` alone): the page opens at once, in the same tab, served by
   the home page itself: no other container starts, the index stays open for the session.
   *⌂ Back to the home page* is a plain link (the browser's Back works too). Typed alone
-  (`mh library`), it still starts its own page.
+  (`mh library`), it still starts its own page, with the same button.
 - Without `/reports` (or with a folder the tool cannot write to), **🗑 Put aside** says why and
   saves nothing; the search itself works.
 - The search reads the cache only: run [`audit`](audit.md) then [`tags`](tags.md) again to find

@@ -49,8 +49,8 @@ def test_the_home_page_has_no_toast_of_its_own() -> None:
     assert home.count('{% include "busy_say.html.j2" %}') == 1
     assert 'id="toasts"' not in home
     assert ".toast-x" not in (_TEMPLATES / "home_parts.css.j2").read_text("utf-8")
-    run = (_TEMPLATES / "home_run.js.j2").read_text("utf-8")
-    assert "window.mhSay(message, tone);" in run
+    follow = (_TEMPLATES / "home_follow.js.j2").read_text("utf-8")
+    assert "window.mhSay(message, tone);" in follow
 
 
 def test_posts_from_a_button_wait_busy() -> None:

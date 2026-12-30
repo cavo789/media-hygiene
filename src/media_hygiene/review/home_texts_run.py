@@ -88,8 +88,8 @@ def _dialogs() -> dict[str, str]:
         "copiedText": _("Copied: {text}"),
         "selectIt": _("Select {text} and press Ctrl+C."),
         "copyHow": _(
-            "Stop this page with Ctrl+C in the window where mh runs, paste the command "
-            "there (right click), then Enter."
+            "Open a second PowerShell window, paste the command there (right click), "
+            "then Enter: this page stays open."
         ),
         "loading": _("Preparing the home page…"),
         "loadingSlow": _(

@@ -17,7 +17,7 @@ remet tout en place ; la place n'est libérée que quand vous videz la quarantai
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
@@ -42,7 +42,7 @@ avec ces deux dossiers et `clean` au lieu d'`audit` :
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v media-hygiene-cache:/cache `

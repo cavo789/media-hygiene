@@ -74,7 +74,7 @@ lancement.
     Le même audit en une seule commande Docker, rien d'autre à installer que Docker :
 
     ```powershell
-    docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
     ```
 
     | Morceau | Ce qu'il veut dire |
@@ -82,6 +82,7 @@ lancement.
     | `docker run` | Démarre l'outil dans un conteneur, une petite boîte isolée. |
     | `--rm` | Supprime cette boîte quand l'outil se termine : rien ne traîne. |
     | `-it` | Relie la boîte à votre fenêtre : couleurs, barres de progression, et questions auxquelles vous pouvez répondre. |
+    | `--cap-drop ALL --security-opt no-new-privileges` | Retire à la boîte tous les droits spéciaux qu'elle pourrait avoir : l'outil n'en a besoin d'aucun. |
     | `-v "C:\Photos:/data/c/Photos:ro"` | Montre votre dossier à l'outil. La boîte ne voit que ce que vous lui donnez avec `-v` : ici `C:\Photos`, qu'elle appelle `/data/c/Photos`. |
     | `:ro` | *Read-only*, lecture seule : Docker lui-même interdit toute modification de votre dossier. |
     | `cavo789/media-hygiene` | L'outil, tel que publié sur Docker Hub. |

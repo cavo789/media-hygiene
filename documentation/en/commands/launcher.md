@@ -84,6 +84,16 @@ mh audit
 - **The port of the browser page** (`-p 127.0.0.1:8088:8088`) for `review`,
   `places`, `library` and `people`, and **your browser opens on that page** as soon as it
   answers: no address to copy. Ctrl+C in the window still stops it.
+- **The way back home on a page you typed**: `mh review`, `mh places`… have *⌂ Back to the home
+  page* and *✅ Apply now*, as when the home page opens them. *Back to the home page* ends the
+  page, then `mh` opens the home page in the same window and the same tab; *Apply now* runs `mh
+  clean --decisions` first, with its question. Ctrl+C or closing the tab gives the prompt back, as
+  before. With a bare `docker run`, no `mh` waits behind the page: it says what to type instead.
+- **The fewest rights for the container**: no Linux privilege and no way to gain one
+  (`--cap-drop ALL --security-opt no-new-privileges`), a cap on its processes (`--pids-limit`),
+  and **no network at all** (`--network none`) for the commands which neither serve a page nor
+  call a service, `audit` and `clean` first
+  ([what if a photo is malicious?](../reference-safety.md#what-if-a-photo-is-malicious)).
 - **Your computer stays awake during the long commands** (`audit`, `clean`, `inventory`,
   `classify`, `sort`, `tags`, `people`, `undo`): Windows does not go to sleep before they end,
   and may again after (the screen may still turn off). From Linux, `mh.sh` uses
@@ -116,6 +126,7 @@ So `--help` of the image does not list them; this page and the `mh` menu do.
 | `mh update` | Downloads the new version of the image, then writes `mh` again with the same folders: [below](#a-new-version-mh-update). |
 | `mh import --phone` | Windows: copies only the **new** photos and videos of a phone plugged in over USB; with `--free`, then deletes from the phone what the PC holds, proven by its content: [`import`](import.md#from-a-phone-mh-import---phone). |
 | `mh push` | Windows: copies your photo folders into a folder of their own on the NAS, only what it lacks; Windows writes it (robocopy), the container decides: [`push`](push.md). |
+| `mh pull` | Windows: after a crash, brings back from that folder what your photo folders lack, each file checked, never over a file of the PC: [`pull`](pull.md). |
 | `mh --lan` | Windows: the home page open to the home Wi-Fi for this run, also with `[review] lan = false` ([kept on this PC](home.md#keep-the-page-on-this-pc-only)): the home page that a phone of the same Wi-Fi may open too with a code (or its QR code), until `mh` stops; from the phone, the audit and the reports only: [`home`](home.md#from-a-phone-on-the-home-wi-fi-mh---lan). |
 | `mh slideshow --folder "C:\…" --lan` | Windows: the [slideshow](slideshow.md) opened to the TV and the phones of the home network, for this run; the TV is paired by a code it shows, typed on the phone. |
 
@@ -127,8 +138,8 @@ Windows restarts. Both show the *Media Hygiene* icon: Docker copies it from the 
 `media-hygiene.ico`, next to `mh.ps1`; if it cannot, they say so in one line and keep
 PowerShell's icon. From WSL, Linux or macOS,
 `mh open` uses `wslview`, `explorer.exe`, `xdg-open` or `open`; `mh shortcut`, `mh explorer` and
-`mh import --phone` say they are for Windows; `mh push` says why (Windows writes to the NAS 7 times faster)
-and the command to type in Windows PowerShell.
+`mh import --phone` say they are for Windows; `mh push` says why (Windows writes to the NAS 7 times faster),
+`mh pull` too, and the command to type in Windows PowerShell.
 
 **What the icon and the right-click start**: Windows PowerShell, `-NoExit -Command`, loading
 `mh.ps1` under your own execution policy (the `Set-ExecutionPolicy -Scope CurrentUser

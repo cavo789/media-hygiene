@@ -131,7 +131,7 @@ class PersonApp:  # pylint: disable=too-many-instance-attributes
         if found is not None:
             return json_response(HTTPStatus.OK, found)
         if path == APPLY_PATH and self.apply is not None:
-            return await self.apply.answer()
+            return await self.apply.answer(body)
         if path == ASIDE_PATH and (aside := self.aside) is not None:
             async with self.turn:
                 said = await asyncio.to_thread(aside.answer, self.finder.shelf, body)

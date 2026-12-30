@@ -19,7 +19,7 @@ jours.
 **Essayer** :
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/media-hygiene --locale fr purge
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/media-hygiene --locale fr purge
 ```
 
 ## D'un coup d'œil
@@ -36,7 +36,7 @@ docker run --rm -it -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/medi
 ## Lancer
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
   cavo789/media-hygiene --locale fr purge
 ```
@@ -59,7 +59,7 @@ Plutôt qu'effacer, `purge --to` sort la quarantaine du PC : un partage NAS, un 
 le dossier synchronisé d'un cloud (OneDrive, Dropbox…), monté dans le conteneur :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
   -v "\\NAS\archives_quarantaine:/archive" `
   cavo789/media-hygiene purge --to /archive

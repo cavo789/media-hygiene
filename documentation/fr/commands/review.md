@@ -18,7 +18,7 @@ paires de dossiers de fichiers identiques, avec `--pairs`), avant `clean --decis
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
@@ -51,7 +51,7 @@ docker run --rm -it `
 ## Lancer
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v "D:\Ancien disque:/data/d/Ancien disque:ro" `
   -v media-hygiene-cache:/cache `

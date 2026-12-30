@@ -67,7 +67,7 @@ refusé.
 Avec `docker run`, montez vous-même le dossier des archives :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
   -v "$HOME\media-hygiene\backups:/backups" `

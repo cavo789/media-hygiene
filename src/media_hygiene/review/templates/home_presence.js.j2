@@ -1,0 +1,23 @@
+{# The script of home.html.j2 telling the server a tab still shows it, and the acts of its buttons. #}
+// ---- Presence: a tab still shows the page; leaving, it says so (0261) ----------
+// A beat that finds nobody (the window of mh closed, Ctrl+C) shows the stop within ALIVE_MS,
+// and at once when the tab is shown again (a hidden tab's timers run once a minute), never
+// while a step runs: the server is gone on purpose then (0284).
+const presence = { away: false };
+function wirePresence() {
+  const alive = (leaving) => fetch(P.alive, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leaving: leaving }) })
+    .catch(() => { if (!leaving && !presence.away) stopped(); });
+  window.addEventListener("pageshow", () => alive(false));
+  window.addEventListener("pagehide", () => alive(true));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") alive(false); });
+  window.setInterval(() => alive(false), ALIVE_MS);
+}
+const ACTS = {
+  // The tip on protecting a master library (0532): told once, until closed.
+  "protect-tip-seen": () => { store.set("protectTipSeen", true); const tip = $("#protectTip"); if (tip) tip.remove(); },
+  "audit-here": () => askAudit("start"),
+  "audit-stop": () => askAudit("stop"),
+  "dismiss-update": () => { store.set("dismissed", S.update ? S.update.version : ""); render(); },
+  "open-palette": openPalette,
+  "open-keys": openKeys,
+};

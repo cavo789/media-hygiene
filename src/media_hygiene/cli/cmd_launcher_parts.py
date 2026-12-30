@@ -53,6 +53,11 @@ def cli_commands(ctx: typer.Context) -> LauncherCommands:
     from typer.core import TyperGroup
 
     from media_hygiene.cli.context import runtime_of
+    from media_hygiene.cli.network import (
+        NEEDS_NETWORK,
+        OFFLINE_OPTIONS,
+        ONLINE_OPTIONS,
+    )
     from media_hygiene.cli.safety import (
         DATA_COMMANDS,
         LONG_COMMANDS,
@@ -71,6 +76,9 @@ def cli_commands(ctx: typer.Context) -> LauncherCommands:
         writers=tuple(name for name in names if name not in READ_ONLY_COMMANDS),
         pages=tuple(name for name in names if name in PAGE_COMMANDS),
         data=tuple(name for name in names if name in DATA_COMMANDS),
+        offline=tuple(name for name in names if not NEEDS_NETWORK.get(name, True)),
+        online_options=ONLINE_OPTIONS,
+        offline_options=OFFLINE_OPTIONS,
         long=tuple(name for name in names if name in LONG_COMMANDS),
         port=runtime_of(ctx).settings.review.port,
         lan=runtime_of(ctx).settings.review.lan,

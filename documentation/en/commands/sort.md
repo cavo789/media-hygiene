@@ -18,7 +18,7 @@ nothing is copied, no space is used. Every move is journaled and `undo` puts eve
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\reports:/reports" `
@@ -39,7 +39,7 @@ docker run --rm -it `
 ## Run it
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

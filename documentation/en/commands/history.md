@@ -15,7 +15,7 @@ one, what it deleted, freed, moved and set aside, and how many files were restor
 **Try it**:
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene history
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene history
 ```
 
 ## At a glance
@@ -31,7 +31,7 @@ docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygi
 ## Run it
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene history
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene history
 ```
 
 No photo folder is needed. Without `/journal`, it says *No journal mount: no history to show*.

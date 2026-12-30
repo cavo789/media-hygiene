@@ -69,6 +69,15 @@ def action_commands(act: str) -> tuple[tuple[str, str, str], ...]:
             ),
         ),
         (
+            "pull",
+            act,
+            _(
+                "Windows only, as mh pull: after a crash, put back in your photo "
+                "folders the files mh push copied to the NAS, each one checked; never "
+                "over a file (journaled, undoable). Run here, it shows the plan."
+            ),
+        ),
+        (
             "shrink",
             act,
             _(

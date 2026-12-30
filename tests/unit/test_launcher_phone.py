@@ -230,7 +230,7 @@ def test_the_container_decides_with_the_listing_on_its_stdin() -> None:
     """phone-plan: -i, no -t, photos and destination read-only, UTF-8 both ways."""
     text = _script()
     plan = _body(text, "phone_docker")
-    assert "$out = @($lines | docker run --rm -i @page `" in plan
+    assert "$out = @($lines | docker run --rm -i --cap-drop ALL" in plan
     assert "-it" not in plan
     assert '-v "C:\\Photos\\Vidéos:/data/c/Photos/Vidéos:ro" `' in plan
     assert '-v "${destination}:${point}:ro" `' in plan

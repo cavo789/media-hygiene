@@ -406,7 +406,7 @@ guide](../reference-glossary.md). Un message d'erreur ? [Dépannage](../referenc
     seule :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `
@@ -418,7 +418,7 @@ guide](../reference-glossary.md). Un message d'erreur ? [Dépannage](../referenc
     ajoutés ; remplacez `clean` par la commande de l'étape :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `

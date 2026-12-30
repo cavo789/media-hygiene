@@ -1,0 +1,58 @@
+{# The script of home.html.j2 for the audit run by the page: its steps, its summary, its Stop. #}
+// ---- The audit run by the page: its steps polled while it runs, then its summary --------
+const audit = { last: null, timer: 0 };
+function drawAudit(state) {
+  audit.last = state;
+  const list = $("#auditSteps");
+  if (!list) return state.phase === "running";
+  const running = state.phase === "running";
+  $("#auditStart").hidden = running || REMOTE;  // a phone never starts it (0427)
+  $("#auditStop").hidden = !running || REMOTE;
+  list.hidden = state.steps.length === 0;
+  list.innerHTML = state.steps.map((step) => {
+    const counts = step.total === null ? count(step.done) : `${count(step.done)} / ${count(step.total)}`;
+    const pct = step.total ? Math.round((100 * step.done) / step.total) : 0;
+    return `<li class="pstep${step.finished ? " is-done" : ""}"${step.hint && !step.finished ? ` title="${esc(step.hint)}"` : ""}>${icon(step.finished ? "check" : "history")}<span>${esc(step.title)}</span><span class="pstep-count">${esc(counts)}</span><span class="pbar" aria-hidden="true">${meterBar(pct)}</span></li>`;
+  }).join("");
+  $("#auditCurrent").textContent = running ? state.current || T.auditRunning : "";
+  const end = [...state.lines, ...state.actions].map((line) => `<p>${esc(line)}</p>`);
+  if (state.timed) end.push(`<p class="muted">${esc(state.timed)}</p>`);
+  if (state.report) end.push(`<p><a href="${esc(state.report)}" target="_blank" rel="noopener">${esc(T.openReport)}</a></p>`);
+  if (state.error) end.push(`<p class="muted">${esc(state.error)}</p>`);
+  $("#auditEnd").innerHTML = end.join("");
+  return running;
+}
+// Between runs it is still looked for every IDLE_MS: an audit asked from the console
+// (`mh import --phone`, 0451) is then shown and followed as one started here.
+function nextAudit(wait) {
+  window.clearTimeout(audit.timer);
+  audit.timer = window.setTimeout(pollAudit, wait);
+}
+// The audit run in the page lives on the Clean stage (0483), no longer on the home page.
+const AUDIT_SPACE = "clean";
+function showAudit() {
+  if (view.id !== AUDIT_SPACE) go(AUDIT_SPACE, false);
+  const here = $("#auditHere");
+  if (here) here.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "center" });
+}
+const pollAudit = () => fetch(P.audit, { cache: "no-store" })
+  .then((response) => response.json())
+  .then((state) => {
+    const was = audit.last ? audit.last.phase : null;
+    if (state.phase === "running" && was !== null && was !== "running") showAudit();
+    if (drawAudit(state)) { nextAudit(POLL_MS); return; }
+    if (state.phase !== "idle" && (was === null || was === "running")) reload();
+    nextAudit(IDLE_MS);
+  })
+  // Only a run followed says the page stopped; between runs, a step may hold the server.
+  .catch(() => { if (audit.last && audit.last.phase === "running") stopped(); else nextAudit(IDLE_MS); });
+function askAudit(action) {
+  if (action === "start" && view.id !== AUDIT_SPACE) go(AUDIT_SPACE, false);
+  post(P.audit, { action: action })
+    .then((reply) => {
+      if (!reply.ok) toast(reply.body.error || T.auditBusy);
+      pollAudit();
+      if (action === "start") showAudit();
+    })
+    .catch(() => stopped());
+}

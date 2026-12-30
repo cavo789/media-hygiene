@@ -125,6 +125,7 @@ plan.
 ## Aller plus loin
 
 - [Plusieurs dossiers : votre NAS](../start/03-several-folders.md#votre-nas--sauvegardez-y-vos-photos)
+- [`pull`](pull.md) : après une panne, remettre sur le PC ce que `push` a copié
 - [`import`](import.md) : récupérer ce que seul le NAS contient
 - [Le lanceur `mh`](launcher.md)
 

@@ -90,14 +90,14 @@ def test_the_steps_run_in_order_and_ask_once() -> None:
     run = _body(_script(), "push_run")
     order = [
         run.index(f"@('{PushStep.PLAN.value}')"),
-        run.index("Read-Host"),
+        run.index("(_mh_ask "),
         run.index(f"@('{PushStep.START.value}')"),
         run.index("_mh_push_move $change[0]"),
         run.index("& robocopy"),
         run.index(f"@('{PushStep.PROVE.value}'"),
     ]
     assert order == sorted(order)
-    assert run.count("Read-Host") == 1
+    assert run.count("(_mh_ask ") == 1
     assert "if ($stop) {" in run
 
 
@@ -128,7 +128,8 @@ def test_the_container_reads_everything_read_only() -> None:
     assert "/unc/$address/${share}:ro" in mount
     assert '"${to}:${point}:ro"' in mount
     docker = _body(text, "push_docker")
-    assert f"'{PUSH_STEP}' @words --to $run.target" in docker
+    assert f"{{ $run.step }} else {{ '{PUSH_STEP}' }}" in docker
+    assert "$step @words --to $run.target" in docker
 
 
 def test_a_rename_never_overwrites() -> None:

@@ -131,6 +131,30 @@ boutons).
 | Fichiers abîmés / Fichiers relus en entier | la relecture d'[`upkeep`](commands/upkeep.md) n'a rien trouvé ([plus haut](#un-fichier-abîmé-par-le-disque)) |
 | Une restauration essayée | pas encore proposée : un test de restauration depuis le NAS viendra avec `mh pull` |
 
+## Une photo malveillante, et après
+
+Un audit ouvre chaque photo et chaque vidéo, et certaines viennent d'un mail, d'une messagerie ou
+d'un téléchargement. Un fichier peut être fabriqué pour exploiter un défaut du programme qui le
+décode. `mh` limite ce qu'un tel fichier pourrait faire :
+
+- **Rien ne sort** : `audit`, `clean`, `sort`, `purge`, `inventory` et les autres commandes
+  qui n'ont besoin d'aucun service tournent **sans réseau** (`--network none`).
+- **Vos photos ne peuvent pas être modifiées** par une commande qui ne fait que lire : elles sont
+  montées en lecture seule.
+- **Aucun privilège à exploiter** : le conteneur tourne avec un utilisateur ordinaire, sans aucune
+  capacité Linux ni moyen d'en gagner, et avec un plafond de processus.
+
+Ce qui garde le réseau : une commande qui sert une page (le navigateur ne pourrait pas l'atteindre
+sinon), la page d'accueil et l'audit lancé depuis elle compris, et celles qui appellent un service :
+`tags`, `classify` (pas avec `--no-describe`), `spots`, `people`, `audit --people`, `import`. Pour
+les fichiers dont vous vous méfiez le plus, tapez `mh audit` dans la console plutôt que de le lancer
+depuis la page.
+
+Avec un `docker run` tapé à la main, les commandes de ces pages portent les deux mêmes options ;
+ajoutez vous-même `--network none` pour un audit. En root dans WSL ou Linux (`id -u` répond 0),
+ajoutez aussi `--cap-add DAC_OVERRIDE --cap-add FOWNER`, sinon l'outil ne peut pas écrire dans son
+cache : `mh.sh` le fait tout seul.
+
 ## Les bonnes habitudes
 
 - **Commencez petit.** Analysez un sous-dossier, regardez le rapport, puis élargissez.

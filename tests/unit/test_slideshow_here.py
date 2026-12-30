@@ -21,11 +21,12 @@ from media_hygiene.review.album_show import album_answer, shown_here
 from media_hygiene.review.doors import LAN_CA_PORT
 from media_hygiene.review.doors import Door as SocketDoor
 from media_hygiene.review.ending import Ending
-from media_hygiene.review.home_step import StepDoor, step_response
+from media_hygiene.review.home_step import step_response
 from media_hygiene.review.http import Request
 from media_hygiene.review.lan import COOKIE_NAME, LanAccess
 from media_hygiene.review.lan_paths import phone_may
 from media_hygiene.review.lan_phones import PhoneBook
+from media_hygiene.review.step_door import StepDoor
 from media_hygiene.review.write_routes import CHANGES
 from media_hygiene.search.fts import SearchIndex
 from media_hygiene.services import slideshow_here

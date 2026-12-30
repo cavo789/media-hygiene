@@ -98,7 +98,7 @@ def test_each_page_waiting_for_the_next_server_reads_its_run() -> None:
     package = files("media_hygiene")
     for name in _WAITING_PAGES:
         assert f'"{RUN_HEADER}"' in package.joinpath(name).read_text("utf-8"), name
-    waits = package.joinpath("review/templates/home_run.js.j2").read_text("utf-8")
+    waits = package.joinpath("review/templates/home_follow.js.j2").read_text("utf-8")
     assert "now !== run" in waits
     assert "COMEBACK_MS" in waits
 

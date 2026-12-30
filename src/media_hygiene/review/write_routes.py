@@ -25,7 +25,7 @@ from media_hygiene.review.events_choices import (
 from media_hygiene.review.events_now import SORT_NOW_PATH
 from media_hygiene.review.events_rule_choices import RULE_PATH, RULES_REMOVE_PATH
 from media_hygiene.review.gone_app import GONE_DECIDE_PATH
-from media_hygiene.review.home_app import AUDIT_PATH
+from media_hygiene.review.home_audit_api import AUDIT_PATH
 from media_hygiene.review.home_tags_api import RUN_PATHS
 from media_hygiene.review.home_views import APPLY_PATH
 from media_hygiene.review.import_chain_api import IMPORT_CHAIN_PATH
@@ -39,6 +39,7 @@ from media_hygiene.review.scan_scope_api import SCOPE_PATH
 from media_hygiene.review.served_more import DISK_PURGE_PATH, SHRINK_PAGE
 from media_hygiene.review.setting_groups import GROUPS
 from media_hygiene.review.shrink_app import CHOOSE_PATH, LIGHTEN_PATH
+from media_hygiene.review.step_api import STEP_STOP_PATH
 from media_hygiene.review.step_watch import STEP_PATH
 from media_hygiene.review.unwanted_app import JUNK_DECIDE_PATH
 from media_hygiene.search.chosen_api import CHOSEN_PATH
@@ -77,7 +78,16 @@ _SORTING: Final = frozenset(
     }
 )
 _PC_ONLY: Final = frozenset(
-    {STOP_PATH, STEP_PATH, AUDIT_PATH, APPLY_PATH, UNDO_PATH, *RUN_PATHS, *PHONE_PATHS}
+    {
+        STOP_PATH,
+        STEP_PATH,
+        STEP_STOP_PATH,
+        AUDIT_PATH,
+        APPLY_PATH,
+        UNDO_PATH,
+        *RUN_PATHS,
+        *PHONE_PATHS,
+    }
 )
 CHANGES: Final = (
     _DECISIONS

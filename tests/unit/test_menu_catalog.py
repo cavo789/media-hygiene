@@ -16,6 +16,11 @@ from media_hygiene.cli.menu_entry import FieldKind, Kind, Space
 from media_hygiene.cli.review_modes import ReviewMode
 from media_hygiene.review.step_watch import served_here
 from media_hygiene.services.launcher_host import HOST_COMMANDS
+from media_hygiene.services.step_channel import (
+    QUIET_VARIABLE,
+    confirmed,
+    runs_quiet,
+)
 from tests.unit.test_documentation import DOCUMENTATION, anchors
 
 CATALOG = catalog()
@@ -26,11 +31,8 @@ EVERY_VERB = sorted({command[0] for command in commands()} | set(HOST_COMMANDS))
 # One interface (0513): the steps of the home page still sending the user to the window
 # of `mh`. Only shrinks: 0586 (writing steps), 0506 (host steps), 0505 (short ones).
 STILL_IN_THE_WINDOW = frozenset({
-    "album", "apply", "audit", "classify", "clean", "clean-delete", "config-tidy",
-    "crosscheck", "explorer", "explorer-remove", "folders-add", "folders-remove",
-    "import", "import-folder", "launcher", "nas-add",
-    "phone", "phone-free", "purge", "push", "push-to", "restore", "share", "shortcut",
-    "sort", "tags", "undo", "update", "upkeep", "xmp",
+    "album", "classify", "config-tidy", "crosscheck", "launcher", "nas-add",
+    "phone", "phone-free", "restore", "tags", "update", "upkeep", "xmp",
 })  # fmt: skip
 
 
@@ -170,8 +172,11 @@ def test_an_album_is_picked_from_the_list_never_typed() -> None:
     assert all(field.kind is FieldKind.ALBUM for field in albums)
 
 
-def test_the_steps_leaving_the_page_only_shrink() -> None:
+def test_the_steps_leaving_the_page_only_shrink(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Every step shown on the page runs in it, but those listed, until none is left."""
+    monkeypatch.setenv(QUIET_VARIABLE, "1")
     leaving = {
         step.name
         for step in ACTIVE
@@ -180,6 +185,8 @@ def test_the_steps_leaving_the_page_only_shrink() -> None:
         and not step.inline
         # A page of the home server answers it (`inventory` 0567, `folders` 0813).
         and served_here(tuple(step.command.split())) is None
+        # Or `mh` runs it without its window, confirmed in the page (0506, 0586).
+        and not runs_quiet(confirmed(tuple(step.command.split())))
     }
     assert leaving == STILL_IN_THE_WINDOW, (
         "update STILL_IN_THE_WINDOW (and the count of 0513): new steps run in the page"

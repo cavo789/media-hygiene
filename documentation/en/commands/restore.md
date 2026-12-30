@@ -42,7 +42,7 @@ It then copies to the PC the archives it lacks from the folder `.mh-backups` of 
 [`push`](push.md) target, or from the folder of `--from`:
 `mh restore --from \\NAS\backup_photos\.mh-backups` (after a crash, `push`'s own file is gone
 too: `--from` is then needed). The copy is said in one line, then the most recent archive is put
-back.
+back. The photos themselves come back with [`mh pull`](pull.md#after-a-crash).
 
 ## Options
 

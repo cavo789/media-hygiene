@@ -27,7 +27,7 @@ def _apply(relay: ApplyRelay | None) -> tuple[dict[str, object], Ending]:
     """Click *Apply now* with something set aside: the answer and the server's end."""
     ending = Ending()
     desk = ApplyDesk(ApplyOffer(lambda: _STEP, lambda: True), ending, relay)
-    answer = asyncio.run(desk.answer())
+    answer = asyncio.run(desk.answer(b"{}"))
     assert answer.status == 200, answer.body
     said: dict[str, object] = json.loads(answer.body)
     return said, ending
@@ -44,7 +44,7 @@ def test_kept_up_the_step_runs_beside_the_home_server(
     assert said["follow"] == STEP_PATH
     assert said["command"] == _STEP.command
     written = json.loads((tmp_path / WATCH.now).read_text("utf-8"))
-    assert written == {"id": said["id"], "words": _WORDS}
+    assert written == {"id": said["id"], "quiet": False, "words": _WORDS}
     assert not (tmp_path / STEP_FILE_NAME).exists()
 
 

@@ -19,7 +19,7 @@ et fermez d'abord le classeur.**
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\reports:/reports" `
@@ -40,7 +40,7 @@ docker run --rm -it `
 ## Lancer
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

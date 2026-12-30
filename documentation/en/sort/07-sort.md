@@ -21,7 +21,7 @@ mh sort
 <summary>Without <code>mh</code>: the full command</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `
@@ -153,7 +153,7 @@ Source folders removed: 1.
 Manifest: C:\Users\you\media-hygiene\reports\20261127-221821-sort\manifest.json
 💡 Changed your mind? 'media-hygiene undo 20261127-221821' moves everything
 back:
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v "$HOME\media-hygiene\config:/config" `
@@ -163,7 +163,7 @@ docker run --rm -it `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
   cavo789/media-hygiene undo 20261127-221821
 👉 What next: looks right? Sort the rest with the same plan:
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v "$HOME\media-hygiene\config:/config" `

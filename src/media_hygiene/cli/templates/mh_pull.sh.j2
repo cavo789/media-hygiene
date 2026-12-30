@@ -1,0 +1,9 @@
+{# `mh pull` in mh.sh: refused, see services/launcher_pull.py. #}
+
+# `{{ function }} pull` puts back what `{{ function }} push` copied: Windows made the copy, Windows brings
+# it back (0436). Said with the command to type in Windows PowerShell.
+_{{ function }}_pull() {
+    printf '%s\n' "{{ pull.texts.windows }}" "{{ push.texts.paste }}" >&2
+    printf '    %s\n' '{{ pull.example }}' >&2
+    return 2
+}

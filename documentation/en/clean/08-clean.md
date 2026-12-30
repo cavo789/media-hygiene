@@ -79,7 +79,7 @@ mh clean
 <summary>Without <code>mh</code>: the full command</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v media-hygiene-cache:/cache `
@@ -125,7 +125,7 @@ Clean 20261127-221734
 ✅ HTML report:
 C:\Users\you\media-hygiene\reports\20261127-221734-clean\report.html
 💡 Changed your mind? 'media-hygiene undo 20261127-221734' restores everything:
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v "$HOME\media-hygiene\config:/config" `
@@ -136,7 +136,7 @@ docker run --rm -it `
   cavo789/media-hygiene undo 20261127-221734
 👉 What next: once you have checked, 'purge' frees the space of the files set
 aside.
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v "$HOME\media-hygiene\config:/config" `

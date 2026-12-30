@@ -18,7 +18,7 @@ from media_hygiene.config.zone import apply_timezone
 from media_hygiene.console.logs import configure_logging
 from media_hygiene.console.output import Output, make_console
 from media_hygiene.constants import ColorMode, ExitCode, Verbosity
-from media_hygiene.errors import MediaHygieneError, PageClosed
+from media_hygiene.errors import MediaHygieneError, PageClosed, WentHome
 from media_hygiene.i18n import _
 from media_hygiene.paths.locations import Locations
 from media_hygiene.paths.mount_kind import MountKind
@@ -44,7 +44,7 @@ def user_errors(output: Output) -> Iterator[None]:
         Control to the guarded block.
 
     Raises:
-        typer.Exit: A domain error occurred, or the page's tab was closed (0262).
+        typer.Exit: A domain error occurred, or the user left the page (0262, 0512).
     """
     try:
         yield
@@ -55,6 +55,8 @@ def user_errors(output: Output) -> Iterator[None]:
     except PageClosed as closed:
         output.info(_("The page's tab was closed: the page stopped."))
         raise typer.Exit(ExitCode.PAGE_CLOSED) from closed
+    except WentHome as left:
+        raise typer.Exit(ExitCode.GO_HOME) from left
 
 
 def warn(output: Output, error: MediaHygieneError) -> None:

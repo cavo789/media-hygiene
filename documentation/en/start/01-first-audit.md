@@ -71,7 +71,7 @@ and your time zone, asked from Windows at each run.
     The same audit as a single Docker command, nothing to install but Docker:
 
     ```powershell
-    docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
     ```
 
     | Part | What it means |
@@ -79,6 +79,7 @@ and your time zone, asked from Windows at each run.
     | `docker run` | Starts the tool in a container, a small isolated box. |
     | `--rm` | Deletes that box once the tool ends: nothing is left behind. |
     | `-it` | Connects the box to your window: colours, progress bars, and questions you can answer. |
+    | `--cap-drop ALL --security-opt no-new-privileges` | Takes from the box every special right it could have: the tool needs none. |
     | `-v "C:\Photos:/data/c/Photos:ro"` | Lets the tool see your folder. The box only sees what you give it with `-v`: here `C:\Photos`, which it calls `/data/c/Photos`. |
     | `:ro` | *Read-only*: Docker itself forbids any change to your folder. |
     | `cavo789/media-hygiene` | The tool, as published on Docker Hub. |

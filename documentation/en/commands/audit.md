@@ -16,7 +16,7 @@ copy stays), and after adding photos or a disk.
 **Try it**:
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
 ```
 
 ## At a glance
@@ -33,7 +33,7 @@ docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene audit
 ## Run it
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v "D:\Old disk:/data/d/Old disk:ro" `
   -v media-hygiene-cache:/cache `

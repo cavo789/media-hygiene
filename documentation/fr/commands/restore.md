@@ -43,7 +43,7 @@ Il copie ensuite sur le PC les archives qui lui manquent depuis le dossier `.mh-
 de la cible de [`push`](push.md), ou depuis le dossier de `--from` :
 `mh restore --from \\NAS\backup_photos\.mh-backups` (après une panne, le fichier de `push` a
 disparu aussi : `--from` est alors nécessaire). La copie est dite en une ligne, puis l'archive la
-plus récente est remise.
+plus récente est remise. Les photos elles-mêmes reviennent avec [`mh pull`](pull.md#après-une-panne).
 
 ## Options
 

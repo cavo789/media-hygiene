@@ -57,6 +57,19 @@ def home_relay(reports_dir: Path) -> ApplyRelay:
     return ApplyRelay(reports_dir, beside=keeps_server())
 
 
+def step_words(command: str) -> tuple[str, ...]:
+    """The words of a step's command, split as `mh` splits `mh menu`'s line.
+
+    Args:
+        command: The full command, `mh` included.
+
+    Returns:
+        Its words, without `mh`.
+    """
+    words = tuple(command.split())
+    return words[1:] if words[:1] == (LAUNCHER_FUNCTION,) else words
+
+
 async def relayed(
     relay: ApplyRelay | None, step: ApplyStep, ending: Ending
 ) -> Response:
@@ -71,9 +84,7 @@ async def relayed(
         The step: `kept` with its id when it runs beside the server.
     """
     number, command = step.number, step.command
-    words = tuple(command.split())  # as `mh` splits `mh menu`'s line
-    if words[:1] == (LAUNCHER_FUNCTION,):
-        words = words[1:]
+    words = step_words(command)
     mode = os.environ.get(LAUNCHER_STEPS_VARIABLE)
     if relay is not None and relay.beside and mode == WATCH.kept:
         return await keep_step(relay.reports_dir, words, command)

@@ -1,4 +1,4 @@
-"""Stages 4 and 5: find a photo, then back up to the NAS (planned, TODO 0264)."""
+"""Stage 4: find a photo."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ from media_hygiene.cli.menu_entry import (
     Area,
     Doc,
     Field,
-    FieldKind,
     Group,
     Kind,
     Risk,
@@ -18,7 +17,7 @@ from media_hygiene.i18n import _
 
 
 def find_steps() -> tuple[Step, ...]:
-    """The actions of the find stage, then those of the backup, planned.
+    """The actions of the find stage.
 
     Returns:
         Them, in order.
@@ -114,53 +113,16 @@ def find_steps() -> tuple[Step, ...]:
             doc=Doc("commands/inventory/"),
             optional=True,
         ),
-        Step(
-            "push-to",
-            Space.BACKUP,
-            _("Choose the backup folder on the NAS"),
-            _("A folder of its own, never mixed with your other shares."),
-            "push --to {path}",
-            Risk.SAFE,
-            Kind.HOST,
-            icon="nas",
-            keywords=_("backup nas destination"),
-            doc=Doc("commands/push/"),
-            fields=(
-                Field(
-                    "path",
-                    _("The backup folder, as the Explorer shows it"),
-                    r"\\NAS\backup_photos",
-                    kind=FieldKind.FOLDER,
-                ),
-            ),
-            windows=True,
-        ),
-        Step(
-            "push",
-            Space.BACKUP,
-            _("Back up what the NAS lacks"),
-            _(
-                "Only what is new; a photo moved by sort is renamed on the NAS, "
-                "not sent again."
-            ),
-            "push",
-            Risk.UNDO,
-            Kind.HOST,
-            icon="shield",
-            keywords=_("backup nas copy robocopy"),
-            doc=Doc("commands/push/"),
-            windows=True,
-        ),
     )
 
 
-def find_areas() -> tuple[Area, ...]:
-    """The find stage, then the backup stage (0264).
+def find_area() -> Area:
+    """The find stage, its groups and its guide.
 
     Returns:
-        Both.
+        It.
     """
-    find = Area(
+    return Area(
         Space.FIND,
         _("Find"),
         _("Find a photo"),
@@ -177,21 +139,3 @@ def find_areas() -> tuple[Area, ...]:
         _("Find in short"),
         stage=4,
     )
-    backup = Area(
-        Space.BACKUP,
-        _("Back up"),
-        _("Back up to the NAS"),
-        _(
-            "Copy to your NAS only what it lacks, at Windows' speed. A photo deleted "
-            "by mistake on the PC is never deleted from the NAS."
-        ),
-        "shield",
-        (
-            Group(_("The guide"), ("push-to", "push"), numbered=True),
-            Group(_("And to go back"), ("import",)),
-        ),
-        Doc("commands/push/"),
-        _("mh push"),
-        stage=5,
-    )
-    return find, backup

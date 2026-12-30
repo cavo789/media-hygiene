@@ -1,0 +1,183 @@
+{# `mh` alone (the home page, its steps run in the terminal) and `mh menu`: included by mh.sh.j2. #}
+# `{{ function }}` alone: the home page. A step chosen there ends it with {{ step_base }} + n; it runs
+# here as `{{ function }} <step>`, its questions in this terminal, then the page comes back.
+# Quit, Ctrl+C or an error end the loop with the page's exit code (0210). A signal's code
+# (128 + n: Ctrl+C is 130) ends it whatever ran, never read as a step (0287).
+# One tab (0280): the first page opens it; every later page of the loop shows in it, no new tab.
+# A terminal has no portable way to come forward: a console step rings its bell (BEL), and
+# the page says to switch to it (0285).
+_{{ function }}_home() {
+    local _{{ function }}_relay=1 _{{ function }}_tab='' status=0 after=0 crashed=-{{ texts.crash.window }} steps number line chosen words=() color=(--color never)
+    if [[ -t 2 ]]; then color=(--color always); fi
+    # A page typed ended on its way home, or on a step first: its tab is kept (0512).
+    if [[ -n "${_{{ function }}_from:-}" ]]; then
+        _{{ function }}_tab=1
+        if [[ "$_{{ function }}_from" -ne {{ go_home }} ]]; then status="$_{{ function }}_from"; fi
+        _{{ function }}_from=""
+    fi
+{% if host.step_file %}
+    local _{{ function }}_say=1  # said by _{{ function }}_watch once the server started (0543)
+{% else %}
+    echo "{{ texts.running }}" >&2  # once: the page runs in the background (0355)
+{% endif %}
+    while true; do
+        if [[ "$status" -eq {{ page_closed }} ]]; then return 0; fi  # its tab closed (0262)
+        if [[ "$status" -ge {{ signal_base }} ]]; then return "$status"; fi
+        if [[ "$status" -le {{ step_base }} ]]; then
+            status=0
+            after=0
+{% if host.step_file %}
+            _{{ function }}_watch "$@" || status=$?  # the server in the background (0355)
+{% else %}
+            {{ function }} home "$@" || status=$?
+{% endif %}
+            # A photo folder came or left: the server started again with it, the tab kept (0359).
+            if [[ "$status" -eq {{ texts.remount.code }} ]]; then
+                printf '%s\n' "{{ texts.remounted }}" >&2
+                status=0 _{{ function }}_tab=1
+                continue
+            fi
+            # A crash (its own code, or Docker's kill) starts it again once a minute (0365).
+            if [[ " {{ texts.crash.codes | join(" ") }} " == *" $status "* ]]; then
+                if ((SECONDS - crashed < {{ texts.crash.window }})); then printf '%s\n' "{{ texts.crashed_again }}" >&2; return "$status"; fi
+                printf '%s\n' "{{ texts.crashed }}" >&2
+                crashed=$SECONDS status=0 _{{ function }}_tab=1
+                continue
+            fi
+            if [[ "$status" -eq {{ page_closed }} ]]; then continue; fi  # home's tab closed: 0 above
+            if [[ "$status" -le {{ step_base }} || "$status" -ge {{ signal_base }} ]]; then return "$status"; fi
+            _{{ function }}_tab=1
+        fi
+{% if host.step_file %}
+        # A step with fields (0266), or any step since 0354 (no `{{ function }} menu` to read
+        # it): the page wrote its words, one per line, read once.
+        if [[ "$status" -eq {{ fields_code }} && -f "{{ host.step_file }}" ]]; then
+            words=()
+            while IFS= read -r line; do
+                if [[ "$line" =~ ^\"(.*)\",?$ && "$line" != '"words":'* ]]; then
+                    words+=("${BASH_REMATCH[1]//\\\\/\\}")
+                fi
+            done < "{{ host.step_file }}"
+            rm -f -- "{{ host.step_file }}"
+            chosen="${words[*]}"
+            printf '%s\n' "{{ texts.direct }}" >&2
+            # A console step asks in this terminal (0285); a page shows in the tab.
+            if [[ " {{ script.commands.pages | join(" ") }} " != *" ${words[0]} "* ]]; then printf '\a' >&2; fi
+            status=0
+            after=1
+            {{ function }} "${words[@]}" "$@" || status=$?
+            continue
+        fi
+{% endif %}
+        steps="$({{ function }} "${color[@]}" menu)" || return
+        chosen=""
+        while IFS=$'\t' read -r number line; do
+            if [[ "$number" == "$((status - {{ step_base }}))" ]]; then chosen="$line"; break; fi
+        done <<< "$steps"
+        if [[ -z "$chosen" && "$after" == 1 ]]; then status=0; continue; fi
+        if [[ -z "$chosen" ]]; then return "$status"; fi
+        printf '%s\n' "{{ texts.direct }}" >&2
+        read -r -a words <<< "$chosen"
+        if [[ " {{ script.commands.pages | join(" ") }} " != *" ${words[0]} "* ]]; then printf '\a' >&2; fi
+        status=0
+        after=1
+        {{ function }} "${words[@]}" "$@" || status=$?
+    done
+}
+
+{% if host.step_file %}
+# The home page in the background (0355): each console step its page asks for, in
+# `{{ watch.now }}`, runs here while the page stays up (`{{ watch.running }}`, then
+# `{{ watch.done }}` with its exit code); returns the server's own code once it ended.
+_{{ function }}_watch() {
+    local folder now running ended cid code id waiter result line step quiet chosen words=() ticks=0 seen moved=""
+    folder="$(dirname "{{ host.step_file }}")"
+    now="$folder/{{ watch.now }}" running="$folder/{{ watch.running }}" ended="$folder/{{ watch.done }}"
+    cid="$folder/{{ watch.cid }}" code="$folder/{{ watch.code }}"
+    rm -f -- "$cid" "$code" "$now" "$running"
+    _{{ function }}_detach="$cid" {{ function }} home "$@" >/dev/null || return
+    if [[ -n "${_{{ function }}_say:-}" ]]; then
+        _{{ function }}_say=""
+        echo "{{ texts.running }}" >&2  # once: the page runs in the background (0355)
+    fi
+    id="$(<"$cid")"
+    seen="$(_{{ function }}_present)"  # before the wait: a folder leaving meanwhile is seen
+    docker wait "$id" > "$code" 2>/dev/null &
+    waiter=$!
+    trap 'docker stop "$id" >/dev/null 2>&1' INT
+    while kill -0 "$waiter" 2>/dev/null; do
+        if [[ ! -f "$now" ]]; then
+            sleep 0.25
+            # A folder plugged in or removed: the server stopped, started again by the loop (0359).
+            ticks=$((ticks + 1))
+            if ((ticks % {{ texts.remount.ticks }} == 0)) && [[ "$(_{{ function }}_present)" != "$seen" ]]; then
+                moved=1
+                docker stop "$id" >/dev/null 2>&1
+                break
+            fi
+            continue
+        fi
+        step="" quiet="" words=()
+        while IFS= read -r line; do
+            if [[ "$line" =~ ^\"id\":\ \"([^\"]*)\" ]]; then step="${BASH_REMATCH[1]}"
+            elif [[ "$line" == '"quiet": true,' ]]; then quiet=1
+            elif [[ "$line" =~ ^\"([^\"]*)\",?$ ]]; then words+=("${BASH_REMATCH[1]//\\\\/\\}"); fi
+        done < "$now"
+        # Half written (an older server, 0482): read again next tick, never `{{ function }}` alone.
+        if [[ -z "$step" ]]; then sleep 0.25; continue; fi
+        rm -f -- "$now"
+        printf '{"id": "%s"}\n' "$step" > "$running"
+        chosen="${words[*]}"
+        result=0
+        if [[ -n "$quiet" ]]; then
+            # A step that asks nothing: each line it prints goes to the page too (0506, 0586).
+            printf '%s\n' "{{ quiet.started }}" >&2
+            _{{ function }}_step="$step" {{ function }} "${words[@]}" "$@" 2>&1 < /dev/null | tee -- "$folder/{{ watch.output }}" >&2
+            result="${PIPESTATUS[0]}"
+        else
+            printf '%s\n\a' "{{ texts.direct }}" >&2  # it may ask in this terminal (0285)
+            {{ function }} "${words[@]}" "$@" || result=$?
+        fi
+        printf '{"id": "%s", "code": %d}\n' "$step" "$result" > "$ended"
+        rm -f -- "$running"
+    done
+    trap - INT
+    wait "$waiter" 2>/dev/null
+    if [[ -n "$moved" ]]; then return {{ texts.remount.code }}; fi
+    read -r result < "$code" || result=1
+    return "${result:-1}"
+}
+
+# Which photo folders are there, one digit each: a change means one was plugged in or removed (0359).
+_{{ function }}_present() {
+    local seen=""
+{% for folder in checked %}
+    if [[ -d "{{ folder }}" ]]; then seen+=1; else seen+=0; fi
+{% endfor %}
+    printf '%s' "$seen"
+}
+
+{% endif %}
+# `{{ function }} menu`: the menu lists the steps, the number chosen runs as
+# `{{ function }} <step>`, with the --photos given to it, if any (0181).
+_{{ function }}_menu() {
+    local steps number line choice="" chosen="" color=(--color never) words=() shown="" index
+    if [[ -t 2 ]]; then color=(--color always); fi
+    for ((index = 2; index <= $#; index += 2)); do shown+="${shown:+, }${!index}"; done
+    if [[ -n "$shown" ]]; then printf '%s\n' "{{ texts.folder }}" >&2; fi
+    printf '%s\n' "{{ texts.reading }}" >&2
+    steps="$({{ function }} "${color[@]}" menu)" || return
+    read -r -p "{{ texts.prompt }}: " choice || return 0
+    choice="${choice:-0}"
+    while IFS=$'\t' read -r number line; do
+        if [[ "$number" == "$choice" ]]; then chosen="$line"; break; fi
+    done <<< "$steps"
+    if [[ -z "$chosen" ]]; then
+        if [[ "$choice" == 0 ]]; then return 0; fi
+        printf '%s\n' "{{ texts.unknown }}" >&2
+        return 2
+    fi
+    printf '%s\n' "{{ texts.direct }}" >&2
+    read -r -a words <<< "$chosen"
+    {{ function }} "${words[@]}" "$@"
+}

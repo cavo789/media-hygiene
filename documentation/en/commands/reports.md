@@ -15,7 +15,7 @@ keeps the most recent ones and deletes the others.
 **Try it**:
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene reports
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene reports
 ```
 
 ## At a glance
@@ -32,7 +32,7 @@ docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygi
 ## Run it
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene reports
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene reports
 ```
 
 No photo folder is needed. Then open `index.html` in that folder with a double-click: each line is

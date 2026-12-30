@@ -8,7 +8,7 @@
 ([step 2](start/02-keep-the-cache.md)). The words stay **in the cache**, never in your photos.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -88,7 +88,7 @@ On Docker Engine (Linux, WSL), add `--add-host=host.docker.internal:host-gateway
 ### Measure first: `--sample`
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene tags --sample 20
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene tags --sample 20
 ```
 
 It describes 20 random photos, prints their sentence, their words and their time, and the
@@ -113,7 +113,7 @@ cache.
 ### One folder first: `--path`
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene tags --path "C:\Photos\2022"
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene tags --path "C:\Photos\2022"
 ```
 
 Only the photos below that folder (repeat `--path` for several).
@@ -121,7 +121,7 @@ Only the photos below that folder (repeat `--path` for several).
 ## Find a photo by its words: `library`
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene library
@@ -159,7 +159,7 @@ multilingual text model: no Ollama, no GPU, nothing sent), and `library` then ra
 what they show, in French or in English:
 
 ```powershell
-docker run --rm -it ... cavo789/media-hygiene tags --meaning   # built in: a model on this PC's processor
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges ... cavo789/media-hygiene tags --meaning   # built in: a model on this PC's processor
 ```
 
 - **What it finds**: what is seen. Measured on the maintainer's 1,000 photos with 20 French
@@ -193,7 +193,7 @@ Immich (an external library), `xmp` writes them into **sidecars**, small `.xmp` 
 the photos: the photos themselves are never changed.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

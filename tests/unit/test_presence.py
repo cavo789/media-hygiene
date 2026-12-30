@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING, Final
 import pytest
 
 from media_hygiene.review import presence as presence_module
-from media_hygiene.review.ending import STOPPED, Ending
+from media_hygiene.review.ending import Ending
+from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.http import Request
 from media_hygiene.review.presence import Presence, presence_response
 

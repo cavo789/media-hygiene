@@ -97,7 +97,7 @@ def awaited_answer(
         Its answer to wait for; None for another route.
     """
     if request.path == APPLY_PATH:
-        return place.apply.answer()
+        return place.apply.answer(request.body)
     if request.path == ALBUMS_PATH:
         return place.albums.answer(request.body)
     if request.path == DATE_PATH and place.dates is not None:

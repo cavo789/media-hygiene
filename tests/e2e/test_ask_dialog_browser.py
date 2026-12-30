@@ -15,8 +15,13 @@ from typing import Final
 import pytest
 
 from media_hygiene import places as places_static
+from media_hygiene.cli.home_state import home_state
 from media_hygiene.places.app import STATE_PATH
 from media_hygiene.places.photos import FOLDERS_PATH
+from media_hygiene.services.home import home_page
+from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
+from media_hygiene.services.step_channel import QUIET_VARIABLE, WATCH
+from tests.support.asset_pages import page_text
 from tests.support.page_render import render_page
 from tests.support.pages_browser import (
     BROWSER_ONLY,
@@ -24,6 +29,7 @@ from tests.support.pages_browser import (
     build_browser,
     run_browser,
 )
+from tests.support.runtime import make_locations, make_runtime
 
 pytestmark = list(BROWSER_ONLY)
 _SUPPORT: Final = Path(__file__).parents[1] / "support"
@@ -81,6 +87,37 @@ def test_a_running_step_shows_on_the_page_then_its_end(
 ) -> None:
     """A mocked step, running then done: chip, tab title, end said, no error (0661)."""
     assert _walk(tmp_path, "step_walk.py", template) == ""
+
+
+def test_a_step_without_the_window_is_asked_followed_and_stopped_in_the_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """*Clean* on the home page: one question, its output, its Stop, undo (0586)."""
+    monkeypatch.setenv(LAUNCHER_STEPS_VARIABLE, WATCH.kept)
+    monkeypatch.setenv(QUIET_VARIABLE, "1")
+    page = tmp_path / "home.html"
+    page.write_text(page_text(home_page(relays_steps=True)), "utf-8")
+    state = home_state(make_runtime(make_locations(tmp_path)))
+    # A first run offers only the audit: *clean* is made available, as after one.
+    clean = {"available": True, "reason": "", "number": 2}
+    actions = tuple(
+        action.model_copy(update=clean) if action.name == "clean" else action
+        for action in state.actions
+    )
+    told = tmp_path / "state.json"
+    told.write_text(
+        state.model_copy(update={"actions": actions}).model_dump_json(), "utf-8"
+    )
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    build_browser()
+    run = BrowserRun(
+        name="media-hygiene-quiet-walk",
+        scripts=(_SUPPORT / "quiet_walk.py", page, told),
+        args=("/tmp/home.html", "/tmp/state.json"),  # noqa: S108  # in the browser's container
+        network="bridge",  # the script installs playwright first
+    )
+    assert run_browser(run, shots) == ""
 
 
 def test_the_library_shows_few_controls_and_its_menus_open_by_the_keyboard(

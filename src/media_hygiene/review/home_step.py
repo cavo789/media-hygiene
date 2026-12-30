@@ -14,15 +14,15 @@ a JSON body: a page of another site cannot send one without the browser asking f
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
 from media_hygiene.cli.menu_steps import full_catalog
 from media_hygiene.i18n import _
 from media_hygiene.review.album_show import kept_answer
+from media_hygiene.review.apply_relay import step_words
 from media_hygiene.review.home_fields import (
     FieldError,
     checked_words,
@@ -33,43 +33,12 @@ from media_hygiene.review.home_fields import (
 from media_hygiene.review.home_views import FIELDS_STEP, STEP_EXIT_BASE
 from media_hygiene.review.http import Response
 from media_hygiene.review.serving import json_response, refused_post
-from media_hygiene.review.step_watch import (
-    keep_step,
-    runs_beside,
-    served_here,
-)
-from media_hygiene.services.next_command import LAUNCHER_FUNCTION
+from media_hygiene.review.step_answer import answered
+from media_hygiene.review.step_door import Chosen, StepDoor
+from media_hygiene.review.step_watch import keep_step, runs_beside, served_here
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from pathlib import Path
-
-    from media_hygiene.review.ending import Ending
-    from media_hygiene.review.home_views import HomeState
     from media_hygiene.review.http import Request
-
-
-class _Chosen(BaseModel):
-    """The step chosen: its number and command, or its name (and its fields)."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    number: int | None = None
-    command: str = ""
-    name: str = ""
-    fields: dict[str, str] = Field(default_factory=dict)
-
-
-@dataclass(frozen=True, slots=True)
-class StepDoor:
-    """What a step chosen needs: the state, the end, where the words go."""
-
-    state: Callable[[], HomeState]
-    ending: Ending
-    reports_dir: Path
-    relays_steps: bool = False  # `mh` runs the step `STEP_EXIT_BASE + n` names
-    relays_fields: bool = False  # `mh` also runs the words of the one-shot file
-    keeps: bool = False  # `mh` keeps the server up and runs a console step beside it
 
 
 async def step_response(door: StepDoor, request: Request) -> Response:
@@ -90,7 +59,7 @@ async def step_response(door: StepDoor, request: Request) -> Response:
         message = _("This mh does not run the steps of the page: type the command.")
         return json_response(HTTPStatus.CONFLICT, {"error": message})
     try:
-        chosen = _Chosen.model_validate_json(request.body)
+        chosen = Chosen.model_validate_json(request.body)
     except ValidationError:
         return Response(HTTPStatus.BAD_REQUEST)
     pending = (  # an album's show here (0417), or `mh` busy
@@ -102,13 +71,14 @@ async def step_response(door: StepDoor, request: Request) -> Response:
         return pending
     if chosen.name and not chosen.fields:  # a step named by a report (0310)
         found = named_step(await asyncio.to_thread(door.state), chosen.name)
-        chosen = _Chosen(number=found[0], command=found[1]) if found else chosen
+        given = {"number": found[0], "command": found[1], "name": ""} if found else {}
+        chosen = chosen.model_copy(update=given)
     if chosen.name:
         return await _with_fields(door, chosen)
     return await _numbered(door, chosen)
 
 
-async def _numbered(door: StepDoor, chosen: _Chosen) -> Response:
+async def _numbered(door: StepDoor, chosen: Chosen) -> Response:
     """Hand over a step of `mh menu`, when the menu still gives that command.
 
     Args:
@@ -122,11 +92,14 @@ async def _numbered(door: StepDoor, chosen: _Chosen) -> Response:
     number = chosen.number or 0
     command = state.command_of(number)
     if not number or command is None or command != chosen.command:
-        message = _("The steps changed since the page was shown: here they are.")
-        return json_response(HTTPStatus.CONFLICT, {"error": message})
-    words = tuple(command.split())  # as `mh` splits `mh menu`'s line
-    if words[:1] == (LAUNCHER_FUNCTION,):
-        words = words[1:]
+        return _changed()
+    words = step_words(command)
+    if chosen.answer is not None:  # to the page's question (0586)
+        action = next(each for each in state.actions if each.number == number)
+        agreed = answered(words, action.ask, chosen.answer)
+        if agreed is None:
+            return _changed()
+        words = agreed
     page = served_here(words) if door.keeps else None
     if page is not None:  # served by this very server (0356): the tab goes there
         return json_response(HTTPStatus.OK, {"page": page, "command": command})
@@ -160,7 +133,7 @@ async def _handed(door: StepDoor, number: int, words: tuple[str, ...]) -> int:
     return FIELDS_STEP
 
 
-async def _with_fields(door: StepDoor, chosen: _Chosen) -> Response:
+async def _with_fields(door: StepDoor, chosen: Chosen) -> Response:
     """Check the words of a form, hand them to `mh`, then end.
 
     Args:
@@ -179,11 +152,31 @@ async def _with_fields(door: StepDoor, chosen: _Chosen) -> Response:
     except FieldError as error:
         return json_response(HTTPStatus.UNPROCESSABLE_ENTITY, {"error": str(error)})
     command = shown(words)
+    if chosen.answer is not None:  # to the page's question (0586)
+        action = (await asyncio.to_thread(door.state)).action(chosen.name)
+        agreed = answered(words, action.ask if action else None, chosen.answer)
+        if agreed is None:
+            return _changed()
+        words = agreed
     if not door.relays_fields:
         message = _("This mh does not take the words of a form: copy the command.")
         return json_response(
             HTTPStatus.CONFLICT, {"error": message, "command": command}
         )
+    return await _written(door, words, command)
+
+
+async def _written(door: StepDoor, words: tuple[str, ...], command: str) -> Response:
+    """Hand the words of a form to `mh`: beside the server, or once it has ended.
+
+    Args:
+        door: The end, the reports folder, whether `mh` keeps the server up.
+        words: The command's words, checked.
+        command: The command as the page shows it.
+
+    Returns:
+        The command about to run; 409 when the folder cannot be written.
+    """
     if door.keeps and runs_beside(words):
         return await keep_step(door.reports_dir, words, command)
     try:
@@ -195,3 +188,13 @@ async def _with_fields(door: StepDoor, chosen: _Chosen) -> Response:
         )
     door.ending.end(STEP_EXIT_BASE + FIELDS_STEP)
     return json_response(HTTPStatus.OK, {"command": command})
+
+
+def _changed() -> Response:
+    """Refuse a step, or an answer, the page no longer shows as it is now.
+
+    Returns:
+        409 with the reason: the page reads its state again.
+    """
+    message = _("The steps changed since the page was shown: here they are.")
+    return json_response(HTTPStatus.CONFLICT, {"error": message})

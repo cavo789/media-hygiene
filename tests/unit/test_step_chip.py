@@ -57,12 +57,12 @@ def test_one_poll_per_page() -> None:
     chip = (_TEMPLATES / "step_chip.html.j2").read_text("utf-8")
     assert f'const STEP_PATH = "{STEP_PATH}";' in chip
     assert chip.count("fetch(") == 1
-    run = (_TEMPLATES / "home_run.js.j2").read_text("utf-8")
+    follow = (_TEMPLATES / "home_follow.js.j2").read_text("utf-8")
     apply = (_TEMPLATES / "apply_now.html.j2").read_text("utf-8")
-    for script in (run, apply):
+    for script in (follow, apply):
         assert "window.mhStep.watch(" in script
         assert "window.mhStep.claim(" in script
-    assert "fetch(P.step" not in run
+    assert "fetch(P.step" not in follow
     assert "fetch(state.follow" not in apply
     notify = (_TEMPLATES / "home_notify.js.j2").read_text("utf-8")
     assert "Notification" not in notify  # the one code is the chip's

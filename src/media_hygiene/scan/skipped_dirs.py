@@ -14,6 +14,9 @@ from media_hygiene.paths.docker_run import TOOL_HOME
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+# Where `mh pull` keeps its copies until each is proven (0436), in the folder restored:
+# never scanned, never pushed.
+PULL_STAGE: Final = ".mh-pull"
 # System, trash and thumbnail folders that never hold user media: Windows recycle bin,
 # Synology (@eaDir, #recycle), QNAP (@Recycle, .@__thumb), freedesktop trash
 # (.Trash-<uid>) and thumbnails, macOS trash on external volumes (.Trashes); and the
@@ -31,6 +34,7 @@ SYSTEM_DIR_NAMES: Final = (
     ".trash-*",
     ".trashes",
     ".thumbnails",
+    PULL_STAGE,
 )
 
 

@@ -1,6 +1,6 @@
 {# The one in-page question (0663), included once by every page that asks before an action
    nothing takes back: `window.mhAsk({title, lines, yes, no, danger})` resolves true only on its
-   yes button. The buttons carry the verb (never OK), the safe one has the focus, Esc and a click
+   yes button. `other`: a second verb (a sample first), which resolves "other". The buttons carry the verb (never OK), the safe one has the focus, Esc and a click
    outside cancel, danger paints yes red (the roles of 0542). Every value goes in as text, never
    HTML. A choice taken back in one click asks nothing: it gets the Undo toast instead. #}
 <dialog id="mhAsk" aria-labelledby="mhAskTitle">
@@ -9,6 +9,7 @@
     <div id="mhAskLines"></div>
     <p class="mhAskButtons">
       <button id="mhAskNo" type="submit" value="no" class="plain">{{ _("Cancel") }}</button>
+      <button id="mhAskOther" type="submit" value="other" class="plain" hidden></button>
       <button id="mhAskYes" type="submit" value="yes"></button>
     </p>
   </form>
@@ -30,14 +31,18 @@
 (() => {
   const dialog = document.getElementById("mhAsk");
   const yesButton = document.getElementById("mhAskYes");
+  const otherButton = document.getElementById("mhAskOther");
   const noButton = document.getElementById("mhAskNo");
   const NO = {{ _("Cancel") | tojson }};
   let settle = null;
   const close = (answer) => { const done = settle; settle = null; if (dialog.open) dialog.close(); if (done) done(answer); };
-  dialog.addEventListener("close", () => close(dialog.returnValue === "yes"));
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;  // the end of the last question, told late: this one stays
+    close(dialog.returnValue === "other" ? "other" : dialog.returnValue === "yes");
+  });
   dialog.addEventListener("cancel", () => { dialog.returnValue = "no"; });  // Esc: the safe answer
   dialog.addEventListener("click", (event) => { if (event.target === dialog) close(false); });
-  window.mhAsk = ({ title = "", lines = [], yes, no = NO, danger = false }) => {
+  window.mhAsk = ({ title = "", lines = [], yes, no = NO, other = "", danger = false }) => {
     close(false);
     document.getElementById("mhAskTitle").textContent = title;
     document.getElementById("mhAskLines").replaceChildren(...[].concat(lines).map((line) => {
@@ -48,6 +53,8 @@
     yesButton.textContent = yes;
     yesButton.className = danger ? "danger" : "";
     noButton.textContent = no;
+    otherButton.textContent = other;
+    otherButton.hidden = !other;
     dialog.returnValue = "no";
     return new Promise((resolve) => {
       settle = resolve;
@@ -55,5 +62,9 @@
       noButton.focus();
     });
   };
+  // The server's question before a step that writes, its count stated (0586): resolves the answer
+  // to send with the step, or null. mh then asks nothing more: one question.
+  window.mhStepAsk = (ask) => window.mhAsk({ title: ask.title, lines: ask.lines, yes: ask.yes, other: ask.trial, danger: ask.danger })
+    .then((said) => (said ? { choice: said === "other" ? "trial" : "yes", asked: ask.title } : null));
 })();
 {% endscript %}

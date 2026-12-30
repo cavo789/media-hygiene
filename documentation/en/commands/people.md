@@ -23,7 +23,7 @@ page: they are not new.
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
@@ -45,7 +45,7 @@ docker run --rm -it `
 ## Run it
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -55,7 +55,7 @@ docker run --rm -it -p 127.0.0.1:8088:8088 `
 With WSL or Linux:
 
 ```bash
-docker run --rm -it -p 127.0.0.1:8088:8088 \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 \
   -v "/mnt/c/Photos:/data/c/Photos:ro" \
   -v media-hygiene-cache:/cache \
   -v "$HOME/media-hygiene/config:/config" \

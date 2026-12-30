@@ -119,6 +119,28 @@ line with a fix has its button on the page (the phone shows the card without but
 | Damaged files / Files read again in full | the re-read of [`upkeep`](commands/upkeep.md) found nothing ([above](#a-file-damaged-by-the-disk)) |
 | A restore tried | not offered yet: a restore test from the NAS comes with `mh pull` |
 
+## What if a photo is malicious?
+
+An audit opens every photo and every video, and some came from a mail, a chat or a download. A
+file can be built to exploit a bug of the program that decodes it. `mh` limits what such a file
+could do:
+
+- **Nothing leaves**: `audit`, `clean`, `sort`, `purge`, `inventory` and the other commands
+  that need no service run with **no network** (`--network none`).
+- **Your photos cannot be changed** by a command that only reads: they are mounted read-only.
+- **No privilege to use**: the container runs as an ordinary user, without any Linux capability
+  nor a way to gain one, and with a cap on its processes.
+
+What keeps the network: a command that serves a page (the browser could not reach it otherwise),
+the home page and the audit started from it included, and those that call a service: `tags`,
+`classify` (not with `--no-describe`), `spots`, `people`, `audit --people`, `import`. For the files
+you trust the least, type `mh audit` in the console rather than starting it from the page.
+
+With `docker run` typed by hand, the commands of these pages hold the same two options; add
+`--network none` yourself for an audit. As root in WSL or Linux (`id -u` says 0), add
+`--cap-add DAC_OVERRIDE --cap-add FOWNER` too, or the tool cannot write in its cache: `mh.sh` does it
+by itself.
+
 ## Good habits
 
 - **Start small.** Audit one subfolder, look at the report, then widen.

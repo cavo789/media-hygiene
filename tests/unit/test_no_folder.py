@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from media_hygiene.paths.docker_run import LEAST_PRIVILEGE
 from media_hygiene.paths.host_folders import HostFolder
 from media_hygiene.paths.locations import Locations
 from media_hygiene.paths.mounts import MountTable
@@ -30,7 +31,7 @@ def test_without_any_mount_powershell_and_the_guide() -> None:
     assert error.tip is not None
     assert 'Test-Path "C:\\Photos"' in error.tip
     assert error.command is not None
-    assert error.command.startswith("docker run --rm -it `")
+    assert error.command.startswith(f"docker run --rm -it {LEAST_PRIVILEGE} `")
     assert '"C:\\Photos:/data/c/Photos:ro"' in error.command
     assert error.command.rstrip().endswith("audit")
     assert error.link is not None

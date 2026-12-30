@@ -14,6 +14,12 @@ function global:_{{ function }}_home {
     $after = $false
     $tab = $false
     $crashed = $null
+    if ($global:MediaHygieneFrom) {
+        # A page typed in the console ended on its way home, or on a step first: its tab is kept (0512).
+        if ($global:MediaHygieneFrom -ne {{ go_home }}) { $status = $global:MediaHygieneFrom }
+        $global:MediaHygieneFrom = $null
+        $tab = $true
+    }
     # A page left by a closed window stopped first; a refusal alone, in red (0503).
     if (-not (_{{ function }}_page_free)) { $global:LASTEXITCODE = 1; return }
 {% if host.step_file %}
@@ -154,12 +160,13 @@ function global:_{{ function }}_watch {
             [IO.File]::WriteAllText($running, '{"id": "' + $step.id + '"}')
             $words = @($step.words)
             $chosen = @($words | ForEach-Object { if ("$_" -match '[\s\\]') { '"' + $_ + '"' } else { $_ } }) -join ' '
-            Write-Host "{{ texts.direct }}"
-            _{{ function }}_forward "$($words[0])"
             $global:LASTEXITCODE = 0
+            if ($step.quiet) { Write-Host "{{ quiet.started }}" } else { Write-Host "{{ texts.direct }}"; _{{ function }}_forward "$($words[0])" }
             # The step may hand a page to this server (the phone's, 0694): its folder, its end.
             $global:MediaHygieneKept = @{ folder = $folder; code = $code }
-            try { {{ function }} @words @args } finally { $global:MediaHygieneKept = $null }
+            try {
+                if ($step.quiet) { _{{ function }}_quiet $folder "$($step.id)" (@($words) + @($args)) } else { {{ function }} @words @args }
+            } finally { $global:MediaHygieneKept = $null }
             $result = [int]$LASTEXITCODE
             [IO.File]::WriteAllText($done, '{"id": "' + $step.id + '", "code": ' + $result + '}')
             Remove-Item -LiteralPath $running -Force -ErrorAction SilentlyContinue

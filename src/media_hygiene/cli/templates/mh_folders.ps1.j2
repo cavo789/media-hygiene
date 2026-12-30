@@ -142,7 +142,7 @@ function global:_{{ f }}_rewrite($photos, $backups, $quiet = $false) {
     $words = @({{ kept.launcher | join(", ") }})
     foreach ($folder in $photos) { $words += '--photos', $folder }
     foreach ($folder in $backups) { $words += '--backup', $folder }
-    $lines = @(docker run --rm -e "{{ variable }}={{ script.shell.value }}" @docker {{ kept.image }} @words)
+    $lines = @(docker run --rm {{ privilege.base }} {{ privilege.offline }} -e "{{ variable }}={{ script.shell.value }}" @docker {{ kept.image }} @words)
     if ($LASTEXITCODE -ne 0 -or $lines.Count -eq 0) { Write-Host "{{ update.unchanged }}"; return $false }
     $temp = "$file.new"
     Set-Content -LiteralPath $temp -Value $lines -Encoding Ascii
@@ -163,14 +163,14 @@ function global:_{{ f }}_update {
 {% if kept.pullable %}
     $image = '{{ kept.image }}'
     $before = "$(docker image inspect --format '{% raw %}{{.Id}}{% endraw %}' $image 2>$null)"
-    $old = if ($before) { "$(docker run --rm $image --version)" } else { '' }
+    $old = if ($before) { "$(docker run --rm {{ privilege.base }} {{ privilege.offline }} $image --version)" } else { '' }
     docker pull $image
     if ($LASTEXITCODE -ne 0) { Write-Host "{{ update.pull_failed }}"; return }
     $after = "$(docker image inspect --format '{% raw %}{{.Id}}{% endraw %}' $image)"
     $photos = @(_{{ f }}_photos)
     $backups = @(_{{ f }}_backups)
     if (-not (_{{ f }}_rewrite $photos $backups $true)) { return }
-    $new = "$(docker run --rm $image --version)"
+    $new = "$(docker run --rm {{ privilege.base }} {{ privilege.offline }} $image --version)"
     if ($before -eq $after) { Write-Host "{{ update.latest }}"; return }
     Write-Host "{{ update.updated }}"
     if (-not $before) { return }

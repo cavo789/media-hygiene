@@ -56,9 +56,9 @@ class ActionKind(StrEnum):
     PHONE_LIBRARY = "phone-library"
     PHONE_IMPORTED = "phone-imported"
     PHONE_SET_ASIDE = "phone-set-aside"
-    # Written by `import` (0245): a file only a backup held, copied into the library
-    # (`path`) from the backup (`keeper`), proven by its SHA-256. `undo` removes the
-    # copy while it still holds those bytes; the backup is never touched.
+    # By `import` (0245) and `mh pull` (0436): a file only a backup held, copied into
+    # the library (`path`) from the backup (`keeper`), proven by its SHA-256. `undo`
+    # removes the copy while it still holds those bytes; the backup is never touched.
     COPY_IN = "copy-in"
     # Written by `mh push` (0264), on its target only (`path` and `target` relative to
     # it): a file renamed there (a move on the PC), the previous copy of an edited file
@@ -102,6 +102,7 @@ class Phase(StrEnum):
     PHONE = "phone"
     IMPORT = "import"
     PUSH = "push"
+    PULL = "pull"
     SHRINK = "shrink"
     TURN = "turn"
     UNDO = "undo"
@@ -124,6 +125,7 @@ ACTING_PHASES: Final = (
     Phase.PHONE,
     Phase.IMPORT,
     Phase.PUSH,
+    Phase.PULL,
     Phase.SHRINK,
     Phase.TURN,
 )

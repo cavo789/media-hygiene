@@ -99,7 +99,7 @@ changer cette limite, réglez `previews_max_gb` dans la table `[cache]` de `conf
     Ajoutez un `-v` au `docker run` de l'étape 1 :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       cavo789/media-hygiene --locale fr audit

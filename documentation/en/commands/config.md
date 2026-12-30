@@ -18,7 +18,7 @@ apply or a folder is not seen.
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\config"
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
 ```
 
 ## At a glance
@@ -36,7 +36,7 @@ docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygien
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\config"
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
 ```
 
 The first run says *💡 A commented configuration file was created: /config/config.toml*. Open it
@@ -62,10 +62,10 @@ line, *💡 config.toml was written by 0.3.0: 3 new settings since.*, then:
 
 ```powershell
 # List what would be added, write nothing
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config --dry-run
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config --dry-run
 
 # Add them, each with its explanation
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config --upgrade
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config --upgrade
 ```
 
 Each missing setting is added with its comment, after the setting that comes before it; a

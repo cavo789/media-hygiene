@@ -37,7 +37,8 @@ if (RELAYS && !REMOTE && P.step) {
   window.mhStepOpen = resumeStep;
   const stopFirst = window.mhStep.watch((step) => {
     stopFirst();
-    if (step && step.id && ["waiting", "running"].includes(step.state)) resumeStep(step.id);
+    if (!step || !step.id || !["waiting", "running"].includes(step.state)) return;
+    if (step.quiet) window.mhStepShow(step, reload); else resumeStep(step.id);
   });
 }
 // ---- Choices waiting on the pages, one Apply all (0522) -----------------------------------

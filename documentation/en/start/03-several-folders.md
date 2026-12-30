@@ -191,7 +191,7 @@ deletes from the phone only what you tick, each file proven on the PC by its con
     | `D:\Old disk` | `-v "D:\Old disk:/data/d/Old disk:ro"` |
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v "D:\Old disk:/data/d/Old disk:ro" `
       -v media-hygiene-cache:/cache `
@@ -206,7 +206,7 @@ deletes from the phone only what you tick, each file proven on the PC by its con
     so that the files the tool creates later belong to you:
 
     ```bash
-    docker run --rm -it --user "$(id -u):$(id -g)" \
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
       -v "/mnt/c/Photos:/data/c/Photos:ro" \
       -v "/mnt/d/Old disk:/data/d/Old disk:ro" \
       -v media-hygiene-cache:/cache \
@@ -217,7 +217,7 @@ deletes from the phone only what you tick, each file proven on the PC by its con
     Your pictures in `~/Pictures` and a USB disk under `/media`:
 
     ```bash
-    docker run --rm -it --user "$(id -u):$(id -g)" \
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
       -v "$HOME/Pictures:/data$HOME/Pictures:ro" \
       -v "/media/$USER/Disk/Photos:/data/media/$USER/Disk/Photos:ro" \
       -v media-hygiene-cache:/cache \

@@ -1,0 +1,97 @@
+{# The step run without the window of mh (0506, 0586; services/step_channel.py), in the dialog of
+   step_chip.html.j2, which includes this inside its script: the one dialog of every page for it.
+   - `mhStepRun(body)`: a step of the catalog sent to the home server from any page (the albums'
+     buttons); resolves true once a page or this dialog shows it, a refusal said in a toast.
+   - `mhStepShow(step, onEnd)`: what the step prints as it goes, Stop when it can be, its end and
+     how to take it back. Closed, the step goes on (the chip reopens it); `onEnd` runs once the
+     step has ended and the dialog is closed, with the line said of its end. A phone sees only how far it is: no output, no Stop. #}
+  const OUTPUT_PATH = "/api/step/output";  // review/step_api.py
+  const RUN_PATH = STEP_PATH;  // the poll's route, its POST: a step to run
+  const STEP_STOP_PATH = "/api/step/stop";
+  const PHONE = document.documentElement.hasAttribute("data-phone");
+  const PANEL_TEXTS = {{ {
+    "runs": _("Running: {command}. You can close this dialog, even this tab: the step goes on."),
+    "stopping": _("Stopping: the file under way is finished first."),
+    "asks": _("A question waits in the window where mh runs: answer it there."),
+    "back": _("To take it back: {command}"),
+  } | tojson }};
+  const panel = { id: null, command: "", onEnd: null, over: false, said: "" };
+  const part = (name) => document.getElementById("mhStep" + name);
+  function printed() {
+    if (PHONE) return;
+    fetch(OUTPUT_PATH, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { output: "" }))
+      .then((said) => {
+        const out = part("Out");
+        if (out.textContent === said.output) return;
+        const atEnd = out.hidden || out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
+        out.textContent = said.output;
+        out.hidden = !said.output;
+        if (atEnd) out.scrollTop = out.scrollHeight;  // the reader who scrolled up stays there
+      })
+      .catch(() => { /* the next poll reads it */ });
+  }
+  function panelRuns(step) {
+    part("Safe").hidden = true;
+    part("Ask").hidden = !step.asks;
+    part("Ask").textContent = PANEL_TEXTS.asks;
+    part("Stop").hidden = PHONE || !step.stops;
+    if (dialog.open) printed();
+  }
+  // Its end, said here while the dialog is open; closed, the toast says it (`ended`).
+  function panelEnds(step, text) {
+    panel.over = true;
+    panel.said = text;
+    part("Say").textContent = text;
+    part("Ask").hidden = true;
+    part("Stop").hidden = true;
+    part("Bar").hidden = true;
+    part("Count").textContent = "";
+    part("File").textContent = "";
+    part("Back").hidden = !step.undo;
+    if (step.undo) {
+      const link = document.createElement("a");
+      link.href = "/history/";  // review/step_watch.py HISTORY_PAGE
+      link.textContent = "mh undo";
+      const [before, after] = PANEL_TEXTS.back.split("{command}");
+      part("Back").replaceChildren(before, link, after || "");
+    }
+    printed();
+    if (!dialog.open) panelLeft();
+  }
+  function panelLeft() {
+    if (!panel.over) return;
+    const { onEnd: after, said } = panel;
+    Object.assign(panel, { id: null, onEnd: null, over: false });
+    if (after) after(said);
+  }
+  window.mhStepShow = (step, onEnd) => {
+    if (panel.id !== step.id) {
+      Object.assign(panel, { id: step.id, command: step.command || "", onEnd: onEnd || null, over: false });
+      part("Title").textContent = step.title || step.command || STEP_TEXTS.step;
+      part("Say").textContent = fill(PANEL_TEXTS.runs, { command: panel.command });
+      part("Out").textContent = "";
+      for (const name of ["Out", "Ask", "Back", "Stop", "Bar", "Safe"]) part(name).hidden = true;
+      part("Stop").disabled = false;
+    }
+    if (!dialog.open) dialog.showModal();
+    poll();
+  };
+  window.mhStepRun = async (body) => {
+    const answer = await window.mhBusy(document.activeElement, () => fetch(RUN_PATH, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    })).catch(() => null);
+    const taken = answer ? await answer.json().catch(() => ({})) : {};
+    if (answer && answer.ok && taken.page) window.location.assign(taken.page);
+    else if (answer && answer.ok && taken.quiet) window.mhStepShow(taken);
+    else if (taken.error) window.mhSay(taken.error, "error");
+    return Boolean(answer && answer.ok);
+  };
+  part("Stop").addEventListener("click", () => {
+    part("Stop").disabled = true;
+    fetch(STEP_STOP_PATH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: panel.id }) })
+      .then((response) => response.json().then((said) => ({ ok: response.ok, said: said })))
+      .then(({ ok, said }) => { part("Say").textContent = ok ? PANEL_TEXTS.stopping : said.error; })
+      .catch(() => { part("Stop").disabled = false; });
+  });
+  dialog.addEventListener("close", panelLeft);

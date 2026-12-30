@@ -4,8 +4,9 @@
    picked: `window.mhAlbumPick()` returns `{keys, all, search}` (`all`: every file a search
    finds), and it calls `window.mhAlbumPicked(count)` when the picking changes. Each change is
    saved at once and shown as read back from the disk, with the files missing from each album.
-   *Share on the TV* gives the command that shows the album typed (`slideshow --album`),
-   *Prepare for sending* the one that makes its copies to send (`share --album`, 0296):
+   *Share on the TV* shows the album typed, *Prepare for sending* makes its copies to send
+   (`share --album`, 0296): both are steps of the home server when mh keeps it up (0506,
+   `POST /api/step`), this page left open; without it, the command to type in a second window;
    with files picked, they are added first to the album typed, or to one named after the
    day when none is (no album to make beforehand).
    A small panel (`.barPanel`): the field, what to do with the album, where the albums go. Once
@@ -60,9 +61,9 @@
     "offline": _("The page is not running any more: start it again."),
     "count": [ngettext("{n} file", "{n} files", 1), ngettext("{n} file", "{n} files", 2)],
     "missing": _("The files of {name} no longer found (moved without the index, or set aside then applied)"),
-    "tv": _("To show {name} on the TV: close this page (Ctrl+C in the window where mh runs), then type (copied):"),
+    "tv": _("To show {name} on the TV: open a second PowerShell window, close this tab, then type there (copied):"),
     "sendName": _("Last sent"),
-    "send": _("To prepare {name} for sending (resized copies, without the GPS position unless kept, a folder and a zip): close this page (Ctrl+C in the window where mh runs), then type (copied):"),
+    "send": _("To prepare {name} for sending (resized copies, without the GPS position unless kept, a folder and a zip): open a second PowerShell window and type there (copied):"),
   } | tojson }};
   const $ = (id) => document.getElementById(id);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -132,6 +133,14 @@
     return true;
   };
 
+  // A step of the home server mh keeps up (0417, 0506): a page, or its output in the dialog.
+  // Refused, or a page typed by its command: the command to type is said instead.
+  const RUNS = {{ (header is defined and header.shared) | tojson }};
+  const run = async (step) => {
+    const album = named();
+    return Boolean(RUNS && album) && window.mhStepRun({ name: step, fields: { album: album.name } });
+  };
+
   const say = (text, command) => {
     const album = named();
     if (!album) return;
@@ -156,7 +165,9 @@
   $("albumAdd").addEventListener("click", () => send("add"));
   $("albumQuick").addEventListener("click", () => send("add"));
   $("albumRemove").addEventListener("click", () => send("remove"));
-  $("albumTv").addEventListener("click", () => say(TEXTS.tv, 'mh slideshow --album "{name}" --lan'));
+  $("albumTv").addEventListener("click", async () => {
+    if (!(await run("slideshow-album"))) say(TEXTS.tv, 'mh slideshow --album "{name}" --lan');
+  });
   $("albumSend").addEventListener("click", async () => {
     if (pickedCount) {
       // The files picked are what to send: saved in an album first, `share` takes one.
@@ -178,6 +189,7 @@
       }
       await send("add");
     }
+    if (await run("share")) return;
     // `[share] keep_gps` on (read back by share_options): the command says so (0747).
     say(TEXTS.send, 'mh share --album "{name}"' + (window.mhShareKeepGps ? " --keep-gps" : ""));
   });

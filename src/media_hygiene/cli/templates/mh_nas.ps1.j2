@@ -40,7 +40,7 @@ function global:_{{ f }}_nas_volume([string]$unc, [string]$address, [string]$sha
     $name = "mh-nas-$PID-" + [guid]::NewGuid().ToString('N').Substring(0, 8)
     $ErrorActionPreference = 'Continue'
     $null = docker volume create --driver local --opt type=cifs --opt "device=//$ip/$share" --opt "o=addr=$ip,username=$($credential.UserName),password=$secret,{{ smb }}" $name 2>$null
-    $said = @(docker run --rm -v "${name}:/nas:ro" --entrypoint true {{ image }} 2>&1 | ForEach-Object { "$_" })
+    $said = @(docker run --rm {{ privilege.base }} {{ privilege.offline }} -v "${name}:/nas:ro" --entrypoint true {{ image }} 2>&1 | ForEach-Object { "$_" })
     if ($LASTEXITCODE -eq 0) { return $name }
     $null = docker volume rm -f $name 2>$null
     if (($said -join ' ') -match 'permission denied') { Write-Host "{{ nas.wrong }}" } else { Write-Host "{{ nas.legacy }}" }

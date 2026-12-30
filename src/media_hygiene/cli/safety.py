@@ -22,6 +22,7 @@ from media_hygiene.services.phone_plan import (
     PHONE_PROVE,
     PHONE_REVIEW,
 )
+from media_hygiene.services.pull_lines import PULL_STEP
 from media_hygiene.services.push_lines import PUSH_STEP
 
 if TYPE_CHECKING:
@@ -53,7 +54,7 @@ PAGE_CAPTURED: Final = frozenset({"status", "reports", "inventory", "config"})
 # without the keyboard (`-i`), which stays for the `mh` that reads their output.
 DATA_COMMANDS: Final = frozenset(
     {"launcher", "menu", PHONE_PLAN, PHONE_REVIEW, PHONE_PROVE, PHONE_DONE}
-    | {PUSH_STEP}
+    | {PUSH_STEP, PULL_STEP}
 )
 # The commands that may run for hours: the launcher keeps the computer awake during
 # them, and says in the window title, with a sound, when they end (0179, 0185).

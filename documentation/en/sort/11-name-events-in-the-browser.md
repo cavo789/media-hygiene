@@ -23,7 +23,7 @@ mh library
 <summary>Without <code>mh</code>: the full command</summary>
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\cache:/cache" `

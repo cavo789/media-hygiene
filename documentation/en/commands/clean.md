@@ -17,7 +17,7 @@ everything back; the space is freed only when you `purge` the quarantine.
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
@@ -42,7 +42,7 @@ with both folders and `clean` instead of `audit`:
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\journal", "$HOME\media-hygiene\quarantine"
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Old disk:/data/d/Old disk" `
   -v media-hygiene-cache:/cache `

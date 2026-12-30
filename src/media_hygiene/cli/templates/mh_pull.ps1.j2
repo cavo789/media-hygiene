@@ -1,0 +1,206 @@
+{# `mh pull` in mh.ps1: see services/launcher_pull.py. #}
+{% set f = function %}
+{% set b = pull %}
+{% set t = pull.texts %}
+{% set o = pull.orders %}
+{% set s = pull.steps %}
+
+# `{{ f }} pull [--from <folder>] [--folder <folder>] [--undo <run>]`: the photo folders put back as
+# the last `{{ f }} push` left them, after a crash (0436). The container decides and proves ({{ b.step }}),
+# the backup and the photos read-only; Windows copies with robocopy into {{ b.stage }}, beside the
+# photos, then renames each copy proven to its place. The backup is never written, no file of
+# the PC is ever replaced.
+function global:_{{ f }}_pull {
+    $words = @($args)
+    $to = ''
+    $undo = ''
+    $asked = @()
+    for ($i = 0; $i -lt $words.Count; $i++) {
+        $word = "$($words[$i])"
+        if ($word -eq '--from' -and $i + 1 -lt $words.Count) { $i++; $to = "$($words[$i])" }
+        elseif ($word -eq '--folder' -and $i + 1 -lt $words.Count) { $i++; $asked += '--folder', "$($words[$i])" }
+        elseif ($word -eq '--undo' -and $i + 1 -lt $words.Count) { $i++; $undo = "$($words[$i])" }
+        else { Write-Host "{{ t.usage }}"; return }
+    }
+    # The copies are files of the photo folders: {{ f }} undo removes those not edited since.
+    if ($undo) { {{ f }} undo $undo; return }
+    $kept = _{{ f }}_nas_file '{{ push.file }}'
+    if (-not $to -and (Test-Path -LiteralPath $kept)) { $to = "$(Get-Content -LiteralPath $kept -TotalCount 1)".Trim() }
+    if (-not $to) { Write-Host "{{ t.no_source }}"; $global:LASTEXITCODE = 2; return }
+    $to = $to.TrimEnd('\')
+    if ($to -match '^[A-Za-z]:') { try { $to = [IO.Path]::GetFullPath($to + '\').TrimEnd('\') } catch { } }
+    if ($to -notmatch '^\\\\[^\\]+\\[^\\]+' -and $to -notmatch '^[A-Za-z]:') { Write-Host "{{ push.texts.bad_target }}"; $global:LASTEXITCODE = 2; return }
+    # A folder of this PC that is not there is said: Docker would create it, empty.
+    if ($to -match '^[A-Za-z]:' -and -not (Test-Path -LiteralPath $to)) { Write-Host "{{ t.unreachable }}"; $global:LASTEXITCODE = 1; return }
+    if (-not (_{{ f }}_desktop)) { return }
+    $shared = _{{ f }}_removable (@(_{{ f }}_photos) + @($to) + @({{ quoted(script.tools | map(attribute='host') | list) }}))
+    if ($null -eq $shared) { $global:LASTEXITCODE = 1; return }
+    $mount = $null
+    try {
+        $mount = _{{ f }}_push_mount $to -existing
+        if (-not $mount) { $global:LASTEXITCODE = 1; return }
+        $run = @{ step = '{{ b.step }}'; target = $to; mounts = $mount.mounts; data = @(); marks = @($shared.labels); shared = $shared; backups = @(foreach ($folder in @(_{{ f }}_backups)) { '--backup'; $folder }) }
+        _{{ f }}_pull_run $run $asked
+    } finally {
+        if ($mount -and $mount.volumes) { _{{ f }}_nas_release $mount.volumes }
+        if ($mount -and $mount.drive) { Remove-PSDrive -Name $mount.drive -Force -ErrorAction SilentlyContinue }
+        if ($shared.mounted) { _{{ f }}_unmount $shared.mounted }
+    }
+}
+
+# One run: the folders, their drives checked, the plan, asked once, journaled, copied by
+# Windows, proven by the container, then given their places.
+function global:_{{ f }}_pull_run($run, $asked) {
+    $lines = _{{ f }}_push_docker @() $run (@('{{ s.FOLDERS.value }}') + $asked)
+    if ($null -eq $lines) { Write-Host "{{ t.no_plan }}"; $global:LASTEXITCODE = 1; return }
+    $folders = @()
+    $places = @()
+    $gone = @()
+    foreach ($line in $lines) {
+        $fields = "$line" -split "`t"
+        if ($fields[0] -ne '{{ o.FOLDER.value }}') { continue }
+        $folders += '--folder', $fields[1]
+        $places += $fields[2]
+        $letter = $fields[2].Substring(0, 1)
+        if (-not (Test-Path -LiteralPath "${letter}:\") -and $gone -notcontains $letter) { $gone += $letter }
+    }
+    if ($gone.Count -gt 0) {
+        foreach ($letter in $gone) { Write-Host "{{ t.no_drive }}" }
+        $other = @(foreach ($l in 'D', 'E', 'F', 'G', 'H', 'C') { if (Test-Path -LiteralPath "${l}:\") { $l } })[0]
+        $typed = @(for ($i = 1; $i -lt $folders.Count; $i += 2) {
+            $null = $folders[$i] -match '^(.*?)=([A-Za-z]:.*)$'
+            $prefix = $Matches[1]
+            $place = $Matches[2]
+            if ($gone -contains $place.Substring(0, 1)) { '--folder "' + $prefix + '=' + $other + ':' + $place.Substring(2).TrimEnd('\') + '"' } else { '--folder "' + $prefix + '"' }
+        }) -join ' '
+        Write-Host "    {{ f }} pull --from `"$($run.target)`" $typed"
+        $global:LASTEXITCODE = 2
+        return
+    }
+    # A stick not one of the photo folders is shared with Docker too, released with the others.
+    $known = @(@(_{{ f }}_photos) + @($run.target) | ForEach-Object { "$_".Substring(0, 1) })
+    $more = _{{ f }}_removable @($places | Where-Object { $known -notcontains $_.Substring(0, 1) })
+    if ($null -eq $more) { $global:LASTEXITCODE = 1; return }
+    $run.shared.mounted += $more.mounted
+    $run.marks += $more.labels
+    $run.data = @(_{{ f }}_pull_data $places)
+    $plan = _{{ f }}_push_docker @() $run (@('{{ s.PLAN.value }}') + $folders)
+    if ($null -eq $plan) { Write-Host "{{ t.no_plan }}"; $global:LASTEXITCODE = 1; return }
+    $id = ''
+    $threads = 1
+    $copies = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($line in $plan) {
+        $fields = "$line" -split "`t"
+        switch ($fields[0]) {
+            '{{ o.RUN.value }}' { $id = $fields[1] }
+            '{{ o.THREADS.value }}' { $threads = [int]$fields[1] }
+            '{{ o.COPY.value }}' { $copies.Add($fields) }
+        }
+    }
+    # Nothing missing: the container said it.
+    if ($copies.Count -eq 0) { $global:LASTEXITCODE = 0; return }
+    if ((_{{ function }}_ask "{{ t.ask }}") -notmatch '^[yYoO]') { Write-Host "{{ t.declined }}"; return }
+    # Each copy journaled before Windows makes it.
+    if ($null -eq (_{{ f }}_push_docker $plan $run (@('{{ s.START.value }}') + $folders))) { Write-Host "{{ t.no_plan }}"; $global:LASTEXITCODE = 1; return }
+    _{{ f }}_pull_copy $copies $threads
+    # The folders robocopy created are mounted from now on.
+    $run.data = @(_{{ f }}_pull_data $places)
+    Write-Host "{{ t.checking }}"
+    $proven = _{{ f }}_push_docker @() $run (@('{{ s.PROVE.value }}', '--run', $id) + $folders)
+    if ($null -eq $proven) { $global:LASTEXITCODE = 1; return }
+    foreach ($line in $proven) {
+        $fields = "$line" -split "`t"
+        if ($fields[0] -eq '{{ o.PLACE.value }}') { _{{ f }}_pull_place $fields[1] $fields[2] $fields[3] }
+        if ($fields[0] -eq '{{ o.DROP.value }}') { Remove-Item -LiteralPath $fields[1] -Force -ErrorAction SilentlyContinue }
+    }
+    if ($null -eq (_{{ f }}_push_docker @() $run (@('{{ s.DONE.value }}', '--run', $id) + $folders))) { $global:LASTEXITCODE = 1; return }
+    foreach ($place in $places) {
+        # Only copies left there, none proven to its place: the backup still holds each one.
+        $waiting = Join-Path $place '{{ b.stage }}'
+        if (Test-Path -LiteralPath $waiting) { Remove-Item -LiteralPath $waiting -Recurse -Force -ErrorAction SilentlyContinue }
+        if (-not (_{{ f }}_pull_inside $place @(_{{ f }}_photos))) {
+            Write-Host "{{ t.not_known }}"
+            Write-Host "    {{ f }} folders add `"$place`""
+        }
+    }
+    $global:LASTEXITCODE = 0
+}
+
+# The photo folders of {{ f }} and those restored, the ones that exist, read-only; a folder inside
+# another is mounted with it.
+function global:_{{ f }}_pull_data($places) {
+    $mounted = @()
+    foreach ($folder in @(@(_{{ f }}_photos) + @($places) | Sort-Object { "$_".Length })) {
+        $full = "$folder".TrimEnd('\')
+        if (-not $full -or -not (Test-Path -LiteralPath "$full\")) { continue }
+        if (_{{ f }}_pull_inside $full $mounted) { continue }
+        $mounted += $full
+        $point = '{{ script.data_dir.as_posix() }}/' + $full.Substring(0, 1).ToLower() + ($full.Substring(2) -replace '\\', '/')
+        '-v'
+        "$(if ($full -match ':$') { $full + '\' } else { $full }):${point}:ro"
+    }
+}
+
+# Whether a folder is one of these, or inside one of them.
+function global:_{{ f }}_pull_inside([string]$folder, $others) {
+    $mine = $folder.TrimEnd('\') + '\'
+    foreach ($other in $others) {
+        if ($mine.StartsWith("$other".TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+# The copies, one robocopy per folder with the names of its files: only what the plan named, into
+# {{ b.stage }}. What an interrupted run left there is kept when whole, erased when cut.
+function global:_{{ f }}_pull_copy($copies, [int]$threads) {
+    $total = $copies.Count
+    $made = 0
+    $said = [Diagnostics.Stopwatch]::StartNew()
+    Write-Host "{{ t.copying }}"
+    $epoch = New-Object DateTime 1970, 1, 1, 0, 0, 0, ([DateTimeKind]::Utc)
+    $at = 0
+    while ($at -lt $total) {
+        $from = $copies[$at][1]
+        $into = $copies[$at][2]
+        $there = Test-Path -LiteralPath $into
+        $names = @()
+        $length = 0
+        while ($at -lt $total -and $copies[$at][1] -eq $from -and $length -lt {{ b.names_length }}) {
+            $name = $copies[$at][3]
+            if ($there) {
+                $cut = Get-Item -LiteralPath ($into + '\' + $name) -Force -ErrorAction SilentlyContinue
+                $time = $epoch.AddTicks([long][math]::Floor([decimal]$copies[$at][5] / 100))
+                if ($cut -and ($cut.Length -ne [long]$copies[$at][4] -or [math]::Abs(($cut.LastWriteTimeUtc - $time).TotalSeconds) -gt 2)) { Remove-Item -LiteralPath $cut.FullName -Force -ErrorAction SilentlyContinue }
+            }
+            $names += $name
+            $length += $name.Length + 3
+            $at++
+        }
+        $null = [IO.Directory]::CreateDirectory($into)
+        # robocopy would read a name starting with a dash as an option: copied alone, never over a file.
+        foreach ($name in @($names | Where-Object { $_.StartsWith('-') })) {
+            if (-not (Test-Path -LiteralPath ($into + '\' + $name))) { try { [IO.File]::Copy($from + '\' + $name, $into + '\' + $name, $false) } catch { Write-Host "    $($_.Exception.Message)" } }
+        }
+        $names = @($names | Where-Object { -not $_.StartsWith('-') })
+        if ($names.Count -gt 0) {
+            $options = @({% for option in b.robocopy %}'{{ option }}', {% endfor %}"/MT:$threads")
+            & robocopy $from $into @names @options | Out-Host
+            $code = $LASTEXITCODE
+            if ($code -ge {{ push.failed }}) { Write-Host "{{ t.failed }}" }
+        }
+        $made = $at
+        if ($said.Elapsed.TotalSeconds -gt 5) { Write-Host "{{ t.copying }}"; $said.Restart() }
+    }
+}
+
+# A copy proven takes its place: a rename on the same drive, refused by Windows when a file is
+# there already.
+function global:_{{ f }}_pull_place([string]$from, [string]$folder, [string]$file) {
+    try {
+        $null = [IO.Directory]::CreateDirectory($folder)
+        [IO.File]::Move($from, $file)
+    } catch {
+        $why = $_.Exception.Message
+        Write-Host "{{ t.not_placed }}"
+    }
+}

@@ -135,7 +135,7 @@ Le guide montre des chemins Windows. Sous Linux, montez votre dossier sous `/dat
 propre chemin, et lancez l'outil en votre nom pour que les fichiers qu'il crée vous appartiennent :
 
 ```bash
-docker run --rm -it --user "$(id -u):$(id -g)" \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
   -v "$HOME/Images:/data$HOME/Images:ro" \
   cavo789/media-hygiene --locale fr audit
 ```

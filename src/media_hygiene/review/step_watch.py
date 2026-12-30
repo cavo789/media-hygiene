@@ -7,7 +7,8 @@ id, and the server keeps serving: `mh` removes the file, writes `.mh-step-runnin
 (the id), runs the step in its window, its questions there, then writes
 `.mh-step-done.json` (the id and the exit code). `GET /api/step` tells the page where
 its step is. A step that opens a page still ends the server (`.mh-step.json`, 0354):
-the page needs the port until it is served by the home server itself (0356).
+the page needs the port until it is served by the home server itself (0356). The whole
+channel, and the steps that run without the window: `services/step_channel`.
 """
 
 from __future__ import annotations
@@ -28,6 +29,13 @@ from media_hygiene.review.serving import json_response
 from media_hygiene.review.step_files import WATCH, StepState, WatchFiles, read_state
 from media_hygiene.search.app import SEARCH_PAGE_PATH
 from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
+from media_hygiene.services.step_channel import (
+    forget_step,
+    quiet_steps,
+    runs_quiet,
+    stoppable,
+    taken_back,
+)
 from media_hygiene.services.step_next import forget_next
 from media_hygiene.services.step_progress import forget_progress
 
@@ -98,6 +106,8 @@ def runs_beside(words: tuple[str, ...]) -> bool:
     Returns:
         True for a console step.
     """
+    if quiet_steps() and runs_quiet(words):
+        return True  # `undo --yes`: no page, whatever its verb opens without it
     return bool(words) and words[0] not in PAGE_COMMANDS and "--pick" not in words
 
 
@@ -133,14 +143,26 @@ async def keep_step(folder: Path, words: tuple[str, ...], command: str) -> Respo
         return refused
     await asyncio.to_thread(forget_progress, folder)
     await asyncio.to_thread(forget_next, folder)  # 0762
+    await asyncio.to_thread(forget_step, folder)
     step = secrets.token_hex(_ID_BYTES)
-    text = json.dumps({"id": step, "words": list(words)}, ensure_ascii=False, indent=0)
+    quiet = quiet_steps() and runs_quiet(words)
+    shown = {
+        "id": step,
+        "quiet": quiet,
+        "stops": quiet and stoppable(words),
+        "undo": taken_back(words),
+        "command": command,
+    }
+    said = {"id": step, "quiet": quiet, "words": list(words)}
+    text = json.dumps(said, ensure_ascii=False, indent=0)  # one word a line: `mh.sh`
     try:
+        await asyncio.to_thread(write_whole, folder / WATCH.asked, json.dumps(shown))
         await asyncio.to_thread(write_whole, folder / WATCH.now, text + "\n")
     except OSError:
         message = _("The reports folder cannot be written: copy the command.")
         return json_response(HTTPStatus.CONFLICT, {"error": message})
     answer = {"id": step, "command": command, "kept": True, "follow": STEP_PATH}
+    answer["quiet"] = quiet
     return json_response(HTTPStatus.OK, answer)
 
 

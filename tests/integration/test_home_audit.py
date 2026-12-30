@@ -20,7 +20,7 @@ from media_hygiene.console.page_progress import (
 from media_hygiene.constants import Locale
 from media_hygiene.i18n import install
 from media_hygiene.report.index_page import load_summaries
-from media_hygiene.review.home_app import AUDIT_PATH
+from media_hygiene.review.home_audit_api import AUDIT_PATH
 from media_hygiene.scan import stopwatch
 from media_hygiene.scan.progress import NullProgress, Step
 from media_hygiene.services.audit import AuditService

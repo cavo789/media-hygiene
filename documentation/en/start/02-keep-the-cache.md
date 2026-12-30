@@ -95,7 +95,7 @@ older file).
     Add one `-v` to the `docker run` of step 1:
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       cavo789/media-hygiene audit

@@ -409,9 +409,7 @@ def test_powershell_keeps_the_run_in_ascii_and_rewrites_safely() -> None:
         'function global:_mh_photos { @("C:\\Photos\\Vidéos", "D:\\Été 2019") }'
     ) in back
     assert '$words = @("launcher", "--shell", "powershell")' in back
-    run = back.index(
-        '$lines = @(docker run --rm -e "MEDIA_HYGIENE_LAUNCHER=powershell"'
-    )
+    run = back.index('--network none -e "MEDIA_HYGIENE_LAUNCHER=powershell" @docker')
     check = back.index("if ($LASTEXITCODE -ne 0 -or $lines.Count -eq 0)")
     save = back.index("Set-Content -LiteralPath $temp -Value $lines -Encoding Ascii")
     move = back.index("Move-Item -LiteralPath $temp -Destination $file -Force")

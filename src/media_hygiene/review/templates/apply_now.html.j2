@@ -95,13 +95,22 @@
     window.setTimeout(poll, APPLY_POLL_MS);
   };
 
+  const send = (body) => fetch(APPLY_PATH, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .catch(() => null);
   button.addEventListener("click", async () => {
     button.disabled = true;
     const before = await latestRun();
     if (before !== null) { try { window.sessionStorage.setItem(UNDO_KEY, before); } catch { /* private mode */ } }
-    const answer = await fetch(APPLY_PATH, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
-      .catch(() => null);
-    const state = answer ? await answer.json().catch(() => ({})) : {};
+    let answer = await send({});
+    let state = answer ? await answer.json().catch(() => ({})) : {};
+    // Run without the window of mh (0586): the question comes here, its count stated; asked
+    // again when another page added a choice meanwhile.
+    while (state.ask) {
+      const said = await window.mhStepAsk(state.ask);
+      if (!said) { button.disabled = false; return; }
+      answer = await send({ answer: said });
+      state = answer ? await answer.json().catch(() => ({})) : {};
+    }
     if (!answer || !answer.ok) {
       button.disabled = false;
       said.className = "error";
@@ -110,6 +119,13 @@
     }
     said.className = "";
     button.hidden = true;
+    if (state.quiet) {
+      window.mhStepShow(state, (ended) => {
+        try { window.sessionStorage.setItem(ENDED_KEY, ended); } catch { /* private mode */ }
+        window.location.reload();
+      });
+      return;
+    }
     if (state.kept) {
       said.textContent = fill(TEXTS.kept, { command: state.command });
       followStep(state);

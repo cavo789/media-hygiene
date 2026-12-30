@@ -155,6 +155,14 @@
 #  49. faces on 100 of your photos (read-only): decode, detection, description, turn guess per
 #      photo, a 1280 px decode compared, then photos/s for several processes x ONNX threads (0808)
 #      (as before) or once Docker removed the first container (after): seconds to bind
+#  50. mh pull after a crash, on 35 synthetic pictures made under -Work (never your photos nor the
+#      NAS): pushed, erased, brought back: same SHA-256 and dates, the backup never written, a file
+#      edited since kept, a cut copy made again, the next audit, the undo, a drive gone   (0436)
+#  51. 80 synthetic pictures under -Work: mh in a window of its own, driven through its page: the
+#      audit stopped then run, clean stopped then run, undo, each output read back (0506, 0586);
+#      then mh review --intruders typed, back to the home page, timed              (0512)
+#  52. the same pictures: every verb with no privilege and no network, its exit code; the pages
+#      answer; an audit timed with and without the flags                           (0686)
 #
 # The test folder is a copy of a few photos of C:\Photos, made under -Work and removed at the
 # end (-Keep to keep it); C:\Photos itself is only read. Build the image from the branch to
@@ -200,6 +208,9 @@
 #   .\mh-measure.ps1 -Only 46 -Count 1   (the home page after a restart, the safety card apart: 0692)
 #   .\mh-measure.ps1 -Only 48 -Count 1   (photos shown sideways, guessed by their faces: 0711)
 #   .\mh-measure.ps1 -Only 49 -Count 1   (faces: time per step, processes x threads, 100 photos read-only: 0808)
+#   .\mh-measure.ps1 -Only 50 -Count 1   (mh pull rehearsed on synthetic files: 0436)
+#   .\mh-measure.ps1 -Only 51 -Count 1   (steps run from the page without the window, a typed page back home: 0506, 0586, 0512)
+#   .\mh-measure.ps1 -Only 52 -Count 1   (every verb with the least privilege, an audit timed with and without: 0686)
 
 param(
     [string]$Photos = "C:\Photos",
@@ -3965,6 +3976,306 @@ for workers, threads in plans:
     $mounts = @("-v", "${Photos}:/data/c/Photos:ro", "-v", "${Cache}:/cache:ro")
     $lines = & docker run --rm @mounts --entrypoint python $Image -c "import base64, sys; sys.argv = ['x', '/data/c/Photos', '100']; exec(base64.b64decode('$encoded'))" 2>&1
     foreach ($line in $lines) { Log ("   " + "$line".Trim()) }
+    $ErrorActionPreference = $saved
+}
+
+if (Wanted 50) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 50. mh pull: the photos back after a crash, on synthetic files only (0436)"
+    # Made here, under -Work: neither C:\Photos nor the NAS is read or written by this step.
+    Add-Type -AssemblyName System.Drawing
+    $crash = Join-Path $Work "pull50"
+    $library = Join-Path $crash "library"
+    $backupOf = Join-Path $crash "backup"
+    New-Item -ItemType Directory -Force -Path (Join-Path $library "2019\Vacances"), (Join-Path $library "2020"), $backupOf, (Join-Path $tool "config") | Out-Null
+    $dice = New-Object Random 436
+    # Names robocopy and PowerShell read in their own way: an accent, a dash first, brackets, an apostrophe.
+    $names = @(1..30 | ForEach-Object { "IMG_{0:0000}.jpg" -f $_ }) + @(("caf" + [char]0xE9 + ".jpg"), "-dash.jpg", "brackets [1].jpg", "l'ete.jpg", "a=b.jpg")
+    $rank = 0
+    foreach ($name in $names) {
+        $rank++
+        $picture = New-Object Drawing.Bitmap 320, 240
+        $pen = [Drawing.Graphics]::FromImage($picture)
+        for ($i = 0; $i -lt 40; $i++) {
+            $brush = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb($dice.Next(256), $dice.Next(256), $dice.Next(256)))
+            $pen.FillRectangle($brush, $dice.Next(300), $dice.Next(220), 60, 50)
+            $brush.Dispose()
+        }
+        $pen.Dispose()
+        $file = Join-Path $library ($(if ($rank % 2) { "2019\Vacances\" } else { "2020\" }) + $name)
+        $picture.Save($file, [Drawing.Imaging.ImageFormat]::Jpeg)
+        $picture.Dispose()
+        [IO.File]::SetLastWriteTimeUtc($file, (New-Object DateTime 2019, 7, 1, 10, 0, 0, ([DateTimeKind]::Utc)).AddMinutes($rank).AddMilliseconds(123))
+    }
+    function Facts50([string]$root) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Sort-Object FullName)) {
+            "{0}|{1}|{2}" -f $file.FullName.Substring($root.Length), (Get-FileHash -LiteralPath $file.FullName).Hash, $file.LastWriteTimeUtc.Ticks
+        }
+    }
+    function Same50([string]$part, $before, $after) {
+        $apart = @(Compare-Object @($before) @($after))
+        Log ("   {0}: {1} files before, {2} after, {3}" -f $part, @($before).Count, @($after).Count, $(if ($apart.Count) { "NOT THE SAME: $($apart.Count) lines differ, first: $($apart[0].InputObject)" } else { "the same paths, SHA-256 and dates" }))
+    }
+    function Say50([string]$part, $lines) {
+        foreach ($line in $lines) { $text = "$line".Trim(); if ($text) { Log "   ${part}: $text" } }
+    }
+    $mhDir = Join-Path $tool "mh50"
+    New-Item -ItemType Directory -Force -Path $mhDir | Out-Null
+    $mhFile = Join-Path $mhDir "mh.ps1"
+    $toolMounts = @(
+        "-v", "${volume}:/cache",
+        "-v", "$(Join-Path $tool 'config'):/config",
+        "-v", "$(Join-Path $tool 'journal'):/journal",
+        "-v", "$(Join-Path $tool 'quarantine'):/quarantine",
+        "-v", "$(Join-Path $tool 'reports'):/reports"
+    )
+    & docker run --rm -e "MEDIA_HYGIENE_IMAGE=$Image" @toolMounts $Image launcher --photos $library > $mhFile
+    . $mhFile
+    # mh push keeps its target next to yours: yours is put back at the end.
+    $keptTarget = Join-Path $mhHome "push-target.txt"
+    $yours = if (Test-Path -LiteralPath $keptTarget) { Get-Content -LiteralPath $keptTarget -Raw } else { $null }
+    try {
+        Write-Host "50 : fichiers de test seulement. Repondez y a chaque question de mh."
+        Say50 "50a audit" (mh audit *>&1 | Where-Object { "$_" -match $wanted })
+        Say50 "50a push" (mh push --to $backupOf *>&1)
+        $photosBefore = Facts50 $library
+        $backupBefore = Facts50 $backupOf
+        # 50b: everything lost but one file, edited since.
+        $edited = Join-Path $library "2020\IMG_0002.jpg"
+        Get-ChildItem -LiteralPath $library -Force | Remove-Item -Recurse -Force
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $edited) | Out-Null
+        [IO.File]::WriteAllText($edited, "my edit")
+        # 50c: what an interrupted copy leaves: a file cut in the waiting folder.
+        $cut = Join-Path $library ".mh-pull\2019\Vacances"
+        New-Item -ItemType Directory -Force -Path $cut | Out-Null
+        [IO.File]::WriteAllText((Join-Path $cut "IMG_0001.jpg"), "cut")
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        Say50 "50d pull" (mh pull *>&1)
+        Log ("   50d. mh pull: {0:N1} s (your answer included), exit code {1}" -f $watch.Elapsed.TotalSeconds, $LASTEXITCODE)
+        Log "   50d. the file edited kept: $([IO.File]::ReadAllText($edited) -eq 'my edit'); waiting folder gone: $(-not (Test-Path -LiteralPath (Join-Path $library '.mh-pull')))"
+        $but = { "$_" -notlike "\2020\IMG_0002.jpg|*" }
+        Same50 "50d. the photos but the one edited" @($photosBefore | Where-Object $but) @(Facts50 $library | Where-Object $but)
+        Same50 "50d. the backup, never written" $backupBefore (Facts50 $backupOf)
+        Say50 "50e audit (nothing to hash but the edit)" (mh audit *>&1 | Where-Object { "$_" -match $wanted })
+        # 50f: a folder lost again, that photo folder alone restored.
+        Get-ChildItem -LiteralPath (Join-Path $library "2019") -Force | Remove-Item -Recurse -Force
+        Say50 "50f pull --folder" (mh pull --folder $library *>&1)
+        Same50 "50f. the photos after a second loss" @($photosBefore | Where-Object $but) @(Facts50 $library | Where-Object $but)
+        $run = @(Get-ChildItem -LiteralPath (Join-Path $tool "journal") -Recurse -File -Filter "*.jsonl" | Where-Object { (Get-Content -LiteralPath $_.FullName -TotalCount 1) -match '"phase":"pull"' } | Sort-Object Name -Descending | Select-Object -First 1)
+        if ($run) {
+            $id = [IO.Path]::GetFileNameWithoutExtension($run[0].Name)
+            Say50 "50g undo" (mh pull --undo $id *>&1)
+            Log "   50g. files left in 2019 after the undo (0 expected): $(@(Get-ChildItem -LiteralPath (Join-Path $library '2019') -Recurse -File -ErrorAction SilentlyContinue).Count)"
+        } else { Log "   50g. no journal of mh pull found: NOT EXPECTED" }
+        # 50h: a drive that is gone: named, with the command to type; nothing changed.
+        $free = @(foreach ($letter in 'Q', 'R', 'S', 'T') { if (-not (Test-Path -LiteralPath "${letter}:\")) { $letter } })[0]
+        $held = $library.Substring(0, 1).ToUpper() + "/" + $library.Substring(3).Replace('\', '/')
+        Say50 "50h gone drive" (mh pull --from $backupOf --folder "$held=${free}:\Photos" *>&1)
+        Log "   50h. exit code $LASTEXITCODE (2 expected, the line above names ${free}:)"
+    } finally {
+        if ($null -ne $yours) { Set-Content -LiteralPath $keptTarget -Value $yours.TrimEnd() -Encoding Ascii } elseif (Test-Path -LiteralPath $keptTarget) { Remove-Item -LiteralPath $keptTarget -Force }
+    }
+    $ErrorActionPreference = $saved
+}
+
+# Synthetic pictures for steps 51 and 52: each one twice, and a file that is no photo.
+function Pictures51([string]$folder, [int]$many) {
+    Add-Type -AssemblyName System.Drawing
+    New-Item -ItemType Directory -Force -Path (Join-Path $folder "2021"), (Join-Path $folder "copies") | Out-Null
+    $dice = New-Object Random 51
+    foreach ($rank in 1..$many) {
+        $picture = New-Object Drawing.Bitmap 640, 480
+        $pen = [Drawing.Graphics]::FromImage($picture)
+        for ($i = 0; $i -lt 60; $i++) {
+            $brush = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb($dice.Next(256), $dice.Next(256), $dice.Next(256)))
+            $pen.FillRectangle($brush, $dice.Next(600), $dice.Next(440), 90, 70)
+            $brush.Dispose()
+        }
+        $pen.Dispose()
+        $file = Join-Path $folder ("2021\IMG_{0:0000}.jpg" -f $rank)
+        $picture.Save($file, [Drawing.Imaging.ImageFormat]::Jpeg)
+        $picture.Dispose()
+        Copy-Item -LiteralPath $file -Destination (Join-Path $folder "copies")
+    }
+    [IO.File]::WriteAllText((Join-Path $folder "2021\setup.exe"), "not a photo")
+}
+
+# The launcher of a test library, its tool folders and its cache under -Work.
+function Launcher51([string]$name, [string]$library) {
+    $home51 = Join-Path $Work $name
+    $mounts = @("-v", "${volume}-${name}:/cache")
+    foreach ($kind in "config", "journal", "quarantine", "reports") {
+        $made = Join-Path $home51 $kind
+        New-Item -ItemType Directory -Force -Path $made | Out-Null
+        $mounts += "-v", "${made}:/$kind"
+    }
+    $script = Join-Path $home51 "mh.ps1"
+    & docker run --rm -e "MEDIA_HYGIENE_IMAGE=$Image" @mounts $Image launcher --photos $library > $script
+    return $script
+}
+
+# A command of mh in a window of its own, its exit code written in a file.
+function Window51([string]$script, [string]$command, [string]$ended) {
+    Remove-Item -LiteralPath $ended -Force -ErrorAction SilentlyContinue
+    $line = ". '$script'; $command; Set-Content -LiteralPath '$ended' -Value `$LASTEXITCODE -Encoding Ascii"
+    return Start-Process -FilePath powershell.exe -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "`"$line`"" -PassThru
+}
+
+$site51 = "http://127.0.0.1:8088"
+# The run id of the server answering now; empty when none does.
+function Run51 {
+    try { return "$((Invoke-WebRequest -Uri "$site51/" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop).Headers['X-Media-Hygiene-Run'])" } catch { return "" }
+}
+# Another server than $before answers: its run id, or nothing after 60 s.
+function Wait51([string]$before) {
+    $until = (Get-Date).AddSeconds(60)
+    while ((Get-Date) -lt $until) {
+        $now = Run51
+        if ($now -and $now -ne $before) { return $now }
+        Start-Sleep -Milliseconds 100
+    }
+    return ""
+}
+function Get51([string]$path) { return Invoke-RestMethod -Uri "$site51$path" -TimeoutSec 20 }
+function Post51([string]$path, $value) {
+    $bytes = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $value -Depth 4 -Compress))
+    try { return Invoke-RestMethod -Uri "$site51$path" -Method Post -ContentType "application/json" -Body $bytes -TimeoutSec 20 } catch { Log "   POST ${path}: $($_.Exception.Message)"; return $null }
+}
+
+if (Wanted 51) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 51. steps run from the page without the window of mh, a typed page back home (0506, 0586, 0512)"
+    if (Run51) {
+        Log "   51. a page of mh is open on port 8088: close it, then run this step again. SKIPPED"
+    } else {
+        # Synthetic files under -Work only, a cache of their own: nothing of yours is read or written.
+        $library = Join-Path $Work "photos51"
+        Pictures51 $library 40
+        $script51 = Launcher51 "tool51" $library
+        $ended = Join-Path $Work "ended51.txt"
+        $aside = Join-Path $Work "tool51\quarantine"
+        function Aside51 { return @(Get-ChildItem -LiteralPath $aside -Recurse -File -ErrorAction SilentlyContinue).Count }
+        # A step as the page asks it: its question answered yes, then followed to its end.
+        function Step51([string]$part, [string]$name, [switch]$stop) {
+            $action = @((Get51 "/api/state").actions | Where-Object { $_.name -eq $name })[0]
+            if (-not $action) { Log "   ${part}: no action $name NOT EXPECTED"; return }
+            $asked = if ($action.ask) { $action.ask.title } else { "" }
+            $body = @{ number = $action.number; command = $action.command }
+            if ($null -eq $action.number) { $body = @{ name = $name } }
+            if ($asked) { $body.answer = @{ choice = "yes"; asked = $asked } }
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            $sent = Post51 "/api/step" $body
+            if (-not $sent) { return }
+            $state = $null
+            while ($watch.Elapsed.TotalSeconds -lt 120) {
+                $state = Get51 "/api/step"
+                if ($stop -and $state.state -eq "running") { Start-Sleep -Milliseconds 700; $null = Post51 "/api/step/stop" @{ id = $sent.id }; $stop = $false }
+                if ($state.state -eq "done") { break }
+                Start-Sleep -Milliseconds 200
+            }
+            $output = "$((Get51 '/api/step/output').output)"
+            Log ("   {0}: '{1}' -> {2}, exit code {3}, {4:N1} s, quiet {5}, {6} characters of output, {7} files in the quarantine" -f $part, $asked, $state.state, $state.code, $watch.Elapsed.TotalSeconds, $sent.quiet, $output.Length, (Aside51))
+        }
+        try {
+            Write-Host "51 : fichiers de test seulement. Une fenetre PowerShell et des onglets s'ouvrent : ne touchez a rien (2 minutes)."
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            $window = Window51 $script51 "mh" $ended
+            $run = Wait51 ""
+            Log ("   51a. mh: the home page answers after {0:N1} s: {1}" -f $watch.Elapsed.TotalSeconds, [bool]$run)
+            $null = Post51 "/api/audit" @{ action = "start" }
+            $null = Post51 "/api/audit" @{ action = "stop" }
+            for ($i = 0; $i -lt 100 -and (Get51 "/api/audit").phase -eq "running"; $i++) { Start-Sleep -Milliseconds 200 }
+            Log "   51b. the audit stopped at once: $((Get51 '/api/audit').phase)"
+            $null = Post51 "/api/audit" @{ action = "start" }
+            for ($i = 0; $i -lt 300 -and (Get51 "/api/audit").phase -eq "running"; $i++) { Start-Sleep -Milliseconds 200 }
+            Log "   51b. the audit run whole: $((Get51 '/api/audit').phase)"
+            Step51 "51c. clean stopped from the page (exit code 130, or 0 if it was faster)" "clean" -stop
+            Step51 "51d. clean" "clean"
+            Step51 "51e. undo" "undo"
+            $null = Post51 "/api/stop" @{}
+            $null = $window.WaitForExit(30000)
+            Log "   51f. Quit: mh ended $($window.HasExited), its exit code $(Get-Content -LiteralPath $ended -ErrorAction SilentlyContinue)"
+            # 0512: a page typed in the console goes back to the home page.
+            $window = Window51 $script51 "mh review --intruders" $ended
+            $run = Wait51 ""
+            $page = if ($run) { "$((Invoke-WebRequest -Uri "$site51/" -UseBasicParsing).Content)" } else { "" }
+            Log "   51g. mh review --intruders typed: answers $([bool]$run), 'Back to the home page' there: $($page.Contains('id="homeLink"'))"
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            $null = Post51 "/api/stop" @{}
+            $back = Wait51 $run
+            $seconds = $watch.Elapsed.TotalSeconds
+            $state = if ($back) { @((Get51 "/api/state").actions).Count } else { 0 }
+            Log ("   51g. back home: {0} after {1:N1} s, {2} actions on it" -f [bool]$back, $seconds, $state)
+            $null = Post51 "/api/stop" @{}
+            $null = $window.WaitForExit(30000)
+            Log "   51g. Quit: mh ended $($window.HasExited), its exit code $(Get-Content -LiteralPath $ended -ErrorAction SilentlyContinue)"
+        } finally {
+            if ($window -and -not $window.HasExited) { Stop-Process -Id $window.Id -Force -ErrorAction SilentlyContinue }
+            MhLeftovers "51"
+            docker volume rm -f "${volume}-tool51" | Out-Null
+        }
+    }
+    $ErrorActionPreference = $saved
+}
+
+if (Wanted 52) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 52. every verb with the least privilege, no network but for a page or a service (0686)"
+    if (Run51) {
+        Log "   52. a page of mh is open on port 8088: close it, then run this step again. SKIPPED"
+    } else {
+        $library = Join-Path $Work "photos52"
+        Pictures51 $library 40
+        $card = Join-Path $Work "card52"
+        Pictures51 $card 3
+        [IO.File]::WriteAllText((Join-Path $card "2021\IMG_9999.jpg"), "new")
+        $script52 = Launcher51 "tool52" $library
+        $runs = @(Get-Content -LiteralPath $script52 | Where-Object { $_ -match '^\s*[^#]*docker run --rm' })
+        Log "   52a. docker run lines of mh.ps1: $($runs.Count), without --cap-drop ALL: $(@($runs | Where-Object { $_ -notmatch '--cap-drop ALL' }).Count) (0 expected)"
+        . $script52
+        # 125 to 127 is Docker refusing the flags; 1 and 2 are the tool's own (nothing to do, a word missing).
+        $typed = @(
+            @("audit"), @("status"), @("history"), @("reports"), @("config", "--dry-run"), @("inventory"),
+            @("classify", "--yes", "--no-describe"), @("sort", "--yes"), @("undo", "--yes"), @("clean", "--yes"),
+            @("undo", "--yes"), @("clean", "--yes"), @("purge", "--yes"), @("import", $card, "--yes"), @("backup"),
+            @("crosscheck"), @("shrink"), @("spots"), @("upkeep"), @("audit", "--people", "--yes")
+        )
+        foreach ($words in $typed) {
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            $said = @(mh @words *>&1 | ForEach-Object { "$_" })
+            $code = $LASTEXITCODE
+            $wrong = @($said | Where-Object { $_ -match 'Unexpected error|Read-only file system|Permission denied|not permitted' } | Select-Object -First 1)
+            Log ("   52b. mh {0}: exit code {1}, {2:N1} s {3}" -f ($words -join " "), $code, $watch.Elapsed.TotalSeconds, "$wrong".Trim())
+        }
+        $ended = Join-Path $Work "ended52.txt"
+        Write-Host "52 : des pages s'ouvrent et se ferment seules, ne touchez a rien (2 minutes)."
+        foreach ($page in "review --intruders", "places", "library", "people", "undo --pick", "home") {
+            $window = Window51 $script52 "`$global:MediaHygieneInside = `$true; mh $page" $ended
+            $run = Wait51 ""
+            if ($run) { $null = Post51 "/api/stop" @{} }
+            $null = $window.WaitForExit(30000)
+            if (-not $window.HasExited) { Stop-Process -Id $window.Id -Force -ErrorAction SilentlyContinue }
+            Log "   52c. mh ${page}: page answered $([bool]$run), exit code $(Get-Content -LiteralPath $ended -ErrorAction SilentlyContinue)"
+        }
+        # The flags cost nothing: the same first audit (no cache), three times each way.
+        $flags = @("--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "8192", "--network", "none")
+        foreach ($turn in 1..3) {
+            foreach ($with in $false, $true) {
+                $extra = @(if ($with) { $flags })
+                $watch = [Diagnostics.Stopwatch]::StartNew()
+                $null = & docker run --rm @extra -v "${library}:/data/c/photos52:ro" $Image audit 2>&1
+                Log ("   52d. audit of 80 pictures, flags {0}: {1:N2} s, exit code {2}" -f $with, $watch.Elapsed.TotalSeconds, $LASTEXITCODE)
+            }
+        }
+        MhLeftovers "52"
+        docker volume rm -f "${volume}-tool52" | Out-Null
+    }
     $ErrorActionPreference = $saved
 }
 

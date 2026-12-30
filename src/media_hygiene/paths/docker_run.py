@@ -22,6 +22,11 @@ PUBLISHED_IMAGE: Final = "cavo789/media-hygiene"
 IMAGE_VARIABLE: Final = f"{ENV_PREFIX}IMAGE"
 TOOL_HOME: Final = "media-hygiene"  # folder of the user's home holding the tool folders
 _WINDOWS_PATH = re.compile(r"^[A-Za-z]:\\")
+# No Linux capability, none to gain: the tool needs none (0686).
+LEAST_PRIVILEGE: Final = "--cap-drop ALL --security-opt no-new-privileges"
+# `--user 0:0`, a WSL without a user of its own: root without them cannot write into a
+# folder of somebody else, the cache volume first (measured 2026-12-30).
+ROOT_RIGHTS: Final = "--cap-add DAC_OVERRIDE --cap-add FOWNER"
 _INDENT: Final = "  "
 _BASH_USER: Final = '--user "$(id -u):$(id -g)"'  # new files belong to the user
 
@@ -128,9 +133,11 @@ class DockerRun:
         Returns:
             The multi-line command.
         """
-        user = (_BASH_USER,) if shell is Shell.BASH else ()
+        user = [_BASH_USER] if shell is Shell.BASH else []
+        if user and os.getuid() == 0:
+            user.append(ROOT_RIGHTS)
         lines = (
-            "docker run --rm -it",
+            f"docker run --rm -it {LEAST_PRIVILEGE}",
             *user,
             *(volume.render() for volume in self.volumes),
             *self.options,

@@ -12,6 +12,7 @@ from typing import Final
 
 from media_hygiene.review.home_parts import (
     Frozen,
+    HomeAsk,
     HomeFindings,
     HomeFolder,
     HomeLink,
@@ -33,6 +34,7 @@ STEP_EXIT_BASE: Final = 20
 FIELDS_STEP: Final = 99
 # A code from here on is a signal's (128 + n): `mh` ends its loop, never runs a step.
 SIGNAL_EXIT_BASE: Final = 128
+DOCKER_EXIT_BASE: Final = 125  # 125-127: Docker could not run the container
 REPORTS_PREFIX: Final = "/reports/"
 # *Apply now* of browse and the reviews (`apply_api`): here, a leaf `search.app` reads.
 APPLY_PATH: Final = "/api/apply"
@@ -76,6 +78,7 @@ class HomeAction(Frozen):  # one field per thing the page draws
         ""  # its own confirmation (0311); empty: the page's generic one
     )
     confirm_text: str = ""
+    ask: HomeAsk | None = None  # asked by the page, the step then asks nothing (0586)
     inline: bool = False  # run by the home server, its output in a dialog (0505)
     twin_text: str = ""  # a fast path: what it skips (0593)
     twin_step: str = ""  # the step that shows the files first

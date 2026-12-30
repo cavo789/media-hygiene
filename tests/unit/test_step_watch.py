@@ -9,9 +9,10 @@ from typing import TYPE_CHECKING, Final, cast
 
 from media_hygiene.review.ending import Ending
 from media_hygiene.review.home_fields import STEP_FILE_NAME
-from media_hygiene.review.home_step import StepDoor, step_response
+from media_hygiene.review.home_step import step_response
 from media_hygiene.review.home_views import FIELDS_STEP, STEP_EXIT_BASE
 from media_hygiene.review.http import Request
+from media_hygiene.review.step_door import StepDoor
 from media_hygiene.review.step_watch import (
     WATCH,
     StepState,
@@ -74,11 +75,15 @@ def test_a_console_step_is_handed_over_and_the_server_stays(tmp_path: Path) -> N
     assert body["command"] == "mh tags"
     assert ending.asked is None
     written = json.loads((tmp_path / WATCH.now).read_text("utf-8"))
-    assert written == {"id": body["id"], "words": ["tags"]}
+    assert written == {"id": body["id"], "quiet": False, "words": ["tags"]}
     assert _state(tmp_path) == {
         "state": StepState.WAITING,
         "id": body["id"],
         "code": None,
+        "quiet": False,
+        "stops": False,
+        "undo": False,
+        "command": "mh tags",
     }
 
 

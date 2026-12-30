@@ -14,7 +14,7 @@ of your folders is opened**, it takes seconds even for tens of thousands of phot
 ## Export it
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\reports:/reports" `
   cavo789/media-hygiene inventory

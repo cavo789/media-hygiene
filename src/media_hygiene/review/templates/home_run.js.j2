@@ -1,5 +1,5 @@
-{# The script of home.html.j2, what it runs: a step sent to mh (the server ends, mh runs it, the page
-   comes back), its form or its confirmation first, the audit of the page, the palette, Quit. #}
+{# The script of home.html.j2, what it runs: a step sent to mh, its form or its confirmation first
+   (then followed: home_follow.js.j2). #}
 // ---- Running a step ---------------------------------------------------------------------
 function onRun(name) {
   const action = BY_ID[name];
@@ -41,8 +41,13 @@ function openTwin(action) {
 }
 // Only what may be lost for good asks first, in the page; mh asks again before acting. A step
 // whose erasing happens later, on its own page, says so instead (`confirm_title`, 0311).
-const confirms = (action) => action.risk === "final";
+const confirms = (action) => action.risk === "final" && !action.ask;
 function proceed(action, body, command) {
+  // A step that writes, run without the window of mh (0586): asked here, once, with its count.
+  if (action.ask && RELAYS && !REMOTE) {
+    window.mhStepAsk(action.ask).then((answer) => { if (answer) launch(action, { ...body, answer: answer }, command); });
+    return;
+  }
   if (confirms(action)) { openConfirm(action, body, command); return; }
   launch(action, body, command);
 }
@@ -61,12 +66,19 @@ function launch(action, body, command) {
     .then((reply) => {
       $$("button").forEach((button) => { button.disabled = false; button.removeAttribute("aria-busy"); });
       if (reply.ok && reply.body.page) { goTo(reply.body.page); return; }
-      if (reply.ok) { openRun(action, reply.body.command, reply.run, reply.body.kept ? reply.body.id : null); return; }
+      if (reply.ok) { taken(action, reply); return; }
       if (reply.body.command) copyBox(reply.body.command);
       toast(reply.body.error || fill(T.failed, { status: reply.status }), "error");
       if (reply.status === 409 && !reply.body.command) reload();
     })
     .catch(() => stopped());
+}
+// The step taken: without the window of mh, in the dialog of every page (step_panel.js.j2); else
+// in that window (home_follow.js.j2).
+function taken(action, reply) {
+  const said = reply.body;
+  if (said.quiet) { window.mhStepShow({ id: said.id, command: said.command, title: action.title }, reload); return; }
+  openRun(action, said.command, reply.run, said.kept ? said.id : null);
 }
 // The button clicked stays disabled, with a spinner, until the answer (busy_say.html.j2, 0664).
 const post = (path, body) => window.mhBusy(document.activeElement, () => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -116,7 +128,7 @@ function openForm(action) {
   const form = $("#formEl", dialog);
   albumChoices(form);
   const values = () => Object.fromEntries(action.fields.map((field) => [field.name, form.elements[field.name].value.trim()]));
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const here = Boolean(event.submitter && event.submitter.dataset.target === "here");
     if (event.submitter && event.submitter.dataset.target) rememberTarget(event.submitter.dataset.target);
@@ -126,14 +138,16 @@ function openForm(action) {
     if (REMOTE) { dialog.close(); toast(T.onThePc); return; }
     if (action.inline && P.inline) { dialog.close(); runInline(action, given); return; }
     if (!RELAYS) { dialog.close(); copyBox(action.command); return; }
+    const answer = action.ask ? await window.mhStepAsk(action.ask) : null;  // 0586, over the form
+    if (action.ask && !answer) return;
     // The server checks each value and says why it refuses one: the form stays open.
     toast(fill(T.starting, { window: WINDOW }));
-    post(P.step, { name: action.name, fields: given })
+    post(P.step, { name: action.name, fields: given, answer: answer })
       .then((reply) => {
         if (reply.status === 422) { error.textContent = reply.body.error; error.hidden = false; return; }
         dialog.close();
         if (reply.ok && reply.body.page) { goTo(here ? `${reply.body.page}?here=1` : reply.body.page); return; }  // in this server (0417)
-        if (reply.ok) { openRun(action, reply.body.command, reply.run, reply.body.kept ? reply.body.id : null); return; }
+        if (reply.ok) { taken(action, reply); return; }
         if (reply.body.command) copyBox(reply.body.command);
         toast(reply.body.error || fill(T.failed, { status: reply.status }), "error");
       })
@@ -168,319 +182,3 @@ function openConfirm(action, body, command) {
   $("#confirmGo", dialog).addEventListener("click", () => { dialog.close(); launch(action, body, command); });
   showDialog(dialog);
 }
-// The server ended: mh runs the step, then opens the page again on the same port. The page
-// reloads once another server answers: another run id (`run`, of the server that took the
-// click), or seen gone then answering again. One tab (0280): a page step shows
-// in this very tab (mh opens no other); its "Back to the home page" comes back to this section,
-// kept for this tab in sessionStorage (home_link.html.j2, apply_now.html.j2 read it). A console
-// step says at once to switch to the window of mh, which mh tries to bring forward (0285).
-// A console step `mh` runs beside this server (`kept`, its id; 0355): the page stays and
-// follows it, then reads its state again.
-function openRun(action, command, run, kept) {
-  if (!kept) presence.away = true;
-  try { window.sessionStorage.setItem("mh-home-section", window.location.hash); } catch { /* private mode: the top of the page */ }
-  const dialog = $("#runDlg");
-  const where = fill(action.kind === "page" ? T.runsPage : T.runsConsole, { command: command, window: WINDOW });
-  dialog.innerHTML = `<div class="dlg">
-    <div class="dlg-head"><div><p class="eyebrow">${icon("play")} ${esc(T.stepStarted)}</p><h2 id="runTitle">${esc(action.title)}</h2></div></div>
-    <div class="term" aria-hidden="true"><div class="term-head"><span class="term-dots"><i></i><i></i><i></i></span>${esc(WINDOW)}</div><pre class="term-body"><span class="p">PS&gt;</span> ${esc(command)}<span class="cursor"></span>
-<span class="c"># ${esc(kept ? T.termKept : T.termComment)}</span></pre></div>
-    <p class="dlg-text" role="status">${esc(kept ? fill(T.runsKept, { command: command, window: WINDOW }) : where)}</p>
-    ${action.kind === "page" ? "" : `<p class="dlg-alert" role="alert">${icon("keyboard")} ${esc(fill(T.switchNow, { window: WINDOW }))}</p>`}
-    <p class="dlg-hint" id="runHint" hidden>${icon("info")} ${esc(fill(T.nothingMoves, { window: WINDOW }))}</p>
-    <p class="small" id="runProgress"></p>
-    <p class="muted small">${esc(T.notOpenedByMh)}</p>
-  </div>`;
-  showDialog(dialog);
-  if (kept) followStep(kept, command);
-  else waitForComeBack(action.kind === "page", run);
-}
-// How far a step that writes is (0361: `.mh-step-progress.json`): its stage, a bar, done / total,
-// files a second (from two polls, 0514), its file.
-const pace = { done: 0, at: 0 };
-function showProgress(progress) {
-  const line = $("#runProgress");
-  if (!line || !progress) return;
-  const now = Date.now();
-  const rate = pace.at && progress.done > pace.done ? ((progress.done - pace.done) * 1000) / (now - pace.at) : 0;
-  if (progress.done !== pace.done) { pace.done = progress.done; pace.at = now; } else if (!pace.at) pace.at = now;
-  const count = progress.total ? `${progress.done} / ${progress.total}` : `${progress.done}`;
-  const speed = rate ? ` · ${fill(T.perSecond, { rate: rate.toFixed(1) })}` : "";
-  const bar = progress.total ? `<progress max="${esc(progress.total)}" value="${esc(progress.done)}"></progress> ` : "";
-  const stage = progress.title ? `<strong>${esc(progress.title)}</strong><br>` : "";
-  line.innerHTML = `${stage}${bar}${esc(count)}${esc(speed)}${progress.current ? ` · ${esc(progress.current)}` : ""}`;
-}
-// A page this very server serves (0356): a plain link, its Back comes to this section.
-function goTo(page) {
-  try { window.sessionStorage.setItem("mh-home-section", window.location.hash); } catch { /* private mode: the top of the page */ }
-  window.location.assign(page);
-}
-// The step's files, as mh writes them (`GET /api/step`): its end closes the dialog. The
-// server gone meanwhile (an older mh, a crash): wait for the next one, as before.
-let followed = null; // the id this page's dialog follows: the chip's click shows it again
-function followStep(id, command) {
-  window.mhStep.claim(id); // its end said here, not by the chip (step_chip.html.j2, 0661)
-  if (followed === id) return;
-  followed = id;
-  const stop = window.mhStep.watch((step) => {
-    if (step === null) { stop(); followed = null; presence.away = true; waitForComeBack(false, null); return; }
-    if (step.state !== "done" || step.id !== id) {
-      showProgress(step.progress);
-      if (step.lost && $("#runProgress")) $("#runProgress").textContent = T.stepLost; // 0632
-      return;
-    }
-    stop();
-    followed = null;
-    $("#runDlg").close();
-    const ok = step.code === 0;
-    const ended = fill(ok ? T.stepDone : T.stepFailed, { command: command, code: step.code }) + window.mhStepNext(step); // 0762
-    toast(ended, ok ? "ok" : "info");
-    notifyEnd(ended);
-    reload();
-  });
-}
-// "/" and not the state: any page answers it, the step's page as well as the home page.
-function waitForComeBack(page, run) {
-  let seenGone = false;
-  window.setTimeout(() => { const hint = $("#runHint"); if (hint) hint.hidden = false; }, HINT_MS);
-  const poll = () => {
-    // A poll nobody answers (Docker Desktop may hold a connection made in the gap between
-    // two servers, forever): dropped after ANSWER_MS, then asked again on a new connection.
-    fetch("/", { cache: "no-store", signal: AbortSignal.timeout(ANSWER_MS) })
-      .then((response) => {
-        const now = response.headers.get(RUN_HEADER);
-        const another = seenGone || Boolean(run && now && now !== run);
-        if (!response.ok || !another) window.setTimeout(poll, COMEBACK_MS);
-        else if (page) window.location.replace("/");
-        else window.location.reload();
-      })
-      .catch((error) => {
-        if (error.name !== "TimeoutError") seenGone = true; // refused: the server is gone
-        window.setTimeout(poll, COMEBACK_MS);
-      });
-  };
-  window.setTimeout(poll, COMEBACK_MS);
-}
-// The command is copied, or selected for Ctrl+C when the browser refuses (an address other
-// than localhost is not a secure context); the server keeps running.
-function copyBox(command) {
-  const box = $("#copyBox");
-  const shown = $("#copyCmd");
-  shown.textContent = command;
-  box.hidden = false;
-  const select = () => { const range = document.createRange(); range.selectNodeContents(shown); const chosen = window.getSelection(); chosen.removeAllRanges(); chosen.addRange(range); };
-  const title = $("#copyTitle");
-  const byHand = () => { title.textContent = T.copyIt; select(); };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(command).then(() => { title.textContent = T.copied; }, byHand);
-  else byHand();
-  $("#copyClose").focus();
-}
-function copyText(text) {
-  const done = () => toast(fill(T.copiedText, { text: text }), "ok");
-  const refused = () => toast(fill(T.selectIt, { text: text }));
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, refused);
-  else refused();
-}
-// The one toast stack of every page (busy_say.html.j2, 0664).
-function toast(message, tone = "info") {
-  window.mhSay(message, tone);
-}
-function stopped() {
-  const dialog = $("#stoppedDlg");
-  if (!dialog.open) showDialog(dialog);
-}
-
-// ---- The audit run by the page: its steps polled while it runs, then its summary --------
-const audit = { last: null, timer: 0 };
-function drawAudit(state) {
-  audit.last = state;
-  const list = $("#auditSteps");
-  if (!list) return state.phase === "running";
-  const running = state.phase === "running";
-  $("#auditStart").hidden = running || REMOTE;  // a phone never starts it (0427)
-  $("#auditStop").hidden = !running || REMOTE;
-  list.hidden = state.steps.length === 0;
-  list.innerHTML = state.steps.map((step) => {
-    const counts = step.total === null ? count(step.done) : `${count(step.done)} / ${count(step.total)}`;
-    const pct = step.total ? Math.round((100 * step.done) / step.total) : 0;
-    return `<li class="pstep${step.finished ? " is-done" : ""}"${step.hint && !step.finished ? ` title="${esc(step.hint)}"` : ""}>${icon(step.finished ? "check" : "history")}<span>${esc(step.title)}</span><span class="pstep-count">${esc(counts)}</span><span class="pbar" aria-hidden="true">${meterBar(pct)}</span></li>`;
-  }).join("");
-  $("#auditCurrent").textContent = running ? state.current || T.auditRunning : "";
-  const end = [...state.lines, ...state.actions].map((line) => `<p>${esc(line)}</p>`);
-  if (state.timed) end.push(`<p class="muted">${esc(state.timed)}</p>`);
-  if (state.report) end.push(`<p><a href="${esc(state.report)}" target="_blank" rel="noopener">${esc(T.openReport)}</a></p>`);
-  if (state.error) end.push(`<p class="muted">${esc(state.error)}</p>`);
-  $("#auditEnd").innerHTML = end.join("");
-  return running;
-}
-// Between runs it is still looked for every IDLE_MS: an audit asked from the console
-// (`mh import --phone`, 0451) is then shown and followed as one started here.
-function nextAudit(wait) {
-  window.clearTimeout(audit.timer);
-  audit.timer = window.setTimeout(pollAudit, wait);
-}
-// The audit run in the page lives on the Clean stage (0483), no longer on the home page.
-const AUDIT_SPACE = "clean";
-function showAudit() {
-  if (view.id !== AUDIT_SPACE) go(AUDIT_SPACE, false);
-  const here = $("#auditHere");
-  if (here) here.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "center" });
-}
-const pollAudit = () => fetch(P.audit, { cache: "no-store" })
-  .then((response) => response.json())
-  .then((state) => {
-    const was = audit.last ? audit.last.phase : null;
-    if (state.phase === "running" && was !== null && was !== "running") showAudit();
-    if (drawAudit(state)) { nextAudit(POLL_MS); return; }
-    if (state.phase !== "idle" && (was === null || was === "running")) reload();
-    nextAudit(IDLE_MS);
-  })
-  // Only a run followed says the page stopped; between runs, a step may hold the server.
-  .catch(() => { if (audit.last && audit.last.phase === "running") stopped(); else nextAudit(IDLE_MS); });
-function askAudit(action) {
-  if (action === "start" && view.id !== AUDIT_SPACE) go(AUDIT_SPACE, false);
-  post(P.audit, { action: action })
-    .then((reply) => {
-      if (!reply.ok) toast(reply.body.error || T.auditBusy);
-      pollAudit();
-      if (action === "start") showAudit();
-    })
-    .catch(() => stopped());
-}
-
-// ---- Palette (Ctrl+K): every action, every space and the docs' sections, by everyday words
-const palette = { dialog: null, input: null, list: null, items: [], active: -1 };
-function scoreOf(item, words) {
-  const title = norm(item.title);
-  const parts = title.split(/[\s'’,:-]+/);
-  let score = 0;
-  for (const word of words) {
-    if (parts.some((part) => part.startsWith(word))) score += 6;
-    else if (title.includes(word)) score += 4;
-    else if (item.hay.includes(word)) score += 1;
-    else return 0;
-  }
-  return score + (item.type === "go" ? 0.5 : 0);
-}
-function paletteEntries(query) {
-  const words = norm(query).split(/\s+/).filter(Boolean);
-  const spaces = [SPACE[HOME], ...S.spaces];
-  const goItems = spaces.map((space) => ({ type: "go", id: space.id, title: space.long || space.title, sub: space.stage ? fill(T.goStage, { stage: space.stage }) : space.id === HOME ? T.goHome : space.id === "share" ? T.goShare : T.goTools, icon: space.icon, hay: norm(`${space.title} ${space.long || ""} ${space.pitch || ""}`) }));
-  // A phone finds only what it opens itself (search, browse), as its spaces list.
-  const runItems = S.actions.filter((action) => !REMOTE || PHONE_PAGES[action.command]).map((action) => ({ type: "run", id: action.name, title: action.title, sub: action.command, icon: action.icon, risk: action.risk, home: action.space, hay: norm(`${action.title} ${action.text} ${action.command} ${action.keywords} ${(SPACE[action.space] || {}).title || ""}`) }));
-  if (!words.length) {
-    const out = [];
-    if (S.proposed) out.push({ header: T.nextStep }, runItems.find((item) => item.id === S.proposed.name));
-    out.push({ header: T.goTo }, ...goItems);
-    for (const space of S.spaces) {
-      const mine = runItems.filter((item) => item.home === space.id);
-      if (mine.length) out.push({ header: space.long || space.title }, ...mine);
-    }
-    return out.filter(Boolean);
-  }
-  const best = (items, most) => items.map((item) => ({ item: item, score: scoreOf(item, words) })).filter((x) => x.score > 0).sort((x, y) => y.score - x.score).slice(0, most).map((x) => x.item);
-  const found = best([...runItems, ...goItems], 12);
-  const out = found.length ? [{ header: fill(T.results, { count: found.length }) }, ...found] : [];
-  const sections = best(DOCS || [], 8);
-  if (sections.length) out.push({ header: T.documentation }, ...sections);
-  return out;
-}
-// The sections of the docs the tool serves (0270): read once from their index, under the actions.
-let DOCS = null;
-function loadDocs() {
-  if (DOCS !== null || !S.docs_index) return;
-  DOCS = [];
-  fetch(S.docs_index)
-    .then((response) => (response.ok ? response.json() : null))
-    .then((index) => {
-      if (!index) return;
-      DOCS = index.pages.flatMap((page) => [
-        { type: "doc", id: page.route, title: page.title, sub: T.documentation, icon: "book", hay: norm(page.title) },
-        ...page.headings.map((heading) => ({ type: "doc", id: `${page.route}#${heading.anchor}`, title: heading.title, sub: page.title, icon: "book", hay: norm(`${heading.title} ${page.title}`) })),
-      ]);
-      if (palette.dialog.open && palette.input.value) fillPalette();
-    })
-    .catch(() => { /* the palette keeps the actions */ });
-}
-function fillPalette() {
-  const entries = paletteEntries(palette.input.value);
-  palette.items = entries.filter((entry) => !entry.header);
-  palette.active = palette.items.length ? 0 : -1;
-  let at = -1;
-  palette.list.innerHTML = entries.length
-    ? entries.map((entry) => {
-      if (entry.header) return `<li class="palette-group" role="presentation">${esc(entry.header)}</li>`;
-      at += 1;
-      return `<li class="palette-opt" role="option" id="po-${esc(at)}" data-k="${esc(at)}" aria-selected="false">${icon(entry.icon)}<span class="po-title">${esc(entry.title)}</span>${entry.risk ? riskPill(entry.risk) : ""}<span class="po-sub">${esc(entry.sub)}</span>${entry.type === "run" ? starButton(entry.id) : ""}</li>`;
-    }).join("")
-    : `<li class="palette-empty" role="presentation">${esc(T.nothingMatches)}</li>`;
-  markActive();
-}
-function markActive() {
-  $$(".palette-opt", palette.list).forEach((option) => { option.setAttribute("aria-selected", String(Number(option.dataset.k) === palette.active)); });
-  const current = palette.active >= 0 ? $(`#po-${palette.active}`) : null;
-  if (current) { palette.input.setAttribute("aria-activedescendant", current.id); current.scrollIntoView({ block: "nearest" }); }
-  else palette.input.removeAttribute("aria-activedescendant");
-}
-function activate(at) {
-  const item = palette.items[at];
-  if (!item) return;
-  palette.dialog.close();
-  window.setTimeout(() => {
-    if (item.type === "go") go(item.id);
-    else if (item.type === "doc") window.open(item.id, "_blank", "noopener");
-    else onRun(item.id);
-  }, 0);
-}
-function openPalette() {
-  if (palette.dialog.open) return;
-  palette.input.value = "";
-  loadDocs();
-  fillPalette();
-  showDialog(palette.dialog);
-  palette.input.focus();
-}
-function wirePalette() {
-  Object.assign(palette, { dialog: $("#paletteDlg"), input: $("#paletteInput"), list: $("#paletteList") });
-  palette.input.addEventListener("input", fillPalette);
-  palette.input.addEventListener("keydown", (event) => {
-    const count = palette.items.length;
-    if (!count) return;
-    const keys = { ArrowDown: (palette.active + 1) % count, ArrowUp: (palette.active - 1 + count) % count };
-    if (event.key in keys) { event.preventDefault(); palette.active = keys[event.key]; markActive(); }
-    else if (event.key === "Enter") { event.preventDefault(); activate(palette.active); }
-  });
-  palette.list.addEventListener("click", (event) => { const option = event.target.closest(".palette-opt"); if (option) activate(Number(option.dataset.k)); });
-  palette.list.addEventListener("mousemove", (event) => { const option = event.target.closest(".palette-opt"); if (option && Number(option.dataset.k) !== palette.active) { palette.active = Number(option.dataset.k); markActive(); } });
-}
-function openKeys() {
-  const dialog = $("#keysDlg");
-  dialog.innerHTML = `<div class="dlg">
-    <div class="dlg-head"><div><p class="eyebrow">${icon("keyboard")} ${esc(T.keyboard)}</p><h2 id="keysTitle">${esc(T.keysTitle)}</h2></div>${closeButton()}</div>
-    <dl class="keys-list">${T.keys}</dl>
-  </div>`;
-  showDialog(dialog);
-}
-
-// ---- Presence: a tab still shows the page; leaving, it says so (0261) ----------
-// A beat that finds nobody (the window of mh closed, Ctrl+C) shows the stop within ALIVE_MS,
-// and at once when the tab is shown again (a hidden tab's timers run once a minute), never
-// while a step runs: the server is gone on purpose then (0284).
-const presence = { away: false };
-function wirePresence() {
-  const alive = (leaving) => fetch(P.alive, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leaving: leaving }) })
-    .catch(() => { if (!leaving && !presence.away) stopped(); });
-  window.addEventListener("pageshow", () => alive(false));
-  window.addEventListener("pagehide", () => alive(true));
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") alive(false); });
-  window.setInterval(() => alive(false), ALIVE_MS);
-}
-const ACTS = {
-  // The tip on protecting a master library (0532): told once, until closed.
-  "protect-tip-seen": () => { store.set("protectTipSeen", true); const tip = $("#protectTip"); if (tip) tip.remove(); },
-  "audit-here": () => askAudit("start"),
-  "audit-stop": () => askAudit("stop"),
-  "dismiss-update": () => { store.set("dismissed", S.update ? S.update.version : ""); render(); },
-  "open-palette": openPalette,
-  "open-keys": openKeys,
-};

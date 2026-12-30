@@ -256,7 +256,7 @@ guide](../reference-glossary.md). Un message d'erreur ? [Dépannage](../referenc
     (`people`, `places`, `library`) :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `
@@ -267,7 +267,7 @@ guide](../reference-glossary.md). Un message d'erreur ? [Dépannage](../referenc
     Pour `xmp --apply` et `undo` : `:ro` est retiré, `/journal` et `/quarantine` sont ajoutés :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `

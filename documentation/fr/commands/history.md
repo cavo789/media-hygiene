@@ -16,7 +16,7 @@ de fichiers ont été restaurés depuis.
 **Essayer** :
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene --locale fr history
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene --locale fr history
 ```
 
 ## D'un coup d'œil
@@ -32,7 +32,7 @@ docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygi
 ## Lancer
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene --locale fr history
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\journal:/journal" cavo789/media-hygiene --locale fr history
 ```
 
 Aucun dossier de photos n'est nécessaire. Sans `/journal`, il dit *Pas de montage /journal :

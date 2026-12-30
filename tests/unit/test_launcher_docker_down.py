@@ -158,7 +158,7 @@ def test_powershell_failed_command_is_never_run_twice() -> None:
     assert "if ($LASTEXITCODE -ne 0 -and (_mh_desktop_start)) {" in block
     assert "tapez de nouveau la commande" in block
     assert "docker run" not in block
-    assert back.count("        docker run --rm @tty `\n") == 1
+    assert back.count("        docker run --rm @tty ") == 1
 
 
 def test_each_powershell_function_is_defined_once() -> None:

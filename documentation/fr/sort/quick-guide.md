@@ -373,7 +373,7 @@ Un mot vous échappe ? [Les mots de ce guide](../reference-glossary.md). Un mess
     `places`, `people`) :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `
@@ -385,7 +385,7 @@ Un mot vous échappe ? [Les mots de ce guide](../reference-glossary.md). Un mess
     ajoutés ; remplacez `sort` par la commande de l'étape :
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `

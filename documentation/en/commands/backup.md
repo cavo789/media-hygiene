@@ -64,7 +64,7 @@ meanwhile goes in whole, old or new. Only `restore` is refused then.
 With `docker run`, mount the folder of the archives yourself:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
   -v "$HOME\media-hygiene\backups:/backups" `

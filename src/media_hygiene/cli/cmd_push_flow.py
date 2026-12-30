@@ -73,7 +73,7 @@ def _plan(runtime: Runtime, call: StepCall) -> None:
     prepared = prepare_push(runtime, call.target, anyway=call.anyway)
     show_plan(runtime.output, prepared)
     say_only_copies(runtime)  # the quarantine is not copied (0775)
-    _write(plan_lines(prepared))
+    write_lines(plan_lines(prepared))
 
 
 def _start(runtime: Runtime, call: StepCall) -> None:
@@ -87,7 +87,7 @@ def _start(runtime: Runtime, call: StepCall) -> None:
     from media_hygiene.services.push_proof import ProofQuery, plan_of
     from media_hygiene.services.push_sources import push_target
 
-    plan = plan_of(runtime, ProofQuery(call.target, _read()))
+    plan = plan_of(runtime, ProofQuery(call.target, read_lines()))
     target = push_target(runtime, call.target)
     record_pending(
         push_run(runtime.locations.journal_dir, plan.run_id, target), plan.changes
@@ -104,7 +104,7 @@ def _prove(runtime: Runtime, call: StepCall) -> None:
     from media_hygiene.console.push_target_view import show_proof
     from media_hygiene.services.push_proof import ProofQuery, prove_push
 
-    query = ProofQuery(call.target, _read(), call.seconds)
+    query = ProofQuery(call.target, read_lines(), call.seconds)
     show_proof(runtime.output, prove_push(runtime, query))
 
 
@@ -133,7 +133,7 @@ def _undo(runtime: Runtime, call: StepCall) -> None:
         )
     if undo.copies:
         output.info(_("The files robocopy copied stay in the backup."))
-    _write(undo.lines)
+    write_lines(undo.lines)
 
 
 def _undone(runtime: Runtime, call: StepCall) -> None:
@@ -157,7 +157,7 @@ def _undone(runtime: Runtime, call: StepCall) -> None:
     )
 
 
-def _read() -> list[str]:
+def read_lines() -> list[str]:
     """The lines on stdin.
 
     Returns:
@@ -166,7 +166,7 @@ def _read() -> list[str]:
     return sys.stdin.buffer.read().decode(_ENCODING, errors="replace").splitlines()
 
 
-def _write(lines: Iterable[str]) -> None:
+def write_lines(lines: Iterable[str]) -> None:
     """Print lines on stdout.
 
     Args:

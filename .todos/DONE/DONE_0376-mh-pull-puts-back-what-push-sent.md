@@ -92,3 +92,7 @@ Windows), the `pull-step` container command (listing the target read-only, diges
 the index, journal `Phase.PULL`, SHA-256 proof, `--undo`), the drive-letter refusal design,
 docs (en + fr, "After a crash"), `COMMANDS_TOO`, `menu_catalog_*`, mkdocs `nav`, i18n, the
 bash `mh` refusal, and the crash-rehearsal step in `tests/measure/mh-measure.ps1`.
+
+## Status — DONE (2026-12-30)
+
+Remainder completed by 0436.

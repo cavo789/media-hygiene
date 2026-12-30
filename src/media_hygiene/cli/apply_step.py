@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING
 
 import typer
 
+from media_hygiene.cli.home_confirm import apply_ask
+from media_hygiene.cli.home_pending import home_pending
 from media_hygiene.cli.menu_steps import build_menu
 from media_hygiene.cli.status_step import Slot
 from media_hygiene.i18n import _
@@ -21,6 +23,7 @@ from media_hygiene.review.apply_api import ApplyStep
 from media_hygiene.services.home_launch import launcher_relays_steps
 from media_hygiene.services.next_command import LAUNCHER_FUNCTION
 from media_hygiene.services.status import read_status
+from media_hygiene.services.step_channel import quiet_steps
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -40,7 +43,13 @@ def apply_step(runtime: Runtime) -> ApplyStep | None:
     menu = build_menu(read_status(runtime), runtime.settings.clean.purge_hint_days)
     return next(
         (
-            ApplyStep(line.number, f"{LAUNCHER_FUNCTION} {line.command}")
+            ApplyStep(
+                line.number,
+                f"{LAUNCHER_FUNCTION} {line.command}",
+                apply_ask(home_pending(runtime.locations.reports_dir))
+                if quiet_steps()
+                else None,
+            )
             for line in menu.steps
             if line.step.slot is Slot.APPLY and line.number
         ),

@@ -1,7 +1,7 @@
 """How a local page's server ends: Ctrl+C, `POST /api/stop`, or a step chosen at home.
 
 Every page answers `POST /api/stop` (its "Back to the home page" link) and serves the
-theme's `/assets/`: the server ends with code 0, and `mh` opens the home page again.
+theme's `/assets/`: the server ends, and `mh` opens the home page (`going_home`).
 The home page ends with `STEP_EXIT_BASE + n` when the user chooses step `n`, which `mh`
 then runs with the mounts it needs. A page whose tab was closed (`presence`,
 `POST /api/alive`) ends with `ExitCode.PAGE_CLOSED`, raised as `PageClosed` for its
@@ -18,9 +18,9 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING, Final, Protocol
 
 from media_hygiene.constants import ExitCode
-from media_hygiene.errors import PageClosed
 from media_hygiene.i18n import _
 from media_hygiene.review.connection import serve_connection
+from media_hygiene.review.going_home import STOPPED, raise_if_left, stop_code
 from media_hygiene.review.http import Response, is_local
 from media_hygiene.review.listen import listening
 from media_hygiene.review.presence import PRESENCE_PATH, Presence, presence_response
@@ -34,7 +34,6 @@ if TYPE_CHECKING:
     from media_hygiene.review.listen import Handle
 
 STOP_PATH: Final = "/api/stop"
-STOPPED: Final = 0  # the exit code of a page closed by its "Back to the home page"
 _POST: Final = "POST"
 
 
@@ -137,7 +136,7 @@ class EndingDoor:
             return Response(HTTPStatus.METHOD_NOT_ALLOWED)
         if (refused := refused_post(request)) is not None:
             return refused
-        self.ending.end(STOPPED)
+        self.ending.end(stop_code())
         return json_response(HTTPStatus.OK, {"stopped": True})
 
     async def _alive(self, request: Request) -> Response:
@@ -195,6 +194,5 @@ async def serve_until_ended(
             serving = group.create_task(server.serve_forever())
             code = await door.ending.wait()
             serving.cancel()
-    if code == ExitCode.PAGE_CLOSED:
-        raise PageClosed
+    raise_if_left(code)
     return code

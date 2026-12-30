@@ -12,9 +12,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from media_hygiene.cli.menu_catalog_backup import backup_area, backup_steps
 from media_hygiene.cli.menu_catalog_clean import clean_area, clean_steps
 from media_hygiene.cli.menu_catalog_clean_more import clean_more_steps
-from media_hygiene.cli.menu_catalog_find import find_areas, find_steps
+from media_hygiene.cli.menu_catalog_find import find_area, find_steps
 from media_hygiene.cli.menu_catalog_import import import_area, import_steps
 from media_hygiene.cli.menu_catalog_settings import settings_steps
 from media_hygiene.cli.menu_catalog_share import share_area, share_steps
@@ -66,6 +67,7 @@ def catalog() -> Catalog:
             *clean_more_steps(),
             *sort_steps(),
             *find_steps(),
+            *backup_steps(),
             *share_steps(),
             *tools_steps(),
             *settings_steps(),
@@ -75,7 +77,8 @@ def catalog() -> Catalog:
         import_area(),
         clean_area(),
         sort_area(),
-        *find_areas(),
+        find_area(),
+        backup_area(),
         share_area(),
         *tools_areas(),
     )

@@ -39,12 +39,12 @@ EXPLORER: Final = "explorer"
 # Both write `mh` again by running `launcher` (0176, 0177: `launcher_kept.py`).
 FOLDERS: Final = "folders"
 UPDATE: Final = "update"
-# `import --phone` copies the new photos of a phone over USB, which only Windows
-# PowerShell reads (0219): a host command found by this flag of `import` (0379).
+# `import --phone`: a phone over USB, which only Windows PowerShell reads (0219, 0379).
 PHONE_FLAG: Final = "--phone"
-# Copies the photo folders to a NAS: Windows writes it, the bash `mh` refuses (0264).
+# To a NAS and back: Windows copies, the bash `mh` refuses (0264, 0436).
 PUSH: Final = "push"
-HOST_COMMANDS: Final = (OPEN, SHORTCUT, EXPLORER, FOLDERS, UPDATE, PUSH)
+PULL: Final = "pull"
+HOST_COMMANDS: Final = (OPEN, SHORTCUT, EXPLORER, FOLDERS, UPDATE, PUSH, PULL)
 WINDOWS_ONLY: Final = (SHORTCUT, EXPLORER)
 # The name of the shortcut and of the right-click entry.
 LABEL: Final = "Media Hygiene"

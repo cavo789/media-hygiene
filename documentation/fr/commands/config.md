@@ -18,7 +18,7 @@ semble ne pas s'appliquer ou qu'un dossier n'est pas vu.
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\config"
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config
 ```
 
 ## D'un coup d'œil
@@ -36,7 +36,7 @@ docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygien
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\config"
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config
 ```
 
 La première exécution dit *💡 Un fichier de configuration commenté a été créé :
@@ -64,10 +64,10 @@ réglages depuis.*, puis :
 
 ```powershell
 # Lister ce qui serait ajouté, sans rien écrire
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config --dry-run
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config --dry-run
 
 # Les ajouter, chacun avec son explication
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config --upgrade
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene --locale fr config --upgrade
 ```
 
 Chaque réglage manquant est ajouté avec son commentaire, après le réglage qui le précède ; une

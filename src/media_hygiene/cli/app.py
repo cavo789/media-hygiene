@@ -8,6 +8,7 @@ from media_hygiene.cli.cmd_phone_end import phone_end_command
 from media_hygiene.cli.cmd_phone_free import phone_done_command, phone_prove_command
 from media_hygiene.cli.cmd_phone_plan import phone_plan_command
 from media_hygiene.cli.cmd_phone_review import phone_review_command
+from media_hygiene.cli.cmd_pull_step import pull_step_command
 from media_hygiene.cli.cmd_push_step import push_step_command
 from media_hygiene.cli.cmd_search import search_command
 from media_hygiene.cli.commands import PAGE_ONLY, commands
@@ -24,6 +25,7 @@ from media_hygiene.services.phone_plan import (
     PHONE_PROVE,
     PHONE_REVIEW,
 )
+from media_hygiene.services.pull_lines import PULL_STEP
 from media_hygiene.services.push_lines import PUSH_STEP
 
 # One short command per line, so a copy/paste stays a single command.
@@ -90,7 +92,7 @@ def build_app() -> typer.Typer:
             rich_help_panel=panel,
             hidden=name in PAGE_ONLY,
         )(function)
-    # Plumbing for `import --phone` and `push` only (0219, 0248, 0264): hidden from
+    # Plumbing for `import --phone`, `push`, `pull` only (0219, 0264, 0436): hidden from
     # `--help`, no page.
     plumbing = (
         (
@@ -131,6 +133,11 @@ def build_app() -> typer.Typer:
             PUSH_STEP,
             _("For mh push: one step of a backup, its lines on stdin and stdout."),
             push_step_command,
+        ),
+        (
+            PULL_STEP,
+            _("For mh pull: one step of a restore, on stdin and stdout."),
+            pull_step_command,
         ),
         ("search", _("The former name of 'library'."), search_command),  # 0486
     )

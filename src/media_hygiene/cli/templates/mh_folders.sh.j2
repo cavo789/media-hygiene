@@ -130,7 +130,7 @@ _{{ f }}_rewrite() {
     if [[ ! -f "$file" ]]; then printf '%s\n' "{{ update.no_file }}" >&2; return 1; fi
     words+=("$@")
     temp="$file.new"
-    if ! docker run --rm -e "{{ variable }}={{ script.shell.value }}" {{ kept.docker | join(" ") }} {{ kept.image }} "${words[@]}" > "$temp" ||
+    if ! docker run --rm {{ privilege.base }} {{ privilege.offline }} -e "{{ variable }}={{ script.shell.value }}" {{ kept.docker | join(" ") }} {{ kept.image }} "${words[@]}" > "$temp" ||
         [[ ! -s "$temp" ]]; then
         rm -f "$temp"
         printf '%s\n' "{{ update.unchanged }}" >&2
@@ -156,11 +156,11 @@ _{{ f }}_update() {
 {% if kept.pullable %}
     local image="{{ kept.image }}" before after old="" new="" size=""
     before="$(docker image inspect --format '{% raw %}{{.Id}}{% endraw %}' "$image" 2>/dev/null)" || before=""
-    if [[ -n "$before" ]]; then old="$(docker run --rm "$image" --version)"; fi
+    if [[ -n "$before" ]]; then old="$(docker run --rm {{ privilege.base }} {{ privilege.offline }} "$image" --version)"; fi
     if ! docker pull "$image"; then printf '%s\n' "{{ update.pull_failed }}" >&2; return 1; fi
     after="$(docker image inspect --format '{% raw %}{{.Id}}{% endraw %}' "$image")"
     _{{ f }}_rewrite --quiet "${pairs[@]}" || return 1
-    new="$(docker run --rm "$image" --version)"
+    new="$(docker run --rm {{ privilege.base }} {{ privilege.offline }} "$image" --version)"
     if [[ "$before" == "$after" ]]; then printf '%s\n' "{{ update.latest }}"; return 0; fi
     printf '%s\n' "{{ update.updated }}"
     if [[ -z "$before" ]]; then return 0; fi

@@ -103,7 +103,7 @@ function global:_{{ f }}_push_run($run, $anyway) {
     if ($stop) { $global:LASTEXITCODE = 1; return }
     # Up to date: the container said it.
     if ($changes.Count + $expired.Count + $copies -eq 0) { return }
-    if ((Read-Host "{{ t.ask }}") -notmatch '^[yYoO]') { Write-Host "{{ t.declined }}"; return }
+    if ((_{{ function }}_ask "{{ t.ask }}") -notmatch '^[yYoO]') { Write-Host "{{ t.declined }}"; return }
     # Each rename journaled before Windows makes it.
     if ($null -eq (_{{ f }}_push_docker $plan $run @('{{ s.START.value }}'))) { Write-Host "{{ t.no_plan }}"; $global:LASTEXITCODE = 1; return }
     foreach ($folder in $expired) { Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue }
@@ -166,8 +166,8 @@ function global:_{{ f }}_push_move([string]$from, [string]$to, [string]$root) {
 # the password kept for that NAS, else asked), a drive's folder as a folder. Windows itself
 # must open it too: a share it cannot open yet gets the same user name and password on a free
 # drive letter (New-PSDrive -Persist: robocopy needs a real SMB session; removed after).
-# $null when the target cannot be reached.
-function global:_{{ f }}_push_mount([string]$to) {
+# $null when the target cannot be reached. -existing ({{ f }} pull): nothing is created there.
+function global:_{{ f }}_push_mount([string]$to, [switch]$existing) {
     $made = @{ mounts = @(); volumes = @(); drive = '' }
     $target = $to
     if ($to -match '^\\\\([^\\]+)\\([^\\]+)') {
@@ -190,17 +190,17 @@ function global:_{{ f }}_push_mount([string]$to) {
             $name = @(foreach ($l in 'Z', 'Y', 'X', 'W', 'V', 'U', 'T', 'S', 'R', 'Q', 'P') { if (-not (Test-Path -LiteralPath "${l}:\")) { $l } })[0]
             if ($name) { try { $null = New-PSDrive -Name $name -PSProvider FileSystem -Root $unc -Credential $credential -Persist -Scope Global -ErrorAction Stop; $made.drive = $name } catch { } }
         }
-        if ($fresh -and (Read-Host "{{ nas.keep }}") -match '^[yYoO]') {
+        if ($fresh -and (_{{ function }}_ask "{{ nas.keep }}") -match '^[yYoO]') {
             $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $own)
             $credential | Export-Clixml -LiteralPath $own
             Write-Host "{{ nas.kept }}"
         }
     } else {
-        $null = New-Item -ItemType Directory -Force -Path $to -ErrorAction SilentlyContinue
+        if (-not $existing) { $null = New-Item -ItemType Directory -Force -Path $to -ErrorAction SilentlyContinue }
         $point = '{{ script.data_dir.as_posix() }}/' + $to.Substring(0, 1).ToLower() + ($to.Substring(2).TrimEnd('\') -replace '\\', '/')
         $made.mounts += '-v', "${to}:${point}:ro"
     }
-    $null = New-Item -ItemType Directory -Force -Path $to -ErrorAction SilentlyContinue
+    if (-not $existing) { $null = New-Item -ItemType Directory -Force -Path $to -ErrorAction SilentlyContinue }
     if (-not (Test-Path -LiteralPath $to)) {
         Write-Host "{{ t.unreachable }}"
         if ($made.volumes) { _{{ f }}_nas_release $made.volumes }
@@ -210,10 +210,11 @@ function global:_{{ f }}_push_mount([string]$to) {
     return $made
 }
 
-# A step of the container ({{ b.step }}): the lines on its stdin, its lines back from its stdout,
+# A step of the container ({{ b.step }}, or $run.step for {{ f }} pull): the lines on its stdin, its lines back from its stdout,
 # in UTF-8 both ways; its messages go to the console. The photos and the target read-only,
 # the tool folders as for any command. $null when it failed.
 function global:_{{ f }}_push_docker($lines, $run, $words) {
+    $step = if ($run.step) { $run.step } else { '{{ b.step }}' }
 {% if script.folders %}
     $null = New-Item -ItemType Directory -Force -Path {{ script.folders }}
 {% endif %}
@@ -221,7 +222,7 @@ function global:_{{ f }}_push_docker($lines, $run, $words) {
     try {
         try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { }
         $OutputEncoding = [Text.UTF8Encoding]::new($false)
-        $out = @($lines | docker run --rm -i @($run.marks) `
+        $out = @($lines | docker run --rm -i {{ privilege.base }} {{ privilege.offline }} @($run.marks) `
             -e "{{ variable }}={{ script.shell.value }}" `
             -e "COLUMNS=$($Host.UI.RawUI.WindowSize.Width)" `
 {% for option in script.environment %}
@@ -232,7 +233,7 @@ function global:_{{ f }}_push_docker($lines, $run, $words) {
 {% for volume in script.tools + script.drives %}
             -v "{{ volume.host }}:{{ volume.point.as_posix() }}" `
 {% endfor %}
-            {{ image }} '{{ b.step }}' @words --to $run.target @($run.backups))
+            {{ image }} $step @words --to $run.target @($run.backups))
         if ($LASTEXITCODE -ne 0) { return $null }
         return ,$out
     } finally {

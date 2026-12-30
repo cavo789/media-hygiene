@@ -14,7 +14,7 @@ milliers de photos. Lancez d'abord un `audit`, avec le même cache.
 ## L'exporter
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\reports:/reports" `
   cavo789/media-hygiene --locale fr inventory

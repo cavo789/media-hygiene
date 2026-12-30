@@ -76,7 +76,7 @@ mh album "Noël" --category Noël
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

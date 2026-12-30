@@ -30,7 +30,7 @@ page can also run the audit itself, its progress shown in the page.
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `
@@ -176,9 +176,10 @@ apply.
 ## Run a step
 
 The goal is one interface: everything from this page, PowerShell only to start `mh`. The pages,
-and the steps that answer in a dialog, are there already; the others still ask you to switch to the
-PowerShell window, as said below, until they move here too. The console stays a full interface,
-for scripts and for those who prefer it: it will not be removed.
+the steps that answer in a dialog and most of the steps that change files are there already; the
+others (`tags`, `classify`, `xmp`, `album`, `import --phone`…) still ask you to switch to the
+PowerShell window, as said below. The console stays a full interface, for scripts and for those who
+prefer it: it will not be removed.
 
 The page never changes your photos itself. What a step's button does depends on the `mh` that
 opened the page:
@@ -209,6 +210,17 @@ opened the page:
   step `n` of `mh menu`. The tab shows the next page as soon as its server answers.
   Ctrl+C during a step (or on a page it opened) gives the prompt back: the home page does not
   come back, and no other step runs.
+- **A step that needs no answer from you runs without the window** (`audit`, `share`, `push`,
+  `pull`, the shortcuts, the folders): the page shows its output as it comes, and says how it
+  ended. `clean`, `import`, `sort`, `undo`, `purge`, `shrink` and **Apply all** are asked **in the
+  page**, once, with the figures it knows: *Set 128 extra copies aside?*, where they go, how to
+  take them back; *Undo the run …?* names its run. The count is read again when you say yes: if it
+  changed meanwhile, the page asks again with the new one. **Cancel** starts nothing. For `sort`,
+  *Try with the latest month* starts the trial instead. The output's last lines stay in the
+  dialog, with *To take it back: mh undo …*. **Stop** asks a step to stop: the file under way is
+  finished first, and what was done stays journaled. `push`, `pull` and the steps run by Windows
+  itself stop from the window only (Ctrl+C). The window of `mh` still shows every line. An `mh`
+  written before this version runs them in its window, as before: `mh update` writes it again.
 - **A step that takes words** (an album's name, your NAS's folder, a folder to
   remove, how many reports to keep): **Fill in** opens its form, the example filled in. The
   server checks each value and says why it refuses one (*no double quote*, *no control
@@ -241,8 +253,9 @@ opened the page:
   applied: 3*), each page named with its count and a link to it, and **Apply all** runs one
   `clean --decisions` for all of them: one run, so one `mh undo` takes them all back. The count
   is read from the decisions file each time; once applied, it is gone.
-- **⚠️ For good** (`clean --delete`, `import --phone --free`): the page asks first; `mh` asks
-  again in its window before touching anything. `purge` opens the run's files first, and its
+- **⚠️ For good**: `clean --delete` is asked once, in red, in the page; for
+  `import --phone --free` the page asks first and `mh` asks again in its window before touching
+  anything. `purge` opens the run's files first, and its
   page asks once: nothing is asked in the window.
 - **Otherwise** (`mh home` typed, an older `mh`, or `docker run` alone): the button copies the
   command (*Command copied*) and the page keeps running; stop it with Ctrl+C in the window where
@@ -255,7 +268,8 @@ wears the home page's look and theme, under a bar: **Documentation** opens that 
 next to its French twin (*En français*). When the home page opened it, the page shows in the
 **same tab** (no new tab), and **⌂ Back to the home page** closes it (what you decided there is
 already saved) and brings that tab back to the home page, on the space you left (*Clean*,
-*Sort*…). Closing the tab instead ends the page and `mh` with it: the prompt comes back, or, started
+*Sort*…). A page typed in the console (`mh review`) has the same button and the same
+**✅ Apply now**: `mh` runs the step, then opens the home page in that tab. Closing the tab instead ends the page and `mh` with it: the prompt comes back, or, started
 from the desktop icon, its PowerShell window closes too.
 
 The documentation itself is inside the image: every **Doc** and **Documentation** link of these

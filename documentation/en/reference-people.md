@@ -8,7 +8,7 @@ cache: run an [audit](start/01-first-audit.md) first, with `/cache` mounted
 ([step 2](start/02-keep-the-cache.md)). The faces stay **in the cache**, on your computer.
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -102,7 +102,7 @@ shows them apart so that you can check them.
 Once named, people are words of [`library`](commands/library.md), with nothing else to run:
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
   cavo789/media-hygiene library Chloé montagne
 ```
@@ -194,7 +194,7 @@ data (GDPR, article 9). The tool treats them so:
 ## Measure first: `--sample`
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" -v media-hygiene-cache:/cache `
   cavo789/media-hygiene people --sample 200
 ```
 

@@ -25,11 +25,11 @@ from media_hygiene.person.door import with_person
 from media_hygiene.review.apply_api import APPLY_PATH
 from media_hygiene.review.ending import (
     STOP_PATH,
-    STOPPED,
     EndingDoor,
     serve_until_ended,
 )
 from media_hygiene.review.files import FILE_PATH
+from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.home_views import UNDO_PATH
 from media_hygiene.review.local_app import STATE_PATH
 from media_hygiene.review.page_header import page_header

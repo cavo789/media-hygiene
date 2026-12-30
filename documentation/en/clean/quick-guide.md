@@ -390,7 +390,7 @@ guide](../reference-glossary.md). An error message? [Troubleshooting](../referen
     (`audit`, `config`, `crosscheck`, `history`, `status`, `reports`), read-only:
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos:ro" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `
@@ -402,7 +402,7 @@ guide](../reference-glossary.md). An error message? [Troubleshooting](../referen
     replace `clean` with the command of the step:
 
     ```powershell
-    docker run --rm -it `
+    docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
       -v "C:\Photos:/data/c/Photos" `
       -v media-hygiene-cache:/cache `
       -v "$HOME\media-hygiene\reports:/reports" `

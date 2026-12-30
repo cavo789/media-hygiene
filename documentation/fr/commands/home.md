@@ -32,7 +32,7 @@ quelle est la suite.
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `
@@ -188,10 +188,11 @@ la barre. Rien ne bouge avant que vous appliquiez.
 ## Lancer une étape
 
 L'objectif est une seule interface : tout depuis cette page, PowerShell seulement pour démarrer
-`mh`. Les pages, et les étapes qui répondent dans une boîte de dialogue, y sont déjà ; les autres vous
-demandent encore de passer à la fenêtre PowerShell, comme dit ci-dessous, jusqu'à ce qu'elles arrivent
-ici aussi. La console reste une interface complète, pour les scripts et pour qui la préfère : elle ne
-sera pas retirée.
+`mh`. Les pages, les étapes qui répondent dans une boîte de dialogue et la plupart de celles qui
+modifient des fichiers y sont déjà ; les autres (`tags`, `classify`, `xmp`, `album`,
+`import --phone`…) vous demandent encore de passer à la fenêtre PowerShell, comme dit ci-dessous. La
+console reste une interface complète, pour les scripts et pour qui la préfère : elle ne sera pas
+retirée.
 
 La page ne modifie jamais vos photos elle-même. Ce que fait le bouton d'une étape dépend du `mh`
 qui a ouvert la page :
@@ -225,6 +226,19 @@ qui a ouvert la page :
   L'onglet montre la page suivante dès que son serveur répond. Ctrl+C pendant une
   étape (ou sur une page qu'elle a ouverte) rend l'invite : la page d'accueil ne revient pas,
   et aucune autre étape ne se lance.
+- **Une étape qui n'attend aucune réponse tourne sans la fenêtre** (`audit`, `share`, `push`,
+  `pull`, les raccourcis, les dossiers) : la page montre ce qu'elle écrit au fur et à mesure, et dit
+  comment elle s'est terminée. `clean`, `import`, `sort`, `undo`, `purge`, `shrink` et **Tout
+  appliquer** se confirment **dans la page**, une fois, avec les chiffres connus : *Mettre de côté
+  128 copies en trop ?*, où elles vont, comment les reprendre ; *Annuler l'exécution … ?* nomme son
+  exécution. Le nombre est relu quand vous dites oui : s'il a changé entre-temps, la page redemande
+  avec le nouveau. **Annuler** ne lance rien. Pour `sort`, *Essayer avec le mois le plus récent*
+  lance l'essai à la place. Les dernières lignes restent dans la fenêtre de dialogue, avec *Pour la
+  reprendre : mh undo …*. **Arrêter** demande à une étape de s'arrêter : le fichier en cours se
+  termine d'abord, et ce qui est fait reste dans le journal. `push`, `pull` et les étapes que Windows
+  lance lui-même s'arrêtent seulement depuis la fenêtre (Ctrl+C). La fenêtre de `mh` montre toujours
+  chaque ligne. Un `mh` écrit avant cette version les lance dans sa fenêtre, comme avant :
+  `mh update` le réécrit.
 - **Une étape qui prend des mots** (le nom d'un album, le dossier de votre NAS,
   un dossier à retirer, combien de rapports garder) : **Compléter** ouvre son formulaire,
   l'exemple déjà rempli. Le serveur vérifie chaque valeur et dit pourquoi il en refuse une (*pas
@@ -265,8 +279,9 @@ qui a ouvert la page :
   lien vers elle, et **Tout appliquer** lance un seul `clean --decisions` pour tous : une seule
   exécution, donc un seul `mh undo` les reprend tous. Le nombre est relu dans le fichier des
   décisions à chaque fois ; une fois appliqués, il disparaît.
-- **⚠️ Définitif** (`clean --delete`, `import --phone --free`) : la page demande d'abord ; `mh`
-  redemande dans sa fenêtre avant de toucher quoi que ce soit. `purge` ouvre d'abord les fichiers de
+- **⚠️ Définitif** : `clean --delete` se confirme une fois, en rouge, dans la page ; pour
+  `import --phone --free`, la page demande d'abord et `mh` redemande dans sa fenêtre avant de
+  toucher quoi que ce soit. `purge` ouvre d'abord les fichiers de
   l'exécution, et sa page demande une fois : rien n'est demandé dans la fenêtre.
 - **Sinon** (`mh home` tapé, un `mh` plus ancien, ou `docker run` seul) : le bouton copie la
   commande (*Commande copiée*) et la page continue ; arrêtez-la avec Ctrl+C dans la fenêtre où

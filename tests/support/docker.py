@@ -7,6 +7,7 @@ import subprocess
 from typing import Final
 
 from media_hygiene.paths.docker_run import IMAGE_VARIABLE, PUBLISHED_IMAGE
+from media_hygiene.services.launcher_privilege import PrivilegeOptions
 
 IMAGE: Final = "media-hygiene:latest"
 # The documentation shows what users of the published image see (TODO 0080).
@@ -95,5 +96,8 @@ def tool(volumes: dict[str, str], *args: str, read_only_data: bool = False) -> s
     # --read-only: the image must work with an immutable root filesystem (the tmpfs
     # is inside the container, not a host temporary file).
     hardening = ["--read-only", "--tmpfs", "/tmp"]  # noqa: S108
+    # What `mh` gives the commands without a page nor a service (0686).
+    rights = PrivilegeOptions()
+    hardening += [*rights.base.split(), *rights.offline_words]
     result = run_image(*hardening, *mounts, IMAGE, *args)
     return f"{result.returncode}\n{result.stdout}{result.stderr}"

@@ -18,6 +18,7 @@ from media_hygiene.constants import ExitCode, Locale
 from media_hygiene.i18n import using
 from media_hygiene.paths.docker_run import Shell, Volume
 from media_hygiene.paths.mounts import MountTable
+from media_hygiene.review.going_home import TYPED_VARIABLE
 from media_hygiene.review.home_fields import RELAY_FIELDS, write_step
 from media_hygiene.review.home_views import (
     FIELDS_STEP,
@@ -31,6 +32,7 @@ from media_hygiene.services.launcher import (
     render_script,
 )
 from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
+from media_hygiene.services.step_channel import QUIET_VARIABLE, STEP_VARIABLE
 from tests.support.host_bash import run_bash
 from tests.support.runtime import make_locations, make_runtime
 from tests.unit.test_launcher_ascii import accented_runtime
@@ -77,8 +79,12 @@ docker() {
                 # Half a file first when asked (0482): mh must wait for the whole.
                 if [[ -e "$HOME/half" ]]; then : > "$MH_NOW"; sleep 0.6; fi
                 # Written whole then renamed, as the server does (0482).
-                printf '{\n"id": "s%d",\n"words": [\n"%s"\n]\n}\n' \
-                    "$step" "$asked" > "$MH_NOW.part"
+                # A line `quiet <step>`: a step run without the window (0586).
+                local quiet=false
+                if [[ "$asked" == "quiet "* ]]; then quiet=true; fi
+                asked="${asked#quiet }"
+                printf '{\n"id": "s%d",\n"quiet": %s,\n"words": [\n"%s"\n]\n}\n' \
+                    "$step" "$quiet" "$asked" > "$MH_NOW.part"
                 mv -f -- "$MH_NOW.part" "$MH_NOW"
                 for tries in $(seq 50); do
                     if grep -qs "\"s$step\"" "$MH_DONE"; then break; fi
@@ -145,6 +151,13 @@ docker() {
     local words=() seen=""
     for arg in "$@"; do
         if [[ "$arg" == history || "$arg" == clean ]]; then said "ran:$arg"; fi
+        if [[ "$arg" == undo ]]; then
+            # What a quiet step gets: no terminal, no port, its id (0586).
+            if [[ " $* " == *" -p "* || " $* " == *" -i"* ]]; then
+                said "ran:undo:window"
+            elif [[ " $* " == *" -e STEP=s1 "* ]]; then said "ran:undo:quiet"; fi
+            echo "undone line"; echo "a warning" >&2
+        fi
         if [[ "$arg" == album ]]; then seen=1; fi
         if [[ -n "$seen" ]]; then words+=("$arg"); fi
     done
@@ -186,7 +199,11 @@ def _bash(
     script.write_text(render_script(replace(built, data=data or built.data)))
     (tmp_path / "codes").write_text(f"{codes}\n")
     (tmp_path / "browse").write_text(f"{browse}\n")
-    fake = _FAKE_DOCKER.replace("RELAY", _RELAY).replace("KEPT", _KEPT)
+    fake = (
+        _FAKE_DOCKER.replace("RELAY", _RELAY)
+        .replace("KEPT", _KEPT)
+        .replace("STEP=", f"{STEP_VARIABLE}=")
+    )
     # Each tab mh opens is one line of `tabs` (0280), instead of a browser.
     tab = '_mh_browse() { echo tab >> "$HOME/tabs"; }'
     said = tmp_path / "said"
@@ -274,10 +291,10 @@ def test_browse_closed_or_failed_goes_back_home(tmp_path: Path, ended: str) -> N
     ]
 
 
-def test_browse_typed_alone_does_not_relay(tmp_path: Path) -> None:
-    """`mh browse` alone: nobody would run its step, so no Apply now."""
+def test_browse_typed_alone_relays_its_step(tmp_path: Path) -> None:
+    """0512: `mh browse` alone: `mh` runs its *Apply now*, then opens home."""
     done = _bash(tmp_path, "mh browse", "")
-    assert _lines(done) == ["browse:alone", "status=0"]
+    assert _lines(done) == ["browse:relayed", "status=0"]
 
 
 def test_home_typed_alone_does_not_relay(tmp_path: Path) -> None:
@@ -308,11 +325,52 @@ def test_a_console_step_rings_the_bell_a_page_does_not(tmp_path: Path) -> None:
     assert "\a" not in page.stderr
 
 
-def test_a_page_typed_alone_opens_its_tab_without_the_home_link(tmp_path: Path) -> None:
-    """`mh review` alone: its own tab, and no relay (no "Back to the home page")."""
+def test_a_page_typed_alone_opens_its_tab_with_the_home_link(tmp_path: Path) -> None:
+    """0512: `mh review` alone: its own tab, its "Back to the home page" relayed."""
     done = _bash(tmp_path, "mh review", "")
-    assert _lines(done) == ["review:alone", "status=0"]
+    assert _lines(done) == ["review:relayed", "status=0"]
     assert _tabs(tmp_path) == 1
+
+
+def test_a_page_typed_goes_back_home_in_the_same_tab(tmp_path: Path) -> None:
+    """0512: `mh browse` typed, *Back to the home page*: home opens, one tab only."""
+    done = _bash(tmp_path, "mh browse", ("0", str(int(ExitCode.GO_HOME))))
+    assert _lines(done) == ["browse:relayed", "home:relayed", "status=0"]
+    assert _tabs(tmp_path) == 1
+
+
+def test_a_page_typed_applies_its_step_then_goes_home(tmp_path: Path) -> None:
+    """0512: *Apply now* on a page typed: its step runs, then the home page."""
+    done = _bash(tmp_path, "mh browse", ("0", _code(3)))
+    assert _lines(done) == [
+        "browse:relayed",
+        "ran:history",
+        "home:relayed",
+        "status=0",
+    ]
+
+
+@pytest.mark.parametrize("code", [0, 1, int(ExitCode.PAGE_CLOSED), 125, 130])
+def test_a_page_typed_ending_otherwise_opens_no_home(tmp_path: Path, code: int) -> None:
+    """0512: any other end (its tab closed, Docker's own code): the prompt, its code."""
+    done = _bash(tmp_path, "mh browse", ("0", str(code)))
+    assert _lines(done) == ["browse:relayed", f"status={code}"]
+
+
+def test_powershell_goes_home_after_a_page_typed(tmp_path: Path) -> None:
+    """0512: mh.ps1 tells the page, then hands its code to the home loop."""
+    runtime = replace(
+        make_runtime(make_locations(tmp_path)), mounts=MountTable(frozenset())
+    )
+    text = render_script(launcher_script(runtime, Shell.POWERSHELL, _COMMANDS))
+    go = int(ExitCode.GO_HOME)
+    assert f"'-e', '{_RELAY}', '-e', '{TYPED_VARIABLE}=1')" in text
+    asked = text.index(f"if ($alone -and ($status -eq {go} -or")
+    handed = text.index("$global:MediaHygieneFrom = $asked")
+    assert text.index("docker run --rm") < asked < handed
+    loop = text[text.index("function global:_mh_home {") :]
+    kept = f"if ($global:MediaHygieneFrom -ne {go}) {{ $status = "
+    assert loop.index(kept) < loop.index("while ($true) {")
 
 
 def test_powershell_holds_the_same_loop_in_ascii() -> None:
@@ -350,7 +408,8 @@ def test_powershell_holds_the_same_loop_in_ascii() -> None:
     assert "Add-Type" not in forward
     assert text.count('\n        _mh_forward "$($words[0])"') == 1  # a menu step
     # A form's step, and a console step the server kept up for (0355).
-    assert text.count('\n            _mh_forward "$($words[0])"') == 2
+    assert text.count('\n            _mh_forward "$($words[0])"') == 1
+    assert text.count('; _mh_forward "$($words[0])" }') == 1
     # 0280: one tab, opened by the first page of the loop; later pages show in it.
     assert "        if ($page -and -not $global:MediaHygieneTab) {" in text
     assert "            $tab = $true" in text
@@ -521,6 +580,53 @@ def test_a_console_step_runs_while_the_server_stays_up(tmp_path: Path) -> None:
     assert not (tmp_path / "menus").exists()
 
 
+def test_a_quiet_step_has_no_terminal_and_leaves_its_lines(tmp_path: Path) -> None:
+    """0586: `undo --yes` beside the server: no port, its id, its output in the file."""
+    (tmp_path / "asks").write_text("quiet undo\n")
+    (tmp_path / "ran").write_text("4\n")
+    done = _bash(tmp_path, "mh", "0")
+    assert _lines(done) == ["home:relayed", "ran:undo:quiet", "status=0"]
+    reports = _step_file(tmp_path).parent
+    lines = (reports / WATCH.output).read_text("utf-8").splitlines()
+    assert "undone line" in lines
+    assert "a warning" in lines
+    assert "undone line" in done.stderr  # the console shows it too
+    assert "Started from the page: mh undo" in done.stderr
+    assert "Next time, type it directly" not in done.stderr
+    # The step's own exit code, not the one of the copy.
+    assert (reports / WATCH.done).read_text() == '{"id": "s1", "code": 4}\n'
+
+
+def test_powershell_runs_a_quiet_step_in_this_very_window(tmp_path: Path) -> None:
+    """0506: no job, no second process, nothing compiled (Avast); one line said."""
+    runtime = make_runtime(make_locations(tmp_path))
+    text = render_script(launcher_script(runtime, Shell.POWERSHELL, _COMMANDS))
+    start = text.index("function global:_mh_quiet(")
+    quiet = text[start : text.index("\n}\n", start)]
+    assert "mh @line *>&1 | ForEach-Object {" in quiet
+    for refused in ("Start-Job", "Start-Process", "Add-Type", "Invoke-Expression"):
+        assert refused not in quiet
+    assert "$global:MediaHygieneStep = $null" in quiet[quiet.index("finally") :]
+    assert WATCH.output in quiet
+    assert "if ($global:MediaHygieneStep) { $tty = @() }" in text
+    assert f"$relay += '-e', \"{STEP_VARIABLE}=$($global:MediaHygieneStep.id)\"" in text
+    assert "-or $global:MediaHygieneStep) { $page = @() }" in text
+
+
+def test_a_question_during_a_quiet_step_is_told_to_the_page(tmp_path: Path) -> None:
+    """The cloud, push and pull ask through `_mh_ask`, never a bare `Read-Host`."""
+    runtime = make_runtime(make_locations(tmp_path))
+    text = render_script(launcher_script(runtime, Shell.POWERSHELL, _COMMANDS))
+    start = text.index("function global:_mh_ask(")
+    asks = text[start : text.index("\n}\n", start)]
+    assert """'", "asks": true}'""" in asks
+    assert "_mh_forward ''" in asks
+    for name in ("_mh_cloud", "_mh_push", "_mh_pull"):
+        first = text.index(f"function global:{name}")
+        body = text[first : text.index("\n}\n", first)]
+        assert "Read-Host" not in body, name
+
+
 def test_a_step_file_read_half_written_waits_for_the_whole(tmp_path: Path) -> None:
     """0482: an empty step file is read again, never run as `mh` alone (home twice)."""
     (tmp_path / "asks").write_text("history\n")
@@ -560,8 +666,8 @@ def test_powershell_watches_the_server_in_the_background(tmp_path: Path) -> None
     assert "[IO.File]::WriteAllText($done," in watch  # no byte order mark
     assert "if ($detach) { $tty = @('-d', '--cidfile', $detach) }" in text
     assert (
-        f"if ($detach -and $command -in @('home')) {{ $relay = @('-e', '{_KEPT}') }}"
-        in text
+        f"if ($detach -and $command -in @('home')) {{ $relay = @('-e', '{_KEPT}', "
+        f"'-e', '{QUIET_VARIABLE}=1') }}" in text
     )
 
 
@@ -569,7 +675,7 @@ def test_an_audit_asking_for_the_gone_review_opens_it(tmp_path: Path) -> None:
     """The audit ends with GONE_REVIEW: a success, then `mh review --gone`."""
     (tmp_path / "ran").write_text(f"{int(ExitCode.GONE_REVIEW)}\n")
     done = _bash(tmp_path, "mh audit", "0")
-    assert _lines(done) == ["review:alone", "status=0"]
+    assert _lines(done) == ["review:relayed", "status=0"]
     assert _tabs(tmp_path) == 1
 
 

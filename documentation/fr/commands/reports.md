@@ -16,7 +16,7 @@ gros.
 **Essayer** :
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene --locale fr reports
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene --locale fr reports
 ```
 
 ## D'un coup d'œil
@@ -33,7 +33,7 @@ docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygi
 ## Lancer
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene --locale fr reports
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\reports:/reports" cavo789/media-hygiene --locale fr reports
 ```
 
 Aucun dossier de photos n'est nécessaire. Ouvrez ensuite `index.html` dans ce dossier d'un double

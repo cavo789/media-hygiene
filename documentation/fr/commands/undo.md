@@ -17,7 +17,7 @@ photo que vous vouliez est en quarantaine, par exemple. Avant tout `purge` de ce
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "$HOME\media-hygiene\journal:/journal" `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
@@ -40,7 +40,7 @@ docker run --rm -it `
 La même commande que l'exécution, avec `undo` comme dernier mot :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v "D:\Ancien disque:/data/d/Ancien disque" `
   -v media-hygiene-cache:/cache `

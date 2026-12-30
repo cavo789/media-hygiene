@@ -12,7 +12,7 @@ import json
 from dataclasses import dataclass
 
 from media_hygiene.i18n import _
-from media_hygiene.review.home_app import AUDIT_PATH, AuditAction
+from media_hygiene.review.home_audit_api import AUDIT_PATH, AuditAction
 from media_hygiene.services.launcher_phone_say import say
 from media_hygiene.services.launcher_phone_since import PhoneSince, phone_since
 from media_hygiene.services.launcher_phone_then import PhoneThen, phone_then

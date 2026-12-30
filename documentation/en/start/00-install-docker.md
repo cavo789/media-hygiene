@@ -130,7 +130,7 @@ The guide shows Windows paths. On Linux, mount your folder under `/data`, follow
 path, and run as yourself so that the files the tool creates belong to you:
 
 ```bash
-docker run --rm -it --user "$(id -u):$(id -g)" \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
   -v "$HOME/Pictures:/data$HOME/Pictures:ro" \
   cavo789/media-hygiene audit
 ```

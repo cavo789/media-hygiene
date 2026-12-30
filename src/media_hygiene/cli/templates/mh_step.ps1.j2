@@ -1,0 +1,39 @@
+{# The steps run without this window (0506, 0586): see services/step_channel.py. Included by mh.ps1.j2. #}
+# A step of the home page that asks nothing: no terminal, no bell; each line it prints goes to
+# {{ watch.output }} too, which the page shows as it grows, with its Stop button. The step runs
+# here, in this very PowerShell: no job, no second process, nothing compiled.
+function global:_{{ function }}_quiet($folder, $id, $line) {
+    $line = @($line)
+    $running = Join-Path $folder '{{ watch.running }}'
+    $copy = $null
+    try {
+        # Shared for reading: the page reads it while it is written, without a byte order mark.
+        $stream = [IO.File]::Open((Join-Path $folder '{{ watch.output }}'), 'Create', 'Write', 'ReadWrite')
+        $copy = New-Object IO.StreamWriter($stream, (New-Object Text.UTF8Encoding($false)))
+        $copy.AutoFlush = $true
+    } catch { }
+    $global:MediaHygieneStep = @{ id = $id; running = $running }
+    try {
+        {{ function }} @line *>&1 | ForEach-Object {
+            $said = "$_"
+            if ($copy) { try { $copy.WriteLine($said) } catch { } }
+            Write-Host $said
+        }
+    } finally {
+        $global:MediaHygieneStep = $null
+        if ($copy) { try { $copy.Dispose() } catch { } }
+    }
+}
+
+# A question of `{{ function }}` itself. During a step run without this window, the page says that
+# the question waits here, and this window comes forward; then the step goes on.
+function global:_{{ function }}_ask([string]$question) {
+    $step = $global:MediaHygieneStep
+    if ($step) {
+        try { [IO.File]::WriteAllText($step.running, '{"id": "' + $step.id + '", "asks": true}') } catch { }
+        _{{ function }}_forward ''
+    }
+    try { return Read-Host $question } finally {
+        if ($step) { try { [IO.File]::WriteAllText($step.running, '{"id": "' + $step.id + '"}') } catch { } }
+    }
+}

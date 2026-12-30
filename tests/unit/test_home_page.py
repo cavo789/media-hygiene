@@ -21,7 +21,8 @@ from media_hygiene.constants import Locale
 from media_hygiene.i18n import using
 from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.paths.docker_run import Shell
-from media_hygiene.review.ending import STOPPED, Ending
+from media_hygiene.review.ending import Ending
+from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.home_app import HomeApp
 from media_hygiene.review.home_assets import ASSETS_DIR, asset_file, asset_response
 from media_hygiene.review.home_fields import (
@@ -30,10 +31,11 @@ from media_hygiene.review.home_fields import (
     checked_words,
     shown,
 )
-from media_hygiene.review.home_step import StepDoor, step_response
+from media_hygiene.review.home_step import step_response
 from media_hygiene.review.home_views import FIELDS_STEP, STEP_EXIT_BASE
 from media_hygiene.review.http import ContentType, Request
 from media_hygiene.review.presence import Presence
+from media_hygiene.review.step_door import StepDoor
 from media_hygiene.services import home
 from media_hygiene.services.home_audit import HomeAudit
 from media_hygiene.services.launcher import launcher_script, render_script

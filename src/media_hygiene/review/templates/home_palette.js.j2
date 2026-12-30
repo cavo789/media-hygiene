@@ -1,0 +1,115 @@
+{# The script of home.html.j2 for the palette (Ctrl+K): every action, every space, the sections of
+   the documentation; the dialog of the keys. #}
+// ---- Palette (Ctrl+K): every action, every space and the docs' sections, by everyday words
+const palette = { dialog: null, input: null, list: null, items: [], active: -1 };
+function scoreOf(item, words) {
+  const title = norm(item.title);
+  const parts = title.split(/[\s'’,:-]+/);
+  let score = 0;
+  for (const word of words) {
+    if (parts.some((part) => part.startsWith(word))) score += 6;
+    else if (title.includes(word)) score += 4;
+    else if (item.hay.includes(word)) score += 1;
+    else return 0;
+  }
+  return score + (item.type === "go" ? 0.5 : 0);
+}
+function paletteEntries(query) {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  const spaces = [SPACE[HOME], ...S.spaces];
+  const goItems = spaces.map((space) => ({ type: "go", id: space.id, title: space.long || space.title, sub: space.stage ? fill(T.goStage, { stage: space.stage }) : space.id === HOME ? T.goHome : space.id === "share" ? T.goShare : T.goTools, icon: space.icon, hay: norm(`${space.title} ${space.long || ""} ${space.pitch || ""}`) }));
+  // A phone finds only what it opens itself (search, browse), as its spaces list.
+  const runItems = S.actions.filter((action) => !REMOTE || PHONE_PAGES[action.command]).map((action) => ({ type: "run", id: action.name, title: action.title, sub: action.command, icon: action.icon, risk: action.risk, home: action.space, hay: norm(`${action.title} ${action.text} ${action.command} ${action.keywords} ${(SPACE[action.space] || {}).title || ""}`) }));
+  if (!words.length) {
+    const out = [];
+    if (S.proposed) out.push({ header: T.nextStep }, runItems.find((item) => item.id === S.proposed.name));
+    out.push({ header: T.goTo }, ...goItems);
+    for (const space of S.spaces) {
+      const mine = runItems.filter((item) => item.home === space.id);
+      if (mine.length) out.push({ header: space.long || space.title }, ...mine);
+    }
+    return out.filter(Boolean);
+  }
+  const best = (items, most) => items.map((item) => ({ item: item, score: scoreOf(item, words) })).filter((x) => x.score > 0).sort((x, y) => y.score - x.score).slice(0, most).map((x) => x.item);
+  const found = best([...runItems, ...goItems], 12);
+  const out = found.length ? [{ header: fill(T.results, { count: found.length }) }, ...found] : [];
+  const sections = best(DOCS || [], 8);
+  if (sections.length) out.push({ header: T.documentation }, ...sections);
+  return out;
+}
+// The sections of the docs the tool serves (0270): read once from their index, under the actions.
+let DOCS = null;
+function loadDocs() {
+  if (DOCS !== null || !S.docs_index) return;
+  DOCS = [];
+  fetch(S.docs_index)
+    .then((response) => (response.ok ? response.json() : null))
+    .then((index) => {
+      if (!index) return;
+      DOCS = index.pages.flatMap((page) => [
+        { type: "doc", id: page.route, title: page.title, sub: T.documentation, icon: "book", hay: norm(page.title) },
+        ...page.headings.map((heading) => ({ type: "doc", id: `${page.route}#${heading.anchor}`, title: heading.title, sub: page.title, icon: "book", hay: norm(`${heading.title} ${page.title}`) })),
+      ]);
+      if (palette.dialog.open && palette.input.value) fillPalette();
+    })
+    .catch(() => { /* the palette keeps the actions */ });
+}
+function fillPalette() {
+  const entries = paletteEntries(palette.input.value);
+  palette.items = entries.filter((entry) => !entry.header);
+  palette.active = palette.items.length ? 0 : -1;
+  let at = -1;
+  palette.list.innerHTML = entries.length
+    ? entries.map((entry) => {
+      if (entry.header) return `<li class="palette-group" role="presentation">${esc(entry.header)}</li>`;
+      at += 1;
+      return `<li class="palette-opt" role="option" id="po-${esc(at)}" data-k="${esc(at)}" aria-selected="false">${icon(entry.icon)}<span class="po-title">${esc(entry.title)}</span>${entry.risk ? riskPill(entry.risk) : ""}<span class="po-sub">${esc(entry.sub)}</span>${entry.type === "run" ? starButton(entry.id) : ""}</li>`;
+    }).join("")
+    : `<li class="palette-empty" role="presentation">${esc(T.nothingMatches)}</li>`;
+  markActive();
+}
+function markActive() {
+  $$(".palette-opt", palette.list).forEach((option) => { option.setAttribute("aria-selected", String(Number(option.dataset.k) === palette.active)); });
+  const current = palette.active >= 0 ? $(`#po-${palette.active}`) : null;
+  if (current) { palette.input.setAttribute("aria-activedescendant", current.id); current.scrollIntoView({ block: "nearest" }); }
+  else palette.input.removeAttribute("aria-activedescendant");
+}
+function activate(at) {
+  const item = palette.items[at];
+  if (!item) return;
+  palette.dialog.close();
+  window.setTimeout(() => {
+    if (item.type === "go") go(item.id);
+    else if (item.type === "doc") window.open(item.id, "_blank", "noopener");
+    else onRun(item.id);
+  }, 0);
+}
+function openPalette() {
+  if (palette.dialog.open) return;
+  palette.input.value = "";
+  loadDocs();
+  fillPalette();
+  showDialog(palette.dialog);
+  palette.input.focus();
+}
+function wirePalette() {
+  Object.assign(palette, { dialog: $("#paletteDlg"), input: $("#paletteInput"), list: $("#paletteList") });
+  palette.input.addEventListener("input", fillPalette);
+  palette.input.addEventListener("keydown", (event) => {
+    const count = palette.items.length;
+    if (!count) return;
+    const keys = { ArrowDown: (palette.active + 1) % count, ArrowUp: (palette.active - 1 + count) % count };
+    if (event.key in keys) { event.preventDefault(); palette.active = keys[event.key]; markActive(); }
+    else if (event.key === "Enter") { event.preventDefault(); activate(palette.active); }
+  });
+  palette.list.addEventListener("click", (event) => { const option = event.target.closest(".palette-opt"); if (option) activate(Number(option.dataset.k)); });
+  palette.list.addEventListener("mousemove", (event) => { const option = event.target.closest(".palette-opt"); if (option && Number(option.dataset.k) !== palette.active) { palette.active = Number(option.dataset.k); markActive(); } });
+}
+function openKeys() {
+  const dialog = $("#keysDlg");
+  dialog.innerHTML = `<div class="dlg">
+    <div class="dlg-head"><div><p class="eyebrow">${icon("keyboard")} ${esc(T.keyboard)}</p><h2 id="keysTitle">${esc(T.keysTitle)}</h2></div>${closeButton()}</div>
+    <dl class="keys-list">${T.keys}</dl>
+  </div>`;
+  showDialog(dialog);
+}

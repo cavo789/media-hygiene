@@ -17,7 +17,7 @@ vérifier quelle copie reste), et après avoir ajouté des photos ou un disque.
 **Essayer** :
 
 ```powershell
-docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene --locale fr audit
 ```
 
 ## D'un coup d'œil
@@ -34,7 +34,7 @@ docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" cavo789/media-hygiene --loc
 ## Lancer
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v "D:\Ancien disque:/data/d/Ancien disque:ro" `
   -v media-hygiene-cache:/cache `

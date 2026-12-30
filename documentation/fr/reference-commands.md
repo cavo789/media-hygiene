@@ -38,6 +38,7 @@ cette page les rassemble. Les commandes dont l'aide commence par *Lecture seule*
 | récupérer les photos que seul mon NAS, un disque USB ou une carte SD a, pas celles que j'ai supprimées | [`import`](commands/import.md) |
 | récupérer la place des vidéos de mes anciens appareils, l'image gardée | [`shrink`](commands/shrink.md) |
 | sauvegarder mes photos sur mon NAS, seulement ce qui lui manque | [`push`](commands/push.md) |
+| remettre mes photos après la perte d'un disque ou d'un dossier, depuis ce NAS | [`pull`](commands/pull.md) |
 | garder l'index et mes réglages à l'abri d'une remise à zéro de Docker, et les remettre | [`backup`](commands/backup.md), [`restore`](commands/restore.md) |
 | répondre à mes propres questions sur mes photos avec Excel | [`inventory`](commands/inventory.md) |
 | taper `mh audit` au lieu d'un long `docker run` | [`launcher`](commands/launcher.md) |
@@ -83,6 +84,7 @@ exemples et son `--help`.
 | [`import`](commands/import.md) | Copie dans vos photos ce qu'un dossier (votre NAS, un disque USB, une carte SD) est seul à contenir, jamais ce que vous avez mis de côté ou supprimé avant ; les quasi-copies listées à part ; chaque copie prouvée ; la sauvegarde seulement lue. | [Commandes](commands/import.md) |
 | [`shrink`](commands/shrink.md) | Liste les vidéos lourdes qui gagnent à être allégées (anciens appareils, MJPEG), avec la place que chacune libérerait ; `--apply` les réencode en H.264, chacune vérifiée (durée, son, date, lieu), l'original en quarantaine. | [Commandes](commands/shrink.md) |
 | [`push`](commands/push.md) | Windows seulement (`mh push`) : copier vos dossiers de photos dans un dossier rien qu'à eux sur le NAS, seulement ce qui lui manque ; une photo déplacée y est renommée, une suppression par erreur n'y est jamais reportée ; annuler avec `--undo`. | [Commandes](commands/push.md) |
+| [`pull`](commands/pull.md) | Windows seulement (`mh pull`) : après une panne, remettre dans vos dossiers de photos les fichiers que `push` a copiés sur le NAS, chacun vérifié (SHA-256) ; jamais par-dessus un fichier du PC, le NAS seulement lu ; annuler avec `--undo`. | [Commandes](commands/pull.md) |
 | [`backup`](commands/backup.md) | Écrit l'index (ce que les audits, `tags` et `people` ont appris) et les réglages dans un zip de `media-hygiene\backups`, relu ; les 3 plus récents gardés. Ne lit jamais vos photos. | [Commandes](commands/backup.md) |
 | [`spots`](commands/spots.md) | Garde dans l'index le lieu remarquable, la ville et les régions de chaque photo avec une position GPS, hors ligne, pour que `library` les trouve et les affiche ; chaque `audit` le fait aussi. Ne lit jamais vos photos. | [Commandes](commands/spots.md) |
 | [`restore`](commands/restore.md) | Remet une sauvegarde de l'index (les réglages aussi avec `--config`), après l'avoir vérifiée en entier et avoir sauvegardé l'index remplacé. Ne lit jamais vos photos. | [Commandes](commands/restore.md) |
@@ -230,6 +232,10 @@ commande montre son propre `--help` ; voici la liste des commandes :
 │             tableau) : les mots que 'tags' leur a donnés.                    │
 │ person      Qui est sur cette photo : nommez chaque visage, puis confirmez   │
 │             les autres photos de cette personne, dans votre navigateur.      │
+│ pull        Windows seulement, par mh pull : après une panne, remettre dans  │
+│             vos dossiers de photos les fichiers que mh push a copiés sur le  │
+│             NAS, chacun vérifié ; jamais par-dessus un fichier (journalisé,  │
+│             annulable). Lancée ici, elle montre le plan.                     │
 │ purge       Effacer pour de bon la quarantaine d'une exécution : avec 'clean │
 │             --delete', la seule façon dont l'outil supprime du contenu.      │
 │ push        Windows seulement, en mh push : copier vos dossiers de photos    │
@@ -257,9 +263,9 @@ commande montre son propre `--help` ; voici la liste des commandes :
 
 
  Un dossier Windows (PowerShell) :
-   docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" media-hygiene audit
+   docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" media-hygiene audit
  Le dossier courant (PowerShell, ou bash sous WSL, Linux, macOS) :
-   docker run --rm -it -v "${PWD}:/data/current:ro" media-hygiene audit
+   docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "${PWD}:/data/current:ro" media-hygiene audit
 
  Guide pas à pas et toutes les commandes :
  https://cavo789.github.io/media-hygiene/fr/

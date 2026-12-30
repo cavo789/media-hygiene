@@ -25,7 +25,7 @@ found again by what the audit read).
 **Try it**:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `
   -v "$HOME\media-hygiene\reports:/reports" `

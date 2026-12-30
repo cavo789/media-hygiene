@@ -12,7 +12,7 @@ the computer may become sluggish meanwhile. `PYTHON_CPU_COUNT` makes the tool be
 fewer processors, for instance two:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -e PYTHON_CPU_COUNT=2 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `

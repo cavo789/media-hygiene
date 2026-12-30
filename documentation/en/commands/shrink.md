@@ -22,7 +22,7 @@ then [`purge`](purge.md) frees the space, or [`undo`](undo.md) brings everything
 **Try it** (only lists, changes nothing):
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene shrink
@@ -43,7 +43,7 @@ docker run --rm -it `
 First the list (the folders may stay `:ro`), then add `--apply`:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `
@@ -81,7 +81,7 @@ same settings as `--apply`, and opens a page that shows each one as soon as it i
   page removes its drafts.
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

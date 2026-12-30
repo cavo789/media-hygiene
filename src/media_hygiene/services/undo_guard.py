@@ -18,6 +18,7 @@ from media_hygiene.errors import JournalError, MountError
 from media_hygiene.i18n import _, ngettext
 from media_hygiene.paths.mount_kind import MountKind
 from media_hygiene.services.acting import ensure_can_act
+from media_hygiene.services.pull_undo import ensure_places_mounted
 from media_hygiene.services.quarantines import refuse_unplugged
 
 if TYPE_CHECKING:
@@ -36,7 +37,8 @@ def ensure_undo_ready(runtime: Runtime, run_ids: Sequence[str]) -> None:
     Raises:
         MountError: The journal is not persistent, a folder is read-only, a mount point
             is not writable, or a run has files in a quarantine that is not mounted
-            (`/quarantine`, or the one of a drive).
+            (`/quarantine`, or the one of a drive), or `mh pull` put files in a
+            folder that is not mounted.
         JournalError: A run deleted files from a phone (0248): nothing puts a file
             back on a phone; or a run of `mh push` (0264): Windows undoes it.
     """
@@ -63,6 +65,8 @@ def ensure_undo_ready(runtime: Runtime, run_ids: Sequence[str]) -> None:
                     "library, in the folder of the import, or set aside before."
                 ),
             )
+        if run_phase(entries) is Phase.PULL:
+            ensure_places_mounted(runtime, entries)
     ensure_can_act(runtime, Phase.UNDO.value)
     refuse_unplugged(runtime, run_ids)
     if runtime.persistent(MountKind.QUARANTINE):

@@ -24,7 +24,7 @@ plus lourds** dans [les dossiers de `library`](library.md#parcourir-vos-dossiers
 **Essayer** (liste seulement, ne change rien) :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene --locale fr shrink
@@ -45,7 +45,7 @@ docker run --rm -it `
 D'abord la liste (les dossiers peuvent rester en `:ro`), puis ajoutez `--apply` :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `
@@ -85,7 +85,7 @@ mêmes réglages que `--apply`, et ouvre une page qui montre chacune dès qu'ell
   suit. Quitter la page supprime ses brouillons.
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

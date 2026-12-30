@@ -34,7 +34,7 @@ mh people --sample 200
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene --locale fr people --sample 200
@@ -69,7 +69,7 @@ mh people
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
@@ -88,7 +88,7 @@ mh people
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```bash
-docker run --rm -it -p 127.0.0.1:8088:8088 \
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 \
   -v "/mnt/c/Photos:/data/c/Photos:ro" \
   -v media-hygiene-cache:/cache \
   -v "$HOME/media-hygiene/config:/config" \
@@ -223,7 +223,7 @@ mh people --forget
 <summary>Sans <code>mh</code> : la commande complète</summary>
 
 ```powershell
-docker run --rm -it -v media-hygiene-cache:/cache `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\config:/config" `
   cavo789/media-hygiene --locale fr people --forget
 ```

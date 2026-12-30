@@ -16,7 +16,7 @@ Les mots de [`tags`](tags.md) vivent dans le [cache](../reference-glossary.md#ca
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   cavo789/media-hygiene --locale fr xmp
@@ -38,7 +38,7 @@ docker run --rm -it `
 Voyez d'abord ce qu'il écrirait (les dossiers peuvent rester en `:ro`), puis ajoutez `--apply` :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\journal:/journal" `

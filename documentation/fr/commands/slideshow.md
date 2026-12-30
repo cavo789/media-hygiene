@@ -48,7 +48,7 @@ d'abord [`tags`](tags.md).
 **Essayer** (sur le PC seulement ; pour la télé, voyez [Lancer](#lancer)) :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `

@@ -12,7 +12,7 @@ premier audit va plus vite, mais l'ordinateur peut devenir lent pendant ce temps
 `PYTHON_CPU_COUNT` fait croire à l'outil qu'il a moins de processeurs, par exemple deux :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -e PYTHON_CPU_COUNT=2 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `

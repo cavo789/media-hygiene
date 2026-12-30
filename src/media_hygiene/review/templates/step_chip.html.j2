@@ -3,7 +3,8 @@
    - the chip in the header's slot (`[data-step-slot]`): *⏳ Audit · 45 % · 3 min left*, hidden
      while no step runs; its click opens the follow dialog (the home page's own, `mhStepOpen`, or
      the small one below); a step waiting on a page of this server (the phone's, 0694) reopens
-     that page instead, on the PC (0710). No Stop here: a phone sees it read-only (`/api/step` is a read).
+     that page instead, on the PC (0710). A step run without the window of mh shows there what it
+     prints and its Stop (step_panel.js.j2, 0586), on the PC only: a phone sees it read-only;
    - the tab's title carries the progress while the step runs;
    - its end: one line in the toast stack (`mhSay`) and, the tab hidden, the browser's
      notification (asked once, on the click that starts a step, `mhNotify.ask`);
@@ -14,11 +15,15 @@
 <button type="button" id="mhStepChip" class="mhStepChip" hidden aria-haspopup="dialog"></button>
 <dialog id="mhStepDlg" class="mhStepDlg" aria-labelledby="mhStepTitle">
   <h2 id="mhStepTitle"></h2>
+  <p id="mhStepSay" role="status"></p>
+  <p id="mhStepAsk" class="mhStepAsk" role="alert" hidden></p>
   <progress id="mhStepBar" max="1" value="0" hidden></progress>
   <p id="mhStepCount"></p>
   <p id="mhStepFile" class="mhStepFile"></p>
-  <p class="mhStepSafe">🔒 {{ _("The step runs in the window of mh: this page only shows how far it is.") }}</p>
-  <form method="dialog"><button type="submit">{{ _("Close") }}</button></form>
+  <pre id="mhStepOut" class="mhStepOut" tabindex="0" hidden></pre>
+  <p id="mhStepBack" hidden></p>
+  <p id="mhStepSafe" class="mhStepSafe">🔒 {{ _("The step runs in the window of mh: this page only shows how far it is.") }}</p>
+  <form method="dialog" class="mhStepButtons"><button type="button" id="mhStepStop" hidden>⏹ {{ _("Stop") }}</button><button type="submit">{{ _("Close") }}</button></form>
 </dialog>
 <style nonce="{{ page_nonce }}">
   .mhStepChip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 12px; margin: 0 6px;
@@ -27,10 +32,14 @@
                 max-width: min(28em, 60vw); overflow: hidden; text-overflow: ellipsis; }
   .mhStepChip[hidden] { display: none; }
   .mhStepChip.mhStepFloat { position: fixed; z-index: 60; top: 8px; right: 16px; }
-  .mhStepDlg { width: min(520px, calc(100vw - 32px)); color: var(--text, inherit); background: var(--bg, Canvas);
+  .mhStepDlg { width: min(680px, calc(100vw - 32px)); color: var(--text, inherit); background: var(--bg, Canvas);
                border: 1px solid var(--line, currentColor); border-radius: 12px; }
   .mhStepDlg progress { width: 100%; }
   .mhStepDlg .mhStepFile { overflow-wrap: anywhere; opacity: .8; }
+  .mhStepDlg .mhStepOut { max-height: 40vh; margin: 8px 0; padding: 8px 10px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+                          font-size: .85rem; background: var(--chip, transparent); border: 1px solid var(--line, currentColor); border-radius: 8px; }
+  .mhStepDlg .mhStepAsk { font-weight: 600; color: var(--bad, inherit); }
+  .mhStepDlg .mhStepButtons { display: flex; gap: 8px; justify-content: flex-end; }
   .mhStepDlg .mhStepSafe { font-size: .9rem; opacity: .8; }
 </style>
 {% script "stepChip" %}
@@ -107,6 +116,7 @@
     if (!progress || !progress.total) return null;
     return Math.min(100, Math.floor((progress.done * 100) / progress.total));
   }
+{% include "step_panel.js.j2" %}
   function drawRunning(step) {
     const progress = step.progress || null;
     stage = (progress && progress.title) || stage || STEP_TEXTS.step;
@@ -120,7 +130,11 @@
     chip.title = STEP_TEXTS.follow;
     chip.hidden = false;
     document.title = (percent === null ? "⏳ " : `${percent} %` + " · ") + stage + " — " + baseTitle;
-    document.getElementById("mhStepTitle").textContent = stage;
+    if (step.quiet && panel.id !== null) panelRuns(step);
+    else {
+      document.getElementById("mhStepTitle").textContent = stage;
+      part("Safe").hidden = false;
+    }
     const bar = document.getElementById("mhStepBar");
     bar.hidden = !(progress && progress.total);
     if (!bar.hidden) { bar.max = progress.total; bar.value = progress.done; }
@@ -131,16 +145,26 @@
   function drawIdle() {
     chip.hidden = true;
     document.title = baseTitle;
-    if (dialog.open) dialog.close();
+    if (dialog.open && panel.id === null) dialog.close();
+  }
+  function endOf(step) {
+    const name = step.command || stage || STEP_TEXTS.step;
+    return fill(step.code === 0 ? STEP_TEXTS.done : STEP_TEXTS.failed, { step: name, code: step.code }) + nextOf(step);
   }
   function ended(step) {
     const id = following;
     following = null;
     pace.done = 0; pace.at = 0; pace.rate = 0;
     drawIdle();
-    if (step.state !== "done" || step.id !== id || claimed.has(id)) return;
+    if (step.state !== "done" || step.id !== id) return;
     const ok = step.code === 0;
-    const text = fill(ok ? STEP_TEXTS.done : STEP_TEXTS.failed, { step: stage || STEP_TEXTS.step, code: step.code }) + nextOf(step);
+    const text = endOf(step);
+    if (panel.id === id) {
+      const seenHere = dialog.open;
+      panelEnds(step, text);
+      if (seenHere) { window.mhNotify.end(text); return; }
+    }
+    if (claimed.has(id)) return;
     if (window.mhSay) window.mhSay(text, ok ? "ok" : "error");
     window.mhNotify.end(text);
   }
@@ -162,6 +186,7 @@
       if (following !== step.id) { following = step.id; stage = ""; }
       drawRunning(step);
     } else if (following !== null) ended(step);
+    else if (panel.id !== null && !panel.over && step.id === panel.id) panelEnds(step, endOf(step));  // over before the first look
     else drawIdle();
     for (const watcher of [...watchers]) watcher(step);
   }
@@ -171,7 +196,7 @@
   }
   function delay() {
     if (document.hidden) return HIDDEN_MS;
-    return following !== null || watchers.size ? RUNNING_MS : IDLE_MS;
+    return following !== null || watchers.size || (panel.id !== null && !panel.over) ? RUNNING_MS : IDLE_MS;
   }
   function poll() {
     window.clearTimeout(timer);
@@ -199,6 +224,7 @@
   chip.addEventListener("click", () => {
     const page = following ? pageOf(last) : "";  // back home before the phone's page ended (0710)
     if (page) { window.location.assign(page); return; }
+    if (following && last && last.quiet) { window.mhStepShow(last); return; }
     if (typeof window.mhStepOpen === "function" && following) { window.mhStepOpen(following); return; }
     if (!dialog.open) dialog.showModal();
   });

@@ -118,6 +118,16 @@ class HomeReport(Frozen):
     url: str
 
 
+class HomeAsk(Frozen):
+    """The page's question before a step that writes (0586): it replaces `mh`'s own."""
+
+    title: str  # states the count: sent back with the answer, checked again
+    lines: tuple[str, ...]  # where the files go, how to take it back
+    yes: str  # the button's verb
+    danger: bool = False  # nothing goes to the quarantine
+    trial: str = ""  # a second button: only a sample (`sort`, 0640)
+
+
 class PendingPage(Frozen):
     """A page whose choices wait in `decisions.json` (0522): its count and link."""
 

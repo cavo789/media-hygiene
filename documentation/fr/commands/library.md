@@ -29,7 +29,7 @@ fois les nouvelles photos passées par `tags`.
 **Essayer** :
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/[cache](../reference-glossary.md#cache) `
@@ -52,7 +52,7 @@ docker run --rm -it `
 ## Lancer
 
 ```powershell
-docker run --rm -it -p 127.0.0.1:8088:8088 `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8088:8088 `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v media-hygiene-cache:/cache `
   -v "$HOME\media-hygiene\reports:/reports" `
@@ -667,7 +667,7 @@ recherche*.
 - **Ouverte depuis la page d'accueil** (`mh` seul) : la page s'ouvre aussitôt, dans le même onglet,
   servie par la page d'accueil elle-même : aucun autre conteneur ne démarre, l'index reste ouvert
   pour la session. *⌂ Retour à l'accueil* est un simple lien (le bouton Précédent du navigateur
-  marche aussi). Tapée seule (`mh library`), elle démarre toujours sa propre page.
+  marche aussi). Tapée seule (`mh library`), elle démarre toujours sa propre page, avec le même bouton.
 - Sans `/reports` (ou avec un dossier où l'outil ne peut pas écrire), **🗑 Mettre de côté** dit
   pourquoi et n'enregistre rien ; la recherche elle-même fonctionne.
 - La recherche ne lit que le cache : relancez [`audit`](audit.md) puis [`tags`](tags.md) pour

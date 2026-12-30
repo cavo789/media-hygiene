@@ -16,7 +16,7 @@ on the home page, *Free the room of the quarantine* offers it first, and *Disk s
 **Try it**:
 
 ```powershell
-docker run --rm -it -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/media-hygiene purge
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/media-hygiene purge
 ```
 
 ## At a glance
@@ -33,7 +33,7 @@ docker run --rm -it -v "$HOME\media-hygiene\quarantine:/quarantine" cavo789/medi
 ## Run it
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
   cavo789/media-hygiene purge
 ```
@@ -56,7 +56,7 @@ Rather than erasing, `purge --to` moves the quarantine off the PC: a NAS share, 
 or a cloud's synced folder (OneDrive, Dropbox…), mounted in the container:
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "$HOME\media-hygiene\quarantine:/quarantine" `
   -v "\\NAS\archives_quarantaine:/archive" `
   cavo789/media-hygiene purge --to /archive

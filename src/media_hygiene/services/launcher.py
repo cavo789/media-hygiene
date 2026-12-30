@@ -10,7 +10,6 @@ that serve one. `mh audit`, `mh clean`, `mh review` then replace the long comman
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.config.windows_zones import WINDOWS_ZONE_VARIABLE
@@ -18,8 +17,10 @@ from media_hygiene.constants import ExitCode
 from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.paths.docker_run import Shell, Volume, guess_shell, running_image
 from media_hygiene.paths.mount_kind import MountKind
+from media_hygiene.review.going_home import TYPED_VARIABLE
 from media_hygiene.review.home_fields import RELAY_FIELDS
 from media_hygiene.review.home_views import (
+    DOCKER_EXIT_BASE,
     FIELDS_STEP,
     SIGNAL_EXIT_BASE,
     STEP_EXIT_BASE,
@@ -36,13 +37,17 @@ from media_hygiene.services.launcher_kept import CACHE_VOLUME, kept_run
 from media_hygiene.services.launcher_lan import lan_command
 from media_hygiene.services.launcher_launch import launch_texts
 from media_hygiene.services.launcher_memory import locale_option
-from media_hygiene.services.launcher_menu import BROWSE_WAIT, DESKTOP_WAIT, menu_texts
-from media_hygiene.services.launcher_nas import SMB_OPTIONS, NasShare, nas_texts
+from media_hygiene.services.launcher_menu import DESKTOP_WAIT, menu_texts
+from media_hygiene.services.launcher_nas import SMB_OPTIONS, nas_texts
 from media_hygiene.services.launcher_phone import phone_command
+from media_hygiene.services.launcher_privilege import PrivilegeOptions
+from media_hygiene.services.launcher_pull import pull_command
 from media_hygiene.services.launcher_push import push_command
+from media_hygiene.services.launcher_script import LauncherCommands, LauncherScript
 from media_hygiene.services.launcher_share import backup_mount, share_mount
 from media_hygiene.services.launcher_stale import stale_texts
 from media_hygiene.services.launcher_stamp import launcher_stamp
+from media_hygiene.services.launcher_step import quiet_step
 from media_hygiene.services.launcher_update import update_texts
 from media_hygiene.services.next_command import (
     LAUNCHER_FUNCTION,
@@ -56,56 +61,15 @@ from media_hygiene.services.next_command import (
 )
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from media_hygiene.services.runtime import Runtime
 
+# Kept importable from here: every reader of the launcher imports them so.
+__all__ = ["LauncherCommands", "LauncherScript", "launcher_script", "render_script"]
 _TEMPLATE_PACKAGE: Final = "media_hygiene.cli"
 # The pages that may end on a step `mh` runs: the home page (0243);
 # any other page opened from home gets the relay too: its way back home (0280).
 _RELAYED: Final = ("home",)
 _TEMPLATES: Final = {Shell.POWERSHELL: "mh.ps1.j2", Shell.BASH: "mh.sh.j2"}
-
-
-@dataclass(frozen=True, slots=True)
-class LauncherCommands:  # pylint: disable=too-many-instance-attributes  # one per role
-    """Which commands exist, which change the photos, which serve a page."""
-
-    names: tuple[str, ...]
-    writers: tuple[str, ...]  # photos mounted read-write: no `:ro`
-    pages: tuple[str, ...]  # `-p 127.0.0.1:<port>:<port>`
-    data: tuple[str, ...]  # their output is read or redirected: no terminal, no input
-    port: int
-    long: tuple[str, ...] = ()  # the computer kept awake, the end told (0179, 0185)
-    backups: tuple[str, ...] = ()  # they take `--backup`: given each backup (0205)
-    lan: bool = False  # `mh` alone opens the home page to the home network (0367)
-    browse_wait: int = BROWSE_WAIT  # seconds `mh` waits for a page before giving up
-
-
-@dataclass(frozen=True, slots=True)
-class LauncherScript:  # pylint: disable=too-many-instance-attributes
-    """Everything the script holds, rendered by the template of its shell."""
-
-    shell: Shell
-    data: tuple[Volume, ...]
-    tools: tuple[Volume, ...]
-    created: tuple[str, ...]  # the host folders `mh` creates
-    environment: tuple[str, ...]
-    commands: LauncherCommands
-    data_dir: Path  # where `--photos` folders are mounted (`/data`)
-    drives: tuple[Volume, ...] = ()  # `/quarantine/e`: each drive's own (0183)
-    backups: tuple[Volume, ...] = ()  # compared, never changed: always `:ro` (0205)
-    nas: tuple[NasShare, ...] = ()  # backups on a NAS: a Docker volume each (0245)
-
-    @property
-    def folders(self) -> str:
-        """The folders to create, as the shell takes them in one command.
-
-        Returns:
-            `"a", "b"` for PowerShell, `"a" "b"` for bash; empty without folders.
-        """
-        separator = ", " if self.shell is Shell.POWERSHELL else " "
-        return separator.join(f'"{folder}"' for folder in self.created)
 
 
 def launcher_script(
@@ -180,6 +144,7 @@ def render_script(script: LauncherScript) -> str:
         cloud=cloud_check(script.commands.names),
         phone=phone_command(),
         push=push_command(),
+        pull=pull_command(),
         lan=lan_command(),
         share=share_mount(script.shell),
         keep=backup_mount(script.shell),
@@ -187,12 +152,17 @@ def render_script(script: LauncherScript) -> str:
         relay=LAUNCHER_STEPS_VARIABLE,
         relay_fields=RELAY_FIELDS,
         watch=WATCH,
+        quiet=quiet_step(),
+        privilege=PrivilegeOptions(),
         photos=LAUNCHER_PHOTOS_VARIABLE,
         relayed=tuple(dict.fromkeys((*_RELAYED, *script.commands.pages))),
         step_base=STEP_EXIT_BASE,
         fields_code=STEP_EXIT_BASE + FIELDS_STEP,
         signal_base=SIGNAL_EXIT_BASE,
+        docker_errors=DOCKER_EXIT_BASE,
         page_closed=int(ExitCode.PAGE_CLOSED),
+        go_home=int(ExitCode.GO_HOME),
+        typed_page=TYPED_VARIABLE,
         gone_review=int(ExitCode.GONE_REVIEW),
         nas=nas_texts(),
         smb=SMB_OPTIONS,

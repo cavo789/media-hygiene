@@ -19,7 +19,7 @@ mh config
 
 ```powershell
 mkdir -Force "$HOME\media-hygiene\config"
-docker run --rm -it -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "$HOME\media-hygiene\config:/config" cavo789/media-hygiene config
 ```
 
 </details>
@@ -574,7 +574,7 @@ mh audit
 <summary>Without <code>mh</code>: the full command</summary>
 
 ```powershell
-docker run --rm -it `
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   -v "C:\Photos:/data/c/Photos:ro" `
   -v "D:\Old disk:/data/d/Old disk:ro" `
   -v media-hygiene-cache:/cache `

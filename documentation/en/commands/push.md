@@ -117,6 +117,7 @@ Run by hand (`docker run … media-hygiene push --to …`), the command only sho
 ## Go further
 
 - [Several folders: your NAS](../start/03-several-folders.md#your-nas-back-up-your-photos-to-it)
+- [`pull`](pull.md): after a crash, put back on the PC what `push` copied
 - [`import`](import.md): get back what only the NAS holds
 - [The `mh` launcher](launcher.md)
 

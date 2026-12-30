@@ -1,11 +1,13 @@
-"""`POST /api/apply`: *Apply now*, on a page opened from the home page (0243, 0288).
+"""`POST /api/apply`: *Apply now*, on a page `mh` opened (0243, 0288).
 
 The page hands `mh` the home page's step that applies the decisions (`clean
 --decisions`), the fastest way `mh` takes it (`apply_relay`, 0363): beside the home
 server, which stays up; its words in the one-shot file; or `STEP_EXIT_BASE + n`, `n` its
-number in `mh menu`. `mh` runs it with its usual question: the home page's own path.
-Opened by its command alone, nobody would run the step: no button, and this route
-refuses.
+number in `mh menu`. `mh` runs it with its usual question: the home page's own path. An
+`mh` that runs a step without its window has nobody to ask: the first `POST` is answered
+with the question (`ask`), the page shows it, its second carries the answer (0586).
+A page typed in the console ends the same way, and `mh` goes home after the step (0512).
+Under a `docker run` without `mh`, nobody would run it: no button, this route refuses.
 `browse` routes it itself; the reviews wrap their app in `ApplyingApp`.
 """
 
@@ -18,6 +20,7 @@ from typing import TYPE_CHECKING, Final
 
 from media_hygiene.constants import ExitCode
 from media_hygiene.i18n import _
+from media_hygiene.review.apply_question import asked_first
 from media_hygiene.review.apply_relay import ApplyRelay, relayed
 from media_hygiene.review.ending import Ending, EndingDoor
 from media_hygiene.review.home_views import APPLY_PATH, UNDO_PATH
@@ -31,6 +34,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from media_hygiene.review.ending import Handling
+    from media_hygiene.review.home_parts import HomeAsk
     from media_hygiene.review.http import Request
     from media_hygiene.services.page_undo import PageUndo
 
@@ -52,6 +56,7 @@ class ApplyStep:
 
     number: int
     command: str  # the full command, `mh` included, as the home page shows it
+    ask: HomeAsk | None = None  # the page's question, `mh` then asks nothing (0586)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,12 +93,16 @@ class ApplyDesk:
         """
         return self.offer.step is not None
 
-    async def answer(self) -> Response:
+    async def answer(self, body: bytes) -> Response:
         """End the page with the code of the step, read again from the tool folders.
 
+        Args:
+            body: `{}`, then the answer to the question.
+
         Returns:
-            The step, about to run in the terminal; 409 when the page was not opened
-            from the home page, nothing is set aside, or the menu has no such step.
+            The step, about to run (or its question first, `asked_first`); 409 when the
+            page was not opened from the home page, nothing is set aside, or the menu
+            has no such step.
         """
         if self.offer.step is None:
             message = _("Opened without the home page: type the next step yourself.")
@@ -108,7 +117,9 @@ class ApplyDesk:
                 "No step applies the decisions now: type the next step yourself."
             )
             return json_response(HTTPStatus.CONFLICT, {"error": message})
-        return await relayed(self.relay, step, self.ending)
+        if step.ask is None or self.relay is None or not self.relay.beside:
+            return await relayed(self.relay, step, self.ending)
+        return await asked_first(self.relay, step, body)
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,7 +147,7 @@ class ApplyingApp:
             return Response(HTTPStatus.FORBIDDEN)
         if request.method != _POST:
             return Response(HTTPStatus.METHOD_NOT_ALLOWED)
-        return refused_post(request) or await self.desk.answer()
+        return refused_post(request) or await self.desk.answer(request.body)
 
 
 def applying_door(

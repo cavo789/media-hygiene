@@ -38,6 +38,7 @@ them one at a time; this page gathers them. The commands whose help starts with 
 | get back the photos only my NAS, a USB disk or an SD card has, not the ones I deleted | [`import`](commands/import.md) |
 | win back the space of my old camera videos, the picture kept | [`shrink`](commands/shrink.md) |
 | back up my photos to my NAS, only what it lacks | [`push`](commands/push.md) |
+| put my photos back after a lost disk or folder, from that NAS | [`pull`](commands/pull.md) |
 | keep the index and my settings safe from a Docker reset, and put them back | [`backup`](commands/backup.md), [`restore`](commands/restore.md) |
 | answer my own questions about my photos in Excel | [`inventory`](commands/inventory.md) |
 | type `mh audit` instead of a long `docker run` | [`launcher`](commands/launcher.md) |
@@ -82,6 +83,7 @@ use it and the command to try; then the folders it needs, its options, examples 
 | [`import`](commands/import.md) | Copy into your photos what only a folder holds (your NAS, a USB disk, an SD card), never what you set aside or deleted before; near copies listed apart; each copy proven; the backup only read. | [Commands](commands/import.md) |
 | [`shrink`](commands/shrink.md) | List the heavy videos worth lightening (old cameras, MJPEG), with the space each would free; `--apply` re-encodes them in H.264, each one checked (length, sound, date, place), the original in the quarantine. | [Commands](commands/shrink.md) |
 | [`push`](commands/push.md) | Windows only (`mh push`): copy your photo folders into a folder of their own on the NAS, only what it lacks; a photo moved is renamed there, a deletion by mistake never carried over; undo with `--undo`. | [Commands](commands/push.md) |
+| [`pull`](commands/pull.md) | Windows only (`mh pull`): after a crash, put back in your photo folders the files `push` copied to the NAS, each one checked (SHA-256); never over a file of the PC, the NAS only read; undo with `--undo`. | [Commands](commands/pull.md) |
 | [`backup`](commands/backup.md) | Write the index (what the audits, `tags` and `people` learnt) and the settings into one zip in `media-hygiene\backups`, read back; the 3 most recent kept. Never reads your photos. | [Commands](commands/backup.md) |
 | [`spots`](commands/spots.md) | Keep in the index the landmark, town and regions of each photo with a GPS position, offline, so that `library` finds and shows them; every `audit` does it too. Never reads your photos. | [Commands](commands/spots.md) |
 | [`restore`](commands/restore.md) | Put back a backup of the index (the settings too with `--config`), after checking it whole and backing up the index replaced. Never reads your photos. | [Commands](commands/restore.md) |
@@ -223,6 +225,10 @@ command shows its own `--help`; here is the list of the commands:
 │             words 'tags' gave them.                                          │
 │ person      Who is on this photo: name each face, then confirm that person's │
 │             other photos, in your browser.                                   │
+│ pull        Windows only, as mh pull: after a crash, put back in your photo  │
+│             folders the files mh push copied to the NAS, each one checked;   │
+│             never over a file (journaled, undoable). Run here, it shows the  │
+│             plan.                                                            │
 │ purge       Erase the quarantine of a run for good: with 'clean --delete',   │
 │             the only way the tool removes content.                           │
 │ push        Windows only, as mh push: copy your photo folders into a folder  │
@@ -247,9 +253,9 @@ command shows its own `--help`; here is the list of the commands:
 
 
  A Windows folder (PowerShell):
-   docker run --rm -it -v "C:\Photos:/data/c/Photos:ro" media-hygiene audit
+   docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "C:\Photos:/data/c/Photos:ro" media-hygiene audit
  The current folder (PowerShell, or bash on WSL, Linux, macOS):
-   docker run --rm -it -v "${PWD}:/data/current:ro" media-hygiene audit
+   docker run --rm -it --cap-drop ALL --security-opt no-new-privileges -v "${PWD}:/data/current:ro" media-hygiene audit
 
  Step-by-step guide and every command: https://cavo789.github.io/media-hygiene/
 ```

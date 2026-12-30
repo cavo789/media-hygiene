@@ -69,6 +69,22 @@ class PushCommand:  # pylint: disable=too-many-instance-attributes  # one per va
     orders: type[Order] = Order
 
 
+def copy_failed() -> str:
+    """What `mh push` and `mh pull` say when robocopy left files behind.
+
+    Returns:
+        The sentence, its folder and code to fill.
+    """
+    return say(
+        _(
+            "robocopy could not copy everything from {from} (code {code}): the "
+            "files missing are named below."
+        ),
+        "from",
+        "code",
+    )
+
+
 def push_command() -> PushCommand:
     """Gather the values and the translated messages of `mh push`.
 
@@ -128,14 +144,7 @@ def _texts() -> BackupTexts:
         ask=say(_("Apply it? (y/n)")),
         declined=say(_("Nothing was changed.")),
         copying=say(_("robocopy: {from} into {into}…"), "from", "into"),
-        failed=say(
-            _(
-                "robocopy could not copy everything from {from} (code {code}): the "
-                "files missing are named below."
-            ),
-            "from",
-            "code",
-        ),
+        failed=copy_failed(),
         undo_none=say(_("Nothing to put back.")),
         windows=shell_safe(
             _(
