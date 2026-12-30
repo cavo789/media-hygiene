@@ -6,7 +6,8 @@ maintainer's `mh home` container, 83 runs and 29,696 files in the quarantine,
 2026-11-11). The card only needs a number: here each kept twin is looked up in the
 index the audit keeps (one query per batch), and each file set aside is counted from
 its journal. A twin deleted since the last audit still counts as there until the next
-one; `purge` asks the disk itself before erasing anything (`only_copies`).
+one; `purge` asks the disk itself before erasing anything, and compares the bytes of a
+file set aside with those read on the NAS (`only_copies`).
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from media_hygiene.actions.journal_cache import read_journal_once
 from media_hygiene.actions.kinds import ActionKind
 from media_hygiene.errors import JournalError
 from media_hygiene.index.read_only import connect_read_only
-from media_hygiene.services.nas_cover import read_cover
+from media_hygiene.services.nas_cover_file import read_cover
 from media_hygiene.services.only_copies import set_aside
 
 if TYPE_CHECKING:
@@ -71,8 +72,8 @@ def only_count(
         return None
     covered = {id(e) for e, twin in twins if sizes.get(twin) == e.size}
     alone = [entry for entry in held if id(entry) not in covered]
-    cover = read_cover(journal_dir)
-    nas = sum(cover.holds(entry) for entry in alone)
+    cover = read_cover(index_file.parent)  # beside the index, in `/cache`
+    nas = sum(cover.lists(entry) for entry in alone)
     return OnlyCount(len(alone) - nas, nas)
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import typer
 
+from media_hygiene.cli.cmd_backup_sent import backup_sent_command
 from media_hygiene.cli.cmd_phone_end import phone_end_command
 from media_hygiene.cli.cmd_phone_free import phone_done_command, phone_prove_command
 from media_hygiene.cli.cmd_phone_plan import phone_plan_command
@@ -16,7 +17,7 @@ from media_hygiene.cli.localized import LocalizedCommand, LocalizedGroup
 from media_hygiene.cli.root import root_callback
 from media_hygiene.cli.safety import help_of
 from media_hygiene.cli.usage_errors import localize_error_frame
-from media_hygiene.constants import APP_NAME, DOC_PAGES
+from media_hygiene.constants import APP_NAME, BACKUP_SENT, DOC_PAGES
 from media_hygiene.i18n import _
 from media_hygiene.services.import_end import PHONE_END
 from media_hygiene.services.phone_plan import (
@@ -92,8 +93,8 @@ def build_app() -> typer.Typer:
             rich_help_panel=panel,
             hidden=name in PAGE_ONLY,
         )(function)
-    # Plumbing for `import --phone`, `push`, `pull` only (0219, 0264, 0436): hidden from
-    # `--help`, no page.
+    # Plumbing for `import --phone`, `push`, `pull`, `backup` only (0219, 0264, 0436,
+    # 0700): hidden from `--help`, no page.
     plumbing = (
         (
             PHONE_PLAN,
@@ -138,6 +139,11 @@ def build_app() -> typer.Typer:
             PULL_STEP,
             _("For mh pull: one step of a restore, on stdin and stdout."),
             pull_step_command,
+        ),
+        (
+            BACKUP_SENT,
+            _("For mh backup: note the copy of the archives that Windows read back."),
+            backup_sent_command,
         ),
         ("search", _("The former name of 'library'."), search_command),  # 0486
     )

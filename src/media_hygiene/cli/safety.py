@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
-from media_hygiene.constants import DOC_PAGES
+from media_hygiene.constants import BACKUP_SENT, DOC_PAGES
 from media_hygiene.i18n import _
 from media_hygiene.paths.mounts import is_read_only
 from media_hygiene.services.data_checks import nothing_mounted
@@ -54,7 +54,7 @@ PAGE_CAPTURED: Final = frozenset({"status", "reports", "inventory", "config"})
 # without the keyboard (`-i`), which stays for the `mh` that reads their output.
 DATA_COMMANDS: Final = frozenset(
     {"launcher", "menu", PHONE_PLAN, PHONE_REVIEW, PHONE_PROVE, PHONE_DONE}
-    | {PUSH_STEP, PULL_STEP}
+    | {PUSH_STEP, PULL_STEP, BACKUP_SENT}
 )
 # The commands that may run for hours: the launcher keeps the computer awake during
 # them, and says in the window title, with a sound, when they end (0179, 0185).

@@ -49,6 +49,7 @@ class PullTexts:  # pylint: disable=too-many-instance-attributes  # one per mess
     failed: str  # holds `${from}`, `${code}`
     not_placed: str  # holds `${file}`, `${why}`
     not_known: str  # holds `${place}`
+    left: str  # holds `${temp}`
     windows: str  # the bash `mh`: why Windows only
 
 
@@ -79,7 +80,8 @@ def pull_command() -> PullCommand:
                     "mh pull puts back what your photo folders lack from the folder of "
                     "mh push; --from <that folder> when mh does not know it; --folder "
                     "<a photo folder> for that one only; --undo <run> removes the "
-                    "copies of a run."
+                    "copies of a run; --try copies 20 photos to a temporary folder, "
+                    "compares them, removes them."
                 )
             ),
             no_source=say(
@@ -118,6 +120,10 @@ def pull_command() -> PullCommand:
             not_placed=say(_("{file} could not take its place: {why}"), "file", "why"),
             not_known=say(
                 _("{place} is not one of the photo folders of mh yet. Add it:"), "place"
+            ),
+            left=say(
+                _("The temporary folder {temp} is still there: remove it."),
+                "temp",
             ),
             windows=shell_safe(
                 _(

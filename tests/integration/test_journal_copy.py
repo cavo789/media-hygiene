@@ -42,7 +42,7 @@ def test_clean_writes_it_beside_and_readers_ignore_it(
     assert not list((locations.quarantine_dir / run_id).rglob("*.jsonl"))
     assert not list(locations.quarantine_dir.glob(".*.tmp"))  # atomic, no draft left
     assert quarantine_runs(locations.quarantine_dir) == [run_id]
-    held = only_copies((locations.quarantine_dir,), locations.journal_dir, [run_id])
+    held = only_copies((locations.quarantine_dir,), locations, [run_id])
     assert copy not in held.files
     journal.unlink()  # `undo --from-quarantine` reads the run's folder only
     moves = orphan_plan(make_runtime(locations), run_id).moves

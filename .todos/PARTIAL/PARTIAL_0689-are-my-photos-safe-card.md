@@ -85,3 +85,9 @@ and a backup that was actually tried.
 - **Browser check of the page** (`pageerror`): no Playwright in the devcontainer; the e2e
   → browser check: CI's job (headless Chromium), not the maintainer's (2026-11-12)
   page walk in CI covers it. `docs_screenshots` should run.
+
+## 2026-12-31 — the rest built (0776, 0698, 0700)
+
+The restore drill, the NAS's own listing and the proven copy of `mh backup`'s archive are built,
+with the card's states tested. Left: the drill run once on the maintainer's NAS
+(`.\mh-measure.ps1 -Only 55 -Count 1`), then this file can be closed.

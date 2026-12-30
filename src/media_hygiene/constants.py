@@ -186,3 +186,6 @@ VIDEO_EXTENSIONS: Final = frozenset(
 MEDIA_EXTENSIONS: Final = IMAGE_EXTENSIONS | RAW_EXTENSIONS | VIDEO_EXTENSIONS
 # Sidecars hold the metadata or edits of their photo: it is kept; moved once orphan.
 SIDECAR_EXTENSIONS: Final = frozenset({".aae", ".thm", ".xmp"})
+
+# Hidden, for `mh backup` only: notes the copy of its archives, read back (0700).
+BACKUP_SENT: Final = "backup-sent"

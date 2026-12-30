@@ -9,6 +9,8 @@ interrupted copy never lies at a photo's place:
 - `copy <folder> <waiting folder> <name> <size> <mtime_ns> <path in the target>`;
 - `place <waiting file> <folder> <file>`: proven, renamed, never over a file;
 - `drop <waiting file>`: not what the target holds: erased.
+
+`mh pull --try` (0776) uses `copy` alone, each file into a numbered temporary folder.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
 
     from media_hygiene.services.pull_place import PullFolder
     from media_hygiene.services.pull_run import PreparedPull
+    from media_hygiene.services.push_place import Target
 
 _TAB: Final = "\t"
 _COPY_FIELDS: Final = 7
@@ -42,6 +45,8 @@ class PullStep(StrEnum):
     START = "start"
     PROVE = "prove"
     DONE = "done"
+    TRY = "try"
+    TRIED = "tried"
 
 
 class PullOrder(StrEnum):
@@ -91,16 +96,30 @@ def pull_lines(prepared: PreparedPull) -> Iterator[str]:
         folder = folder_of(prepared.folders, path)
         below = PurePosixPath(path)
         waiting = host_join(folder.host, stage_path(folder, str(below.parent)))
-        stat = prepared.files[path]
-        yield _line(
-            PullOrder.COPY,
-            prepared.target.host_of(str(below.parent)),
-            waiting,
-            below.name,
-            str(stat.size),
-            str(stat.mtime_ns),
-            path,
-        )
+        yield copy_line(prepared.target, waiting, Entry(path, prepared.files[path]))
+
+
+def copy_line(target: Target, waiting: str, entry: Entry) -> str:
+    """Tell Windows to copy a file of the target into a waiting folder.
+
+    Args:
+        target: The target.
+        waiting: The folder, as Windows writes it.
+        entry: The file, relative to the target.
+
+    Returns:
+        The line.
+    """
+    path = PurePosixPath(entry.path)
+    return _line(
+        PullOrder.COPY,
+        target.host_of(str(path.parent)),
+        waiting,
+        path.name,
+        str(entry.stat.size),
+        str(entry.stat.mtime_ns),
+        entry.path,
+    )
 
 
 def placed_line(folder: PullFolder, path: str) -> str:

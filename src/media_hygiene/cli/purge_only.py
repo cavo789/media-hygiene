@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from media_hygiene.cli.status_view import ago
 from media_hygiene.console.formatting import human_number, human_size
 from media_hygiene.i18n import _, ngettext
+from media_hygiene.services.nas_cover_file import read_cover
 from media_hygiene.services.only_copies import SHOWN, only_copies
 
 if TYPE_CHECKING:
@@ -32,11 +34,18 @@ def show_only_copies(
     Returns:
         How many there are (0: nothing shown).
     """
-    found = only_copies(quarantines, runtime.locations.journal_dir, runs)
+    found = only_copies(quarantines, runtime.locations, runs)
     count = len(found.files)
     output = runtime.output
     if found.nas:
         output.info(nas_only(found.nas))
+        cover = read_cover(runtime.locations.cache_dir)
+        if cover.made is not None:  # not looked at now: purge has no access to it
+            output.info(
+                _("  Read in {target} by mh push, {ago}: not looked at now.").format(
+                    ago=ago(cover.made), target=cover.target
+                )
+            )
     if not count:
         return 0
     output.warning(

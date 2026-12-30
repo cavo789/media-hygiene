@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.index.read_only import connect_read_only
+from media_hygiene.plan.push_entries import Stat
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
 _FILES: Final = "SELECT COUNT(*) FROM files"
@@ -17,6 +19,7 @@ _READ: Final = (
     "SELECT COUNT(*), MIN(verified_at),"
     " COALESCE(SUM(damaged_since IS NOT NULL), 0) FROM verified"
 )
+_SOUND: Final = "SELECT path, size, mtime_ns FROM files WHERE broken_reason IS NULL"
 _NEWER: Final = "SELECT COUNT(*) FROM files WHERE mtime_ns > ?"
 
 
@@ -71,3 +74,35 @@ def newer_than(index_file: Path | None, mtime_ns: int) -> int | None:
             return int(connection.execute(_NEWER, (mtime_ns,)).fetchone()[0])
     except sqlite3.Error:
         return None
+
+
+def missing_there(
+    index_file: Path | None, there: Mapping[str, Stat], left_out: Sequence[Path]
+) -> int | None:
+    """Count the files of the index a push did not find in its target (0698).
+
+    A file copied into the photos with an old date counts, which its date alone would
+    not say. A broken file does not: `mh push` never sends it.
+
+    Args:
+        index_file: The index, None when the cache is not mounted.
+        there: The files found, by container path without case.
+        left_out: The backup folders: compared, never pushed.
+
+    Returns:
+        Them; None without an index.
+    """
+    if index_file is None or not index_file.is_file():
+        return None
+    skipped = tuple(f"{folder}/" for folder in left_out)
+    try:
+        with closing(connect_read_only(index_file)) as connection:
+            rows = connection.execute(_SOUND).fetchall()
+    except sqlite3.Error:
+        return None
+    count = 0
+    for path, size, mtime_ns in rows:
+        held = there.get(str(path).casefold())
+        found = held is not None and held.same(Stat(int(size), int(mtime_ns)))
+        count += not found and not str(path).startswith(skipped)
+    return count

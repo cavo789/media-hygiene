@@ -12,6 +12,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
+from media_hygiene.constants import BACKUP_SENT
 from media_hygiene.services.phone_plan import (
     PHONE_DONE,
     PHONE_PLAN,
@@ -30,6 +31,7 @@ NEEDS_NETWORK: Final[Mapping[str, bool]] = MappingProxyType(
         "album": False,
         "audit": False,  # but `--people`, whose models are downloaded once
         "backup": False,
+        BACKUP_SENT: False,
         "classify": True,  # `[classify.ai]`: Ollama; but `--no-describe`
         "clean": False,
         "config": False,

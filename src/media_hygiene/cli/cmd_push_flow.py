@@ -67,11 +67,13 @@ def _plan(runtime: Runtime, call: StepCall) -> None:
     """
     from media_hygiene.cli.push_only import say_only_copies
     from media_hygiene.console.push_target_view import show_plan
+    from media_hygiene.services.push_cover import note_plan
     from media_hygiene.services.push_lines import plan_lines
     from media_hygiene.services.push_run import prepare_push
 
     prepared = prepare_push(runtime, call.target, anyway=call.anyway)
     show_plan(runtime.output, prepared)
+    note_plan(runtime, prepared)
     say_only_copies(runtime)  # the quarantine is not copied (0775)
     write_lines(plan_lines(prepared))
 
@@ -83,12 +85,14 @@ def _start(runtime: Runtime, call: StepCall) -> None:
         runtime: Settings, mount points and output.
         call: The target.
     """
+    from media_hygiene.services.push_cover import drop_cover
     from media_hygiene.services.push_journal import push_run, record_pending
     from media_hygiene.services.push_proof import ProofQuery, plan_of
     from media_hygiene.services.push_sources import push_target
 
     plan = plan_of(runtime, ProofQuery(call.target, read_lines()))
     target = push_target(runtime, call.target)
+    drop_cover(runtime)  # interrupted from here on, nothing is claimed of the NAS
     record_pending(
         push_run(runtime.locations.journal_dir, plan.run_id, target), plan.changes
     )
@@ -115,11 +119,13 @@ def _undo(runtime: Runtime, call: StepCall) -> None:
         runtime: Settings, mount points and output.
         call: The target, the run.
     """
+    from media_hygiene.services.push_cover import drop_cover
     from media_hygiene.services.push_sources import push_target
     from media_hygiene.services.push_undo import plan_undo
 
     target = push_target(runtime, call.target)
     undo = plan_undo(runtime.locations.journal_dir, call.run, target)
+    drop_cover(runtime)  # the copies are about to be renamed back
     output = runtime.output
     if undo.skipped:
         output.warning(

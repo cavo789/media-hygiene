@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from media_hygiene.constants import BACKUP_SENT
 from media_hygiene.i18n import _
 from media_hygiene.services.cache_backup import PREFIX, SUFFIX
 from media_hygiene.services.launcher_phone_say import say
@@ -30,7 +31,7 @@ PARTIAL: Final = ".part"
 
 
 @dataclass(frozen=True, slots=True)
-class KeepTexts:
+class KeepTexts:  # pylint: disable=too-many-instance-attributes  # one per message
     """The lines of the copies, ready to sit inside double quotes."""
 
     usage: str
@@ -39,6 +40,7 @@ class KeepTexts:
     fallback: str
     fetched: str  # holds `${count}`, `${other}`
     sent: str  # holds `${count}`, `${other}`
+    reading: str  # holds `${other}`
     failed: str  # holds `${other}`
 
 
@@ -51,7 +53,7 @@ class ListTexts:
 
 
 @dataclass(frozen=True, slots=True)
-class KeepPlace:
+class KeepPlace:  # pylint: disable=too-many-instance-attributes  # one per name
     """The names the scripts need to find, copy and rotate the archives."""
 
     texts: KeepTexts
@@ -61,6 +63,7 @@ class KeepPlace:
     prefix: str = PREFIX
     suffix: str = SUFFIX
     partial: str = PARTIAL
+    noted: str = BACKUP_SENT
 
 
 def keep_place() -> KeepPlace:
@@ -93,6 +96,7 @@ def keep_place() -> KeepPlace:
                 "other",
             ),
             sent=say(_("Read back: {count} archive(s) in {other}."), "count", "other"),
+            reading=say(_("Reading the newest copy back from {other}…"), "other"),
             failed=say(
                 _(
                     "The copy to {other} failed: the archive stays on this PC only, "

@@ -77,6 +77,23 @@ def backup_steps() -> tuple[Step, ...]:
             optional=True,
             windows=True,
         ),
+        Step(
+            "pull-try",
+            Space.BACKUP,
+            _("Try a restore: 20 photos"),
+            _(
+                "Drawn at random on the NAS, copied to a temporary folder, compared, "
+                "removed. Your photos and the NAS are only read."
+            ),
+            "pull --try",
+            Risk.SAFE,
+            Kind.HOST,
+            icon="check",
+            keywords=_("test drill restore backup nas try"),
+            doc=Doc("commands/pull/"),
+            optional=True,
+            windows=True,
+        ),
     )
 
 
@@ -97,7 +114,7 @@ def backup_area() -> Area:
         "shield",
         (
             Group(_("The guide"), ("push-to", "push"), numbered=True),
-            Group(_("And to go back"), ("pull", "import")),
+            Group(_("And to go back"), ("pull-try", "pull", "import")),
         ),
         Doc("commands/push/"),
         _("mh push"),

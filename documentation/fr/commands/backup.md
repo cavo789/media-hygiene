@@ -60,6 +60,11 @@ puis relistée : `Relu : 3 archive(s) dans …`. Un NAS qui ne répond pas est s
 reste sur le PC ; un dossier donné avec `--to` qui ne s'ouvre pas arrête la commande. Il y a donc
 deux copies : un [`restore`](restore.md) fonctionne NAS éteint, depuis celle du PC.
 
+L'archive la plus récente est ensuite **relue depuis ce dossier**, et son SHA-256 comparé à celui
+de l'archive du PC : c'est seulement s'ils sont égaux que la ligne *La mémoire de l'outil* de
+[*Mes photos sont-elles en sécurité ?*](../reference-safety.md#mes-photos-sont-elles-en-sécurité-)
+devient verte. La sauvegarde suivante la remet à l'orange jusqu'à ce que sa propre copie soit relue.
+
 `backup` fonctionne **pendant qu'une page est ouverte** ou qu'un audit tourne : il ne fait que lire,
 et un réglage enregistré pendant ce temps part entier, ancien ou nouveau. Seul `restore` est alors
 refusé.

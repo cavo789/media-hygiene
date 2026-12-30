@@ -5,7 +5,7 @@
 {% set o = pull.orders %}
 {% set s = pull.steps %}
 
-# `{{ f }} pull [--from <folder>] [--folder <folder>] [--undo <run>]`: the photo folders put back as
+# `{{ f }} pull [--from <folder>] [--folder <folder>] [--undo <run>] [--try]`: the photo folders put back as
 # the last `{{ f }} push` left them, after a crash (0436). The container decides and proves ({{ b.step }}),
 # the backup and the photos read-only; Windows copies with robocopy into {{ b.stage }}, beside the
 # photos, then renames each copy proven to its place. The backup is never written, no file of
@@ -14,10 +14,12 @@ function global:_{{ f }}_pull {
     $words = @($args)
     $to = ''
     $undo = ''
+    $try = $false
     $asked = @()
     for ($i = 0; $i -lt $words.Count; $i++) {
         $word = "$($words[$i])"
-        if ($word -eq '--from' -and $i + 1 -lt $words.Count) { $i++; $to = "$($words[$i])" }
+        if ($word -eq '--try') { $try = $true }
+        elseif ($word -eq '--from' -and $i + 1 -lt $words.Count) { $i++; $to = "$($words[$i])" }
         elseif ($word -eq '--folder' -and $i + 1 -lt $words.Count) { $i++; $asked += '--folder', "$($words[$i])" }
         elseif ($word -eq '--undo' -and $i + 1 -lt $words.Count) { $i++; $undo = "$($words[$i])" }
         else { Write-Host "{{ t.usage }}"; return }
@@ -40,12 +42,41 @@ function global:_{{ f }}_pull {
         $mount = _{{ f }}_push_mount $to -existing
         if (-not $mount) { $global:LASTEXITCODE = 1; return }
         $run = @{ step = '{{ b.step }}'; target = $to; mounts = $mount.mounts; data = @(); marks = @($shared.labels); shared = $shared; backups = @(foreach ($folder in @(_{{ f }}_backups)) { '--backup'; $folder }) }
-        _{{ f }}_pull_run $run $asked
+        if ($try) { _{{ f }}_pull_try $run } else { _{{ f }}_pull_run $run $asked }
     } finally {
         if ($mount -and $mount.volumes) { _{{ f }}_nas_release $mount.volumes }
         if ($mount -and $mount.drive) { Remove-PSDrive -Name $mount.drive -Force -ErrorAction SilentlyContinue }
         if ($shared.mounted) { _{{ f }}_unmount $shared.mounted }
     }
+}
+
+# `{{ f }} pull --try` (0776): photos drawn by the container, copied by robocopy into a folder of
+# %TEMP%, compared by the container (SHA-256), then that folder removed, Ctrl+C included. The
+# photos and the backup are mounted read-only; nothing else is ever written.
+function global:_{{ f }}_pull_try($run) {
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('mh-try-' + [Guid]::NewGuid().ToString('N'))
+    # The name every scan of {{ f }} skips, were a photo folder to hold %TEMP%.
+    $into = Join-Path $temp '{{ b.stage }}'
+    $failed = $true
+    try {
+        $null = [IO.Directory]::CreateDirectory($into)
+        $run.data = @(_{{ f }}_pull_data @($into))
+        $lines = _{{ f }}_push_docker @() $run @('{{ s.TRY.value }}', '--into', $into)
+        if ($null -ne $lines) {
+            $copies = New-Object 'System.Collections.Generic.List[object]'
+            foreach ($line in $lines) {
+                $fields = "$line" -split "`t"
+                if ($fields[0] -eq '{{ o.COPY.value }}') { $copies.Add($fields) }
+            }
+            _{{ f }}_pull_copy $copies 1
+            Write-Host "{{ t.checking }}"
+            $failed = $null -eq (_{{ f }}_push_docker $lines $run @('{{ s.TRIED.value }}', '--into', $into))
+        }
+    } finally {
+        Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $temp) { Write-Host "{{ t.left }}" }
+    }
+    $global:LASTEXITCODE = if ($failed) { 1 } else { 0 }
 }
 
 # One run: the folders, their drives checked, the plan, asked once, journaled, copied by

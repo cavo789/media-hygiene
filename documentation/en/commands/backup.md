@@ -58,6 +58,11 @@ listed again: `Read back: 3 archive(s) in …`. A NAS that does not answer is sa
 stays on the PC; a folder typed with `--to` that cannot be opened stops the command. So there are
 two copies: a [`restore`](restore.md) works with the NAS off, from the PC's.
 
+The newest archive is then **read back from that folder**, and its SHA-256 compared with the one of
+the PC's: only when they are equal does the line *The tool's memory* of
+[*Are my photos safe?*](../reference-safety.md#are-my-photos-safe) turn green. The next backup
+turns it amber again until its own copy is read back.
+
 `backup` runs **while a page is open** or an audit runs: it only reads, and a setting saved
 meanwhile goes in whole, old or new. Only `restore` is refused then.
 

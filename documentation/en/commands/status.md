@@ -66,9 +66,10 @@ Under the title *Where you are*:
 
 then, under *Are my photos safe?*, one line per safety net, 🟢 fine, 🟠 to look at, 🔴 missing,
 ⚪ not known from here ([the card](../reference-safety.md#are-my-photos-safe)): the last
-[`push`](push.md) and what changed since, whether its copy is off this PC, the last
-[`backup`](backup.md), the way back of [`undo`](undo.md), the quarantine, the damaged files and
-how far the re-read went;
+[`push`](push.md) and the files missing from its copy, whether that copy is off this PC, the last
+[`backup`](backup.md) and whether it is off this PC too, the way back of [`undo`](undo.md), the
+quarantine, the damaged files and how far the re-read went, the last restore
+[tried](pull.md#try-a-restore);
 
 then **one** next step, as a full command ready to paste. A quarantine older than 30 days is the
 first thing it suggests to [`purge`](purge.md).

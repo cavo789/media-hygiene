@@ -29,7 +29,7 @@ It says what it would copy and asks before the first file.
 | The backup folder | 🔒 Only read (mounted `:ro`): never written, never deleted. |
 | Needs | Windows PowerShell; the folder `mh push` filled; `/journal`; `/cache`. |
 | Undo | `mh pull --undo <run>` (the same as `mh undo <run>`): removes the copies you have not edited since. |
-| With `mh` | `mh pull`; `--from <the folder of mh push>`; `--folder <a photo folder>`; `--undo <run>`. |
+| With `mh` | `mh pull`; `--from <the folder of mh push>`; `--folder <a photo folder>`; `--undo <run>`; `--try`. |
 
 ## After a crash
 
@@ -62,6 +62,23 @@ mh pull --from \\NAS\backup_photos --folder "D/Photos=E:\Photos"
 The folder `D\Photos` of the backup goes back to `E:\Photos`. A folder `mh` does not know yet is
 said at the end, with its `mh folders add` line.
 
+## Try a restore
+
+A backup never tried is a hope. This checks yours, with nothing at risk:
+
+```powershell
+mh pull --try
+```
+
+It draws 20 photos at random in the backup, copies them with `robocopy` into a new folder of
+Windows' temporary files, compares each one byte for byte (SHA-256) with the backup's file, and
+with the photo of the PC when it has not been edited since, then removes that folder. Your photos and the backup are
+mounted read-only: nothing is put back, nothing is written there.
+
+The result is the line *A restore tried* of [*Are my photos safe?*](../reference-safety.md#are-my-photos-safe),
+which also gives the command: green when every photo came back, red when one did not (named in the
+window). Only a try counts there, not a real `mh pull`. After 180 days, the line turns amber.
+
 ## What a run does
 
 1. **Compares** the backup with the PC (sizes and dates, then the index), and says how many files:
@@ -90,6 +107,7 @@ from there.
 | `--from FOLDER` | The folder `mh push` filled (`\\NAS\backup_photos`, or a drive's folder); by default the one `mh push` kept. |
 | `--folder FOLDER` | Only this photo folder: `C:\Photos`, or `"D/Photos=E:\Photos"` to put it back elsewhere. Repeatable. |
 | `--undo RUN` | Remove the copies of that run (`mh` only). |
+| `--try` | Copy 20 photos to a temporary folder, compare them, remove them (`mh` only): [try a restore](#try-a-restore). |
 
 Run by hand (`docker run … media-hygiene pull --from …`), the command only shows the plan.
 

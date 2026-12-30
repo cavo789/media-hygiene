@@ -111,13 +111,13 @@ line with a fix has its button on the page (the phone shows the card without but
 
 | Line | Green when |
 |---|---|
-| A second copy of the photos | the last [`push`](commands/push.md) finished less than 30 days ago (the files changed since are counted) |
+| A second copy of the photos | the last [`push`](commands/push.md) finished less than 30 days ago. The files of your photo folders missing from the list it kept of that copy are counted: added, edited or moved since |
 | The copy is off this PC | its target is a NAS or another drive than `C:` (unknown until a push copied a file) |
-| The tool's memory | the last [`backup`](commands/backup.md) is less than 30 days old and was written off this PC; the archives of `mh backup` stay in `C:`, so this line stays amber until you copy them |
+| The tool's memory | the last [`backup`](commands/backup.md) is less than 30 days old, and its copy on the NAS (or the folder of `--to`) was [read back](commands/backup.md#a-copy-off-the-pc) after it was written; amber while the last archive is on this PC only |
 | The way back | every run in the quarantine still has its journal, and every quarantine is mounted |
 | Waiting in the quarantine | it is empty, or younger than `[clean] purge_hint_days`; the files that exist nowhere else are counted |
 | Damaged files / Files read again in full | the re-read of [`upkeep`](commands/upkeep.md) found nothing ([above](#a-file-damaged-by-the-disk)) |
-| A restore tried | not offered yet: a restore test from the NAS comes with `mh pull` |
+| A restore tried | the last [`mh pull --try`](commands/pull.md#try-a-restore) brought every photo back from the folder of the last push, less than 180 days ago; red when one did not come back |
 
 ## What if a photo is malicious?
 

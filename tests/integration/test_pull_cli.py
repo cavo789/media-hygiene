@@ -6,6 +6,7 @@ What `mh.ps1` does between two steps is played by the stand-in of `test_pull_run
 from __future__ import annotations
 
 import shutil
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from media_hygiene.cli.app import build_app
@@ -85,3 +86,43 @@ def test_the_command_alone_shows_the_plan_and_names_the_edits(
     assert "IMG_0002.jpg" in output
     assert "1 file set aside on purpose stays in" in output
     assert facts(locations.data_dir) == before
+
+
+def test_a_try_runs_through_the_command_line(
+    cli: CliRunner, locations: Locations, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`mh pull --try`: drawn, copied as Windows does, compared, said."""
+    scene = _scene(locations, monkeypatch)
+    into = ("--into", "C:\\Temp\\mh-try-1\\.mh-pull")
+    before = facts(scene.photos), facts(scene.backup)
+    drawn = _step(cli, "try", *into)
+    assert "drawn at random" in drawn.stderr
+    for line in drawn.stdout.splitlines():
+        _copy, folder, waiting, name, *_rest = line.split("\t")
+        there = scene.runtime.mapper.to_container(waiting)
+        there.mkdir(parents=True)
+        shutil.copy2(scene.runtime.mapper.to_container(folder) / name, there / name)
+    said = _step(cli, "tried", *into, lines=drawn.stdout).stderr
+    assert "photos came back, byte for byte (SHA-256)" in " ".join(said.split())
+    assert (facts(scene.photos), facts(scene.backup)) == before
+
+
+def test_the_copy_of_the_archives_is_noted_through_the_command_line(
+    cli: CliRunner, locations: Locations
+) -> None:
+    """`backup-sent`: what Windows read back on stdin; a wrong digest is refused."""
+    assert run(cli, "audit").exit_code == 0
+    assert run(cli, "backup").exit_code == 0
+    archive = next(locations.backups_dir.glob("mh-backup-*.zip"))
+    size, digest = archive.stat().st_size, sha256(archive.read_bytes()).hexdigest()
+    words = ["backup-sent", "--to", "E:\\Copies"]
+    wrong = cli.invoke(build_app(), words, input=f"{archive.name}\t{size}\t0\n")
+    assert wrong.exit_code == 1
+    assert not (locations.cache_dir / "backup-sent.json").exists()
+    good = cli.invoke(build_app(), words, input=f"{archive.name}\t{size}\t{digest}\n")
+    assert good.exit_code == 0, good.output
+    assert "read back (SHA-256)" in " ".join(good.output.split())
+    line = next(
+        row for row in run(cli, "status").output.splitlines() if "tool's memory" in row
+    )
+    assert "🟢" in line

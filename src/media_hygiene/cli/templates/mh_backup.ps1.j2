@@ -103,6 +103,21 @@ function global:_{{ function }}_keep_after($place) {
     }
     $count = @(Get-ChildItem -LiteralPath $other -Filter '{{ k.prefix }}*{{ k.suffix }}' -File -ErrorAction SilentlyContinue).Count
     Write-Host "{{ t.sent }}"
+    _{{ function }}_keep_note $other
+}
+
+# The copy read back for the home page's card (0700): the archives listed there, the newest one
+# hashed from there; the container compares them with this PC's, and only then writes its note.
+function global:_{{ function }}_keep_note([string]$other) {
+    Write-Host "{{ t.reading }}"
+    $newest = @(Get-ChildItem -LiteralPath "{{ keep.host }}" -Filter '{{ k.prefix }}*{{ k.suffix }}' -File | Sort-Object LastWriteTime, Name)[-1].Name
+    $lines = @(foreach ($file in @(Get-ChildItem -LiteralPath $other -Filter '{{ k.prefix }}*{{ k.suffix }}' -File -ErrorAction SilentlyContinue)) {
+        $hash = ''
+        if ($file.Name -eq $newest) { try { $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash } catch { } }
+        "$($file.Name)`t$($file.Length)`t$hash"
+    })
+    $run = @{ step = '{{ k.noted }}'; target = $other; mounts = @('-v', "{{ keep.host }}:{{ keep.point }}:ro"); data = @(); marks = @(); backups = @() }
+    if ($null -eq (_{{ function }}_push_docker $lines $run @())) { Write-Host "{{ t.failed }}"; $global:LASTEXITCODE = 1 }
 }
 
 # The archives of one folder missing in another, copied under {{ k.partial }}, renamed once

@@ -51,7 +51,7 @@ def only_shown(runtime: Runtime, run_id: str) -> OnlyShown:
         What the page lists.
     """
     quarantines = mounted_quarantines(runtime).folders
-    found = only_copies(quarantines, runtime.locations.journal_dir, (run_id,))
+    found = only_copies(quarantines, runtime.locations, (run_id,))
     files = tuple(runtime.mapper.to_host(file) for file in found.files[:SHOWN])
     return OnlyShown(count=len(found.files), size=human_size(found.size), files=files)
 

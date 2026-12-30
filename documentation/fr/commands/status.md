@@ -71,9 +71,10 @@ Sous le titre *Où vous en êtes* :
 
 puis, sous *Mes photos sont-elles en sécurité ?*, une ligne par filet de sécurité, 🟢 en ordre,
 🟠 à regarder, 🔴 manquant, ⚪ inconnu d'ici ([la carte](../reference-safety.md#mes-photos-sont-elles-en-sécurité-)) :
-le dernier [`push`](push.md) et ce qui a changé depuis, si sa copie est hors de ce PC, la dernière
-[`backup`](backup.md), le retour arrière de [`undo`](undo.md), la quarantaine, les fichiers abîmés
-et où en est la relecture ;
+le dernier [`push`](push.md) et les fichiers absents de sa copie, si cette copie est hors de ce PC,
+la dernière [`backup`](backup.md) et si elle est aussi hors de ce PC, le retour arrière de
+[`undo`](undo.md), la quarantaine, les fichiers abîmés et où en est la relecture, la dernière
+restauration [essayée](pull.md#essayer-une-restauration) ;
 
 puis **une** étape suivante, en commande complète prête à coller. Une quarantaine de plus de
 30 jours est la première chose qu'il propose de vider avec [`purge`](purge.md).

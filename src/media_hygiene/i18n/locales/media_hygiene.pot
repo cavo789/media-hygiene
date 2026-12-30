@@ -25,6 +25,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
+msgid "  Read in {target} by mh push, {ago}: not looked at now."
+msgstr ""
+
+#, python-brace-format
 msgid "  journals (the way back of each run): {count}"
 msgstr ""
 
@@ -2872,6 +2876,11 @@ msgstr ""
 msgid "Drawn at each visit; a click opens the Library on its folder."
 msgstr ""
 
+msgid ""
+"Drawn at random on the NAS, copied to a temporary folder, compared, "
+"removed. Your photos and the NAS are only read."
+msgstr ""
+
 msgid "Drive or mounted folder"
 msgstr ""
 
@@ -3895,6 +3904,9 @@ msgstr ""
 msgid "For good, once the quarantine is checked."
 msgstr ""
 
+msgid "For mh backup: note the copy of the archives that Windows read back."
+msgstr ""
+
 msgid "For mh import --phone: journal the files gone from the phone."
 msgstr ""
 
@@ -4863,6 +4875,10 @@ msgid "Last sent"
 msgstr ""
 
 #, python-brace-format
+msgid "Last try: {ago}. {good} of {tried} photos came back, byte for byte."
+msgstr ""
+
+#, python-brace-format
 msgid "Last {days} days: nothing opened"
 msgstr ""
 
@@ -5711,7 +5727,7 @@ msgstr ""
 msgid "Never sorted: analysed and cleaned as usual, left where it is."
 msgstr ""
 
-msgid "Never tried: a restore test from the NAS comes with mh pull."
+msgid "Never tried: 20 photos copied to a temporary folder, then compared."
 msgstr ""
 
 msgid "Never turn these"
@@ -5910,6 +5926,9 @@ msgid ""
 msgstr ""
 
 msgid "No burst series: nothing to review."
+msgstr ""
+
+msgid "No cache mount: the copy of the backup is not noted."
 msgstr ""
 
 msgid "No camera in these files: a late photo will be asked."
@@ -6394,6 +6413,9 @@ msgid "No sure proposal left to accept."
 msgstr ""
 
 msgid "No tag dropped."
+msgstr ""
+
+msgid "No temporary folder: nothing was tried."
 msgstr ""
 
 msgid ""
@@ -6980,6 +7002,10 @@ msgstr ""
 msgid "Of which unwanted"
 msgstr ""
 
+#, python-brace-format
+msgid "Off this PC too, in {folder}."
+msgstr ""
+
 msgid "Off: a paired phone sees the previews only, never the originals."
 msgstr ""
 
@@ -7332,6 +7358,10 @@ msgstr ""
 msgid ""
 "Only what your photos lack, by content; the folder is only read, never "
 "added to mh."
+msgstr ""
+
+#, python-brace-format
+msgid "Only {good} of {tried} photos came back. These did not:"
 msgstr ""
 
 msgid "Open a folder left in the search page, pick, then Move to an event…:"
@@ -8258,6 +8288,16 @@ msgstr ""
 msgid "Reading again up to {gb} GB, the files read longest ago first…"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Reading back the start and end of {count} file of the backup (a minute at"
+" most)…"
+msgid_plural ""
+"Reading back the start and end of {count} files of the backup (a minute "
+"at most)…"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Reading the albums…"
 msgstr ""
 
@@ -8268,6 +8308,10 @@ msgid "Reading the journals and the quarantine…"
 msgstr ""
 
 msgid "Reading the metadata of files already in the cache"
+msgstr ""
+
+#, python-brace-format
+msgid "Reading the newest copy back from {other}…"
 msgstr ""
 
 msgid "Reading the tool folders…"
@@ -10282,6 +10326,12 @@ msgstr ""
 msgid "The burst shots and files you set aside go to /quarantine: mount it."
 msgstr ""
 
+msgid "The cache cannot be written: nothing was changed on the backup."
+msgstr ""
+
+msgid "The cache cannot be written: the copy of the backup is not noted."
+msgstr ""
+
 msgid ""
 "The cache folder (/cache) keeps the previews of your photos, one per "
 "size, so that reports and review pages never decode a photo twice. At "
@@ -10365,6 +10415,10 @@ msgid "The copies to send are written to /shares, which is not mounted."
 msgstr ""
 
 msgid "The copy from the phone is missing or incomplete: kept on the phone."
+msgstr ""
+
+#, python-brace-format
+msgid "The copy in {folder} is not the backup of this PC."
 msgstr ""
 
 msgid "The copy is off this PC"
@@ -10637,6 +10691,9 @@ msgid ""
 "copies prove the files it imported."
 msgstr ""
 
+msgid "The folder the archives were copied to."
+msgstr ""
+
 msgid ""
 "The folder the files ticked were just copied into from the phone, as "
 "Explorer shows it (mounted read-only)."
@@ -10843,6 +10900,10 @@ msgid "The last import made no burst series."
 msgstr ""
 
 msgid "The last import's steps:"
+msgstr ""
+
+#, python-brace-format
+msgid "The last try was on another folder, {target}."
 msgstr ""
 
 #, python-brace-format
@@ -11308,6 +11369,9 @@ msgstr ""
 msgid "The restored index differs from the backup {name}."
 msgstr ""
 
+msgid "The result could not be kept: the card ignores it."
+msgstr ""
+
 msgid "The review is not running any more: start it again."
 msgstr ""
 
@@ -11546,6 +11610,13 @@ msgstr ""
 
 #, python-brace-format
 msgid "The target {path} is not mounted."
+msgstr ""
+
+#, python-brace-format
+msgid "The temporary folder {temp} is still there: remove it."
+msgstr ""
+
+msgid "The temporary folder, for try and tried."
 msgstr ""
 
 msgid "The terminal takes over: answer its question there. This page closes."
@@ -12379,6 +12450,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Try [blue]'{command_path} {help_option}'[/] for help."
+msgstr ""
+
+msgid "Try a restore: 20 photos"
 msgstr ""
 
 #, python-brace-format
@@ -13789,6 +13863,9 @@ msgid ""
 "extension, write .{value}"
 msgstr ""
 
+msgid "check the disk of the backup, then mh push and mh pull --try."
+msgstr ""
+
 msgid "checks"
 msgstr ""
 
@@ -14162,7 +14239,7 @@ msgstr ""
 msgid "folders list disks"
 msgstr ""
 
-msgid "folders, plan, start, prove or done."
+msgid "folders, plan, start, prove, done, try or tried."
 msgstr ""
 
 msgid "found"
@@ -14635,7 +14712,9 @@ msgstr ""
 msgid ""
 "mh pull puts back what your photo folders lack from the folder of mh "
 "push; --from <that folder> when mh does not know it; --folder <a photo "
-"folder> for that one only; --undo <run> removes the copies of a run."
+"folder> for that one only; --undo <run> removes the copies of a run; "
+"--try copies 20 photos to a temporary folder, compares them, removes "
+"them."
 msgstr ""
 
 msgid "mh push"
@@ -15434,6 +15513,9 @@ msgstr ""
 msgid "taken {taken} (EXIF: what the search finds by)"
 msgstr ""
 
+msgid "test drill restore backup nas try"
+msgstr ""
+
 msgid "the NAS answered"
 msgstr ""
 
@@ -16084,6 +16166,10 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "{archive} is also in {folder}, read back (SHA-256)."
+msgstr ""
+
+#, python-brace-format
 msgid "{at} of {total}"
 msgstr ""
 
@@ -16549,11 +16635,27 @@ msgstr[1] ""
 
 #, python-brace-format
 msgid ""
+"{count} file is left for the next mh push: until then, purge does not "
+"count its copy on the backup."
+msgid_plural ""
+"{count} files are left for the next mh push: until then, purge does not "
+"count their copies on the backup."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid ""
 "{count} file is no longer where the run left it, or its old place is "
 "taken: left as it is."
 msgid_plural ""
 "{count} files are no longer where the run left them, or their old place "
 "is taken: left as they are."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "{count} file is not in that copy yet."
+msgid_plural "{count} files are not in that copy yet."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -17042,6 +17144,16 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{count} photo described; kept in the cache."
 msgid_plural "{count} photos described; kept in the cache."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid ""
+"{count} photo drawn at random in {target}, copied to a temporary folder: "
+"your photos and the backup are only read."
+msgid_plural ""
+"{count} photos drawn at random in {target}, copied to a temporary folder:"
+" your photos and the backup are only read."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -17809,6 +17921,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{found} photos and videos found: the first {shown} by date are shown."
+msgstr ""
+
+#, python-brace-format
+msgid "{good} of {tried} photos came back, byte for byte (SHA-256)."
 msgstr ""
 
 #, python-brace-format
@@ -18912,6 +19028,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{target} holds no photo folder of mh push: nothing to restore."
+msgstr ""
+
+#, python-brace-format
+msgid "{target} holds no photo of mh push: nothing to try."
 msgstr ""
 
 #, python-brace-format

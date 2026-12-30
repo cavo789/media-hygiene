@@ -1,42 +1,52 @@
-"""The push target's listing kept after a proven push: a NAS copy as cover (0781).
+"""What the last proven push found in its target: a NAS copy as cover (0781, 0698).
 
 A photo pushed to the NAS, then set aside (a near duplicate, a burst shot), still has
 its copy there until the next push moves it into `.removed`. The closing run of a push
-(`push_proof`) lists the target anyway: what it found is kept in
-`/journal/nas-cover.json` (the journal is the one mount `push` and `clean` require),
-by container path with size and date — the same proof `mh push` uses, no content read
-over SMB. A file set aside counts as *only on the NAS* when its journal entry has the
-same path, size and date there.
+(`push_cover`) lists the target anyway: what it found is kept beside the index, in
+`/cache/nas-cover.json` (`nas_cover_file`), by container path: size, date, and the
+SHA-256 of the first and last 64 KiB read back from the target. A file set aside counts
+as *only on the NAS* when the same path there has its size and date, and those bytes:
+never by its name alone. An entry whose bytes were not read back yet covers nothing.
 
 What changes it:
 
-- a new proven push replaces it, whatever its target (`--to` elsewhere: the old
-  target's copies no longer count, the safe side);
-- the next push moves the copy of a file set aside into `.removed`: the listing it
-  keeps no longer holds it (`.removed` is never listed, and never counts: it is emptied
-  after `[push] keep_removed_days`);
-- a purge or an undo takes the file out of the quarantine: nothing asks for its cover.
+- a push starting (or `push --undo`) takes it out of use before Windows renames
+  anything: interrupted, nothing is claimed until a push ends;
+- a push proven replaces it, whatever its target (`--to` elsewhere: the old target's
+  copies no longer count, the safe side);
+- a plan that no longer finds in the same target what it lists (the folder moved or
+  emptied on the NAS) takes it out of use too, whatever the user answers;
+- the next push moves the copy of a file set aside into `.removed`, never listed: it is
+  emptied after `[push] keep_removed_days`;
+- `/cache` erased: no listing, nothing is claimed; a purge or an undo takes the file out
+  of the quarantine: nothing asks for its cover.
 
-A copy deleted on the NAS by hand still counts until the next push.
+A copy deleted on the NAS by hand, or the folder moved there, still counts until the
+next `mh push` looks: `purge` says which folder was listed, and when.
 """
 
 from __future__ import annotations
 
-import contextlib
-import json
 from dataclasses import dataclass, field
-from functools import lru_cache
-from typing import TYPE_CHECKING, Final
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from media_hygiene.plan.push_entries import Stat
+from media_hygiene.scan.hashing import partial_digest
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from pathlib import Path
+    from datetime import datetime
 
     from media_hygiene.actions.journal import JournalEntry
 
-COVER_NAME: Final = "nas-cover.json"
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    """A file of the target: its size and date, its ends' digest once read back."""
+
+    stat: Stat
+    ends: str | None = None  # `partial_digest`, read from the target
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,99 +55,38 @@ class NasCover:
 
     run_id: str = ""
     target: str = ""  # as Windows writes it
-    files: Mapping[str, Stat] = field(default_factory=dict)  # casefolded paths
+    made: datetime | None = None  # None: no listing
+    files: Mapping[str, Held] = field(default_factory=dict)  # casefolded paths
 
-    def holds(self, entry: JournalEntry) -> bool:
-        """Tell whether the target held this file set aside, same size and date.
+    def lists(self, entry: JournalEntry) -> bool:
+        """Tell whether the target held a file of this path, size and date, read back.
 
         Args:
-            entry: Its journal entry.
+            entry: The journal entry of a file set aside.
 
         Returns:
-            True when the last push found it there.
+            True when it did: enough for a count, not to erase (`holds`).
         """
         there = self.files.get(entry.path.casefold())
-        return there is not None and there.same(Stat(entry.size, entry.mtime_ns))
+        return (
+            there is not None
+            and there.ends is not None
+            and there.stat.same(Stat(entry.size, entry.mtime_ns))
+        )
 
+    def holds(self, entry: JournalEntry) -> bool:
+        """Tell whether the target held this very file: its bytes compared too.
 
-@dataclass(frozen=True, slots=True)
-class Listing:
-    """What a proven push keeps: its run, its target, the files found there."""
+        Args:
+            entry: Its journal entry; the file is read in the quarantine.
 
-    run_id: str
-    target: str
-    files: Mapping[str, Stat]  # by container path
-
-
-def cover_file(journal_dir: Path) -> Path:
-    """Where the listing is kept.
-
-    Args:
-        journal_dir: Journal mount point.
-
-    Returns:
-        `/journal/nas-cover.json`.
-    """
-    return journal_dir / COVER_NAME
-
-
-def keep_cover(journal_dir: Path, listing: Listing) -> None:
-    """Replace the kept listing, atomically; a write refused is skipped (no cover).
-
-    Args:
-        journal_dir: Journal mount point.
-        listing: What the push found.
-    """
-    file = cover_file(journal_dir)
-    said = {
-        "run_id": listing.run_id,
-        "target": listing.target,
-        "files": {
-            path.casefold(): [stat.size, stat.mtime_ns]
-            for path, stat in sorted(listing.files.items())
-        },
-    }
-    temporary = file.with_name(f".{file.name}.tmp")
-    try:
-        temporary.write_text(json.dumps(said), "utf-8")
-        temporary.replace(file)
-    except OSError:
-        with contextlib.suppress(OSError):
-            file.unlink(missing_ok=True)  # an old listing must not outlive this push
-
-
-def read_cover(journal_dir: Path) -> NasCover:
-    """The listing kept, decoded once per version of the file.
-
-    Args:
-        journal_dir: Journal mount point.
-
-    Returns:
-        It; empty when no push was proven or the file does not load.
-    """
-    file = cover_file(journal_dir)
-    try:
-        stat = file.stat()
-    except OSError:
-        return NasCover()
-    return _decoded(file, (stat.st_ino, stat.st_size, stat.st_mtime_ns))
-
-
-@lru_cache(maxsize=4)
-def _decoded(file: Path, identity: tuple[int, int, int]) -> NasCover:
-    """Decode the listing once per identity.
-
-    Args:
-        file: The listing.
-        identity: Its inode, size and modification time (the cache key).
-
-    Returns:
-        It; empty when it does not load.
-    """
-    del identity  # the key only
-    try:
-        kept = json.loads(file.read_text("utf-8"))
-        files = {str(p): Stat(int(s), int(m)) for p, (s, m) in kept["files"].items()}
-        return NasCover(str(kept["run_id"]), str(kept["target"]), files)
-    except OSError, ValueError, KeyError, TypeError:
-        return NasCover()
+        Returns:
+            True when the last push read the same ends there; False when unsure.
+        """
+        if entry.quarantine is None or not self.lists(entry):
+            return False
+        try:
+            mine = partial_digest(Path(entry.quarantine))
+        except OSError:
+            return False
+        return mine == self.files[entry.path.casefold()].ends

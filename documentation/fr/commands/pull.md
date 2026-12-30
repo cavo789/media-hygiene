@@ -31,7 +31,7 @@ Elle dit ce qu'elle recopierait et demande avant le premier fichier.
 | Le dossier de sauvegarde | 🔒 Seulement lu (monté `:ro`) : jamais écrit, jamais effacé. |
 | Besoin | Windows PowerShell ; le dossier rempli par `mh push` ; `/journal` ; `/cache`. |
 | Annuler | `mh pull --undo <passage>` (la même chose que `mh undo <passage>`) : retire les copies que vous n'avez pas modifiées depuis. |
-| Avec `mh` | `mh pull` ; `--from <le dossier de mh push>` ; `--folder <un dossier de photos>` ; `--undo <passage>`. |
+| Avec `mh` | `mh pull` ; `--from <le dossier de mh push>` ; `--folder <un dossier de photos>` ; `--undo <passage>` ; `--try`. |
 
 ## Après une panne
 
@@ -64,6 +64,25 @@ mh pull --from \\NAS\backup_photos --folder "D/Photos=E:\Photos"
 Le dossier `D\Photos` de la sauvegarde revient dans `E:\Photos`. Un dossier que `mh` ne connaît pas
 encore est dit à la fin, avec sa ligne `mh folders add`.
 
+## Essayer une restauration
+
+Une sauvegarde jamais essayée n'est qu'un espoir. Ceci vérifie la vôtre, sans aucun risque :
+
+```powershell
+mh pull --try
+```
+
+La commande tire 20 photos au hasard dans la sauvegarde, les copie avec `robocopy` dans un nouveau
+dossier des fichiers temporaires de Windows, compare chacune octet par octet (SHA-256) au fichier de
+la sauvegarde, et à la photo du PC si elle n'a pas été modifiée depuis, puis supprime ce dossier. Vos photos et la
+sauvegarde sont montées en lecture seule : rien n'est remis en place, rien n'y est écrit.
+
+Le résultat est la ligne *Une restauration essayée* de
+[*Mes photos sont-elles en sécurité ?*](../reference-safety.md#mes-photos-sont-elles-en-sécurité-),
+qui donne aussi la commande : verte quand chaque photo est revenue, rouge quand l'une ne l'est pas
+(nommée dans la fenêtre). Seul un essai compte ici, pas un vrai `mh pull`. Après 180 jours, la
+ligne devient orange.
+
 ## Ce que fait un passage
 
 1. **Compare** la sauvegarde au PC (tailles et dates, puis l'index), et dit combien de fichiers sont :
@@ -95,6 +114,7 @@ reprend de là.
 | `--from DOSSIER` | Le dossier rempli par `mh push` (`\\NAS\backup_photos`, ou un dossier d'un disque) ; par défaut celui que `mh push` a retenu. |
 | `--folder DOSSIER` | Ce dossier de photos seulement : `C:\Photos`, ou `"D/Photos=E:\Photos"` pour le remettre ailleurs. Répétable. |
 | `--undo PASSAGE` | Retirer les copies de ce passage (`mh` seulement). |
+| `--try` | Copier 20 photos dans un dossier temporaire, les comparer, les supprimer (`mh` seulement) : [essayer une restauration](#essayer-une-restauration). |
 
 Lancée à la main (`docker run … media-hygiene pull --from …`), la commande ne fait que montrer le
 plan.

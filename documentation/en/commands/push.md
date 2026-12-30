@@ -57,9 +57,11 @@ run, removed after.
    nowhere else (near duplicates, burst shots, junk: not exact copies), the plan says how many:
    *12 files set aside in the quarantine exist nowhere else, and the backup does not copy the
    quarantine*. Those it found on the NAS at the last push count too: this push moves their
-   copy into `.removed`. At the end, the run keeps the list of what the NAS holds (path, size,
-   date) in the journal folder: until the next push, a file pushed then set aside counts as
-   *only on the NAS*, not *nowhere else*.
+   copy into `.removed`. Once proven, the run keeps the list of what the NAS holds (path, size,
+   date, and the first and last 64 KB of each file, read from the NAS, up to a minute per push:
+   the next ones go on) in the cache: until the next push, a file pushed then set aside counts as
+   *only on the NAS*, not *nowhere else*, when its bytes are those read there. The list is dropped
+   as soon as a push or its undo starts to change the backup: interrupted, it claims nothing.
 2. **Plans**, and says it: what is already there, what is new, what moved (same size, date and
    first and last 64 KB: renamed on the NAS, nothing sent), what was edited (the NAS's copy set
    aside first), what is gone from the PC.

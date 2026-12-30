@@ -123,13 +123,13 @@ boutons).
 
 | Ligne | Verte quand |
 |---|---|
-| Une deuxième copie des photos | le dernier [`push`](commands/push.md) s'est terminé il y a moins de 30 jours (les fichiers modifiés depuis sont comptés) |
+| Une deuxième copie des photos | le dernier [`push`](commands/push.md) s'est terminé il y a moins de 30 jours. Les fichiers de vos dossiers de photos absents de la liste qu'il a gardée de cette copie sont comptés : ajoutés, modifiés ou déplacés depuis |
 | La copie est hors de ce PC | sa cible est un NAS ou un autre disque que `C:` (inconnu tant qu'un push n'a copié aucun fichier) |
-| La mémoire de l'outil | la dernière [`backup`](commands/backup.md) a moins de 30 jours et a été écrite hors de ce PC ; les archives de `mh backup` restent sur `C:`, la ligne reste donc orange tant que vous ne les copiez pas |
+| La mémoire de l'outil | la dernière [`backup`](commands/backup.md) a moins de 30 jours, et sa copie sur le NAS (ou dans le dossier de `--to`) a été [relue](commands/backup.md#une-copie-hors-du-pc) après son écriture ; orange tant que la dernière archive n'est que sur ce PC |
 | Le retour arrière | chaque exécution de la quarantaine a encore son journal, et chaque quarantaine est montée |
 | En attente dans la quarantaine | elle est vide, ou plus récente que `[clean] purge_hint_days` ; les fichiers qui n'existent nulle part ailleurs sont comptés |
 | Fichiers abîmés / Fichiers relus en entier | la relecture d'[`upkeep`](commands/upkeep.md) n'a rien trouvé ([plus haut](#un-fichier-abîmé-par-le-disque)) |
-| Une restauration essayée | pas encore proposée : un test de restauration depuis le NAS viendra avec `mh pull` |
+| Une restauration essayée | le dernier [`mh pull --try`](commands/pull.md#essayer-une-restauration) a fait revenir toutes les photos du dossier du dernier push, il y a moins de 180 jours ; rouge quand l'une n'est pas revenue |
 
 ## Une photo malveillante, et après
 

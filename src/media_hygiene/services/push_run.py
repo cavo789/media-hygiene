@@ -20,11 +20,7 @@ from media_hygiene.services.backup_reasons import gone_reasons
 from media_hygiene.services.push_broken import BrokenFinder, ContentCheck
 from media_hygiene.services.push_listing import list_tree
 from media_hygiene.services.push_place import REMOVED_FOLDER, Target
-from media_hygiene.services.push_sources import (
-    Source,
-    push_sources,
-    push_target,
-)
+from media_hygiene.services.push_sources import Source, push_sources, push_target
 
 if TYPE_CHECKING:
     from pathlib import Path, PurePosixPath
@@ -59,6 +55,7 @@ class Prepared:  # pylint: disable=too-many-instance-attributes  # one per plan 
     threads: int = 1
     keep_days: int = 0  # `[push] keep_removed_days`
     stop_percent: int = 0  # `[push] stop_above_percent`
+    sides: Sides | None = None  # as listed for this plan
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +113,7 @@ def prepare_push(runtime: Runtime, target_host: str, *, anyway: bool) -> Prepare
         threads=settings.threads,
         keep_days=settings.keep_removed_days,
         stop_percent=settings.stop_above_percent,
+        sides=sides,
     )
 
 

@@ -165,6 +165,9 @@
 #      answer; an audit timed with and without the flags                           (0686)
 #  54. a USB stick plugged in: mh library typed twice, mh eject C: refused, mh eject of the stick,
 #      its photos said not plugged in, the stick back; then your NAS off, then on  (0787 to 0791)
+#  55. your own mh and NAS, typed by you: mh push, mh pull --try, mh backup, mh status; then the
+#      notes they left in your cache are read back: files of the NAS read, photos that came back,
+#      the archives' copy; nothing left in %TEMP%                                  (0698, 0776, 0700)
 #
 # The test folder is a copy of a few photos of C:\Photos, made under -Work and removed at the
 # end (-Keep to keep it); C:\Photos itself is only read. Build the image from the branch to
@@ -215,6 +218,7 @@
 #   .\mh-measure.ps1 -Only 52 -Count 1   (every verb with the least privilege, an audit timed with and without: 0686)
 #   .\mh-measure.ps1 -Only 53 -Count 1   (home network remembered, mh --lan --vpn on a phone over 4G: 0685)
 #   .\mh-measure.ps1 -Only 54 -Count 1   (a USB stick let go, a page typed twice, a NAS off then on: 0787 to 0791)
+#   .\mh-measure.ps1 -Only 55 -Count 1   (your NAS: mh push, mh pull --try, mh backup, then the safety card: 0698, 0776, 0700)
 
 param(
     [string]$Photos = "C:\Photos",
@@ -4432,6 +4436,67 @@ if (Wanted 54) {
         $sleep = Read-Host "54i. Plus tard, page ouverte et NAS en veille : reste-t-il en veille ? (o / n / a : pas verifie)"
         Log "   54h. started without the NAS: $without; taken back by itself: $again; 54i. left asleep: $sleep"
     } else { Log "   54h. skipped: no NAS among the backups, or it cannot be switched off now" }
+    $ErrorActionPreference = $saved
+}
+
+# --- 55: the safety card's lines on the NAS (0698, 0776, 0700) -------------------------------
+# Your own mh, typed by you: mh push writes on the NAS as usual, after its question; mh pull --try
+# only reads it. This step itself reads your cache, mounted read-only; no folder name is logged.
+if (Wanted 55) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    Log ""
+    Log "== 55. what mh push, mh pull --try and mh backup leave for the safety card (0698, 0776, 0700)"
+    $ready = Read-Host "55 : le NAS est-il allume, et mh push a-t-il deja un dossier de sauvegarde ? (o/n)"
+    if ($ready -notmatch '^[oy]') {
+        Log "   55. skipped: no NAS or no push target"
+    } else {
+        $code = @'
+import json
+from pathlib import Path
+def said(name):
+    try:
+        return json.loads((Path('/cache') / name).read_text('utf-8'))
+    except (OSError, ValueError):
+        return None
+cover, tried, sent, made = (said(n) for n in ('nas-cover.json', 'restore-tried.json', 'backup-sent.json', 'backup-made.json'))
+if cover is None:
+    print('push: no listing in use')
+else:
+    files = cover['files']
+    print(f"push: listing of {cover['made']}, {len(files)} files, {sum(1 for f in files.values() if f[2])} read back")
+print('try: none' if tried is None else f"try: {tried['at']}, {tried['good']} of {tried['tried']} came back")
+if sent is None or made is None:
+    print('backup: its copy is not noted')
+else:
+    print(f"backup: {sent['count']} archives there, newest copied: {made['host'].endswith(sent['archive'])}, after the backup: {sent['at'] >= made['made']}")
+'@
+        $encoded = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($code))
+        function Notes55([string]$part) {
+            $lines = & docker run --rm --network none -v "${Cache}:/cache:ro" --entrypoint python $Image -c "import base64; exec(base64.b64decode('$encoded'))" 2>&1
+            foreach ($line in $lines) { Log ("   ${part}: " + "$line".Trim()) }
+        }
+        Notes55 "55a before"
+        Write-Host "55 : ouvrez une NOUVELLE fenetre Windows PowerShell et tapez, l'une apres l'autre :"
+        Write-Host "        mh update"
+        Write-Host "        mh push"
+        Write-Host "    A la fin de mh push, une ligne annonce une relecture du NAS : une minute au plus."
+        $null = Read-Host "55b. mh push termine : Entree"
+        Notes55 "55b after mh push"
+        Write-Host "55 : dans la meme fenetre, tapez : mh pull --try"
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        $came = Read-Host "55c. La derniere ligne dit-elle que toutes les photos sont revenues ? (o/n)"
+        Log ("   55c. every photo came back: $came; {0:N0} s, your typing included" -f $watch.Elapsed.TotalSeconds)
+        Notes55 "55c after mh pull --try"
+        Log "   55c. temporary folders left (0 expected): $(@(Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'mh-try-*' -ErrorAction SilentlyContinue).Count)"
+        Write-Host "55 : dans la meme fenetre, tapez : mh backup"
+        $sent = Read-Host "55d. La fenetre dit-elle que l'archive est AUSSI dans le dossier du NAS, relue ? (o/n)"
+        Log "   55d. the archive said also on the NAS: $sent"
+        Notes55 "55d after mh backup"
+        Write-Host "55 : tapez : mh status, puis ouvrez mh et regardez la carte 'Mes photos sont-elles en securite'."
+        $green = Read-Host "55e. Copie, hors de ce PC, memoire de l'outil et restauration essayee : les quatre lignes sont-elles vertes ? (o, ou les lignes qui ne le sont pas)"
+        Log "   55e. the four lines green: $green"
+    }
     $ErrorActionPreference = $saved
 }
 

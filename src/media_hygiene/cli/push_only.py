@@ -15,7 +15,8 @@ from media_hygiene.console.formatting import human_number
 from media_hygiene.i18n import ngettext
 from media_hygiene.paths.mount_kind import MountKind
 from media_hygiene.services.quarantines import mounted_quarantines
-from media_hygiene.services.safety_cache import SlowAsk, slow_facts
+from media_hygiene.services.safety_cache import slow_facts
+from media_hygiene.services.safety_key import SlowAsk
 from media_hygiene.services.status_parts import quarantine_state
 
 if TYPE_CHECKING:

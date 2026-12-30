@@ -19,14 +19,14 @@ from media_hygiene.review.home_more_api import SAFETY_PATH, HomeMore, more_respo
 from media_hygiene.review.home_paths import HOME_PATHS
 from media_hygiene.review.http import Request
 from media_hygiene.review.lan_paths import READ_PATHS
-from media_hygiene.services import safety_cache
+from media_hygiene.services import safety_cache, safety_key
 from media_hygiene.services.only_copies import only_copies
 from media_hygiene.services.safety_cache import (
     SAFETY_CACHE_NAME,
-    SlowAsk,
     SlowFacts,
     slow_facts,
 )
+from media_hygiene.services.safety_key import SlowAsk
 from media_hygiene.services.status import read_status
 from tests.support.runtime import make_locations, make_runtime
 
@@ -277,9 +277,9 @@ def test_indexed_key_does_not_walk_the_quarantine(
     def walked(folder: Path) -> list[list[object]]:
         raise AssertionError(folder)
 
-    monkeypatch.setattr(f"{safety_cache.__name__}._tree", walked)
-    before = safety_cache.safety_key(_ask(runtime, _RUN))
+    monkeypatch.setattr(f"{safety_key.__name__}._tree", walked)
+    before = safety_key.safety_key(_ask(runtime, _RUN))
     (runtime.locations.quarantine_dir / _RUN / "c" / "d" / "0.jpg").unlink()
-    assert safety_cache.safety_key(_ask(runtime, _RUN)) == before
+    assert safety_key.safety_key(_ask(runtime, _RUN)) == before
     runtime.locations.index_file.write_bytes(b"audited again")
-    assert safety_cache.safety_key(_ask(runtime, _RUN)) != before
+    assert safety_key.safety_key(_ask(runtime, _RUN)) != before

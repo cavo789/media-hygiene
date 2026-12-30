@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -15,7 +16,8 @@ from media_hygiene.cli.status_safety import page_safety, safety_of, show_safety
 from media_hygiene.index.safety_counts import RereadCounts, newer_than, reread_counts
 from media_hygiene.index.verified_rows import CREATE_VERIFIED
 from media_hygiene.plan.push_entries import Stat
-from media_hygiene.services.nas_cover import Listing, keep_cover
+from media_hygiene.services.nas_cover import Held, NasCover
+from media_hygiene.services.nas_cover_file import keep_cover
 from media_hygiene.services.only_copies import set_aside
 from media_hygiene.services.safety_records import last_backup, off_pc
 from media_hygiene.services.status import read_status
@@ -159,8 +161,12 @@ def test_quarantine_says_the_nas_copies_apart(tmp_path: Path) -> None:
         for run in list_run_ids(journal_dir)
         for entry in set_aside(read_journal(journal_file(journal_dir, run)))
     ]
-    files = {entry.path: Stat(entry.size, entry.mtime_ns) for entry in entries}
-    keep_cover(journal_dir, Listing("20261113-090000", "E:\\Backup", files))
+    files = {e.path: Held(Stat(e.size, e.mtime_ns), "read back") for e in entries}
+    now = datetime.now().astimezone()
+    keep_cover(
+        runtime.locations.cache_dir,
+        NasCover("20261113-090000", "E:\\Backup", now, files),
+    )
     line = safety_of(runtime, read_status(runtime))[4]
     assert "exists nowhere else" not in line.sub
     assert "1 file exists only on the NAS" in line.sub

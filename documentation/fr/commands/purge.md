@@ -85,8 +85,10 @@ docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   les 37 fichiers listés ci-dessus*) : non, et rien n'est effacé. La page de la quarantaine les
   liste de même au-dessus de son bouton *Effacer*. Un fichier envoyé sur le NAS
   avant d'être mis de côté est dit à part (*5 fichiers n'existent que sur le NAS*) : le dernier
-  [`push`](push.md) l'y a trouvé, même chemin, même taille, même date ; le push suivant déplace
-  cette copie dans `.removed`, qui ne compte pas comme une copie.
+  [`push`](push.md) l'y a trouvé, même chemin, même taille, même date, mêmes 64 premiers et
+  derniers Ko ; le push suivant déplace cette copie dans `.removed`, qui ne compte pas comme une
+  copie. `purge` n'ouvre pas le NAS : elle dit quel dossier a été lu, et quand. Un dossier déplacé
+  ou vidé depuis n'est pas vu.
 - Une quarantaine vide dit *La quarantaine est vide* et ne fait rien.
 - Un nom d'exécution sans quarantaine est refusé : *L'exécution … n'a pas de quarantaine*.
 - La quarantaine contient ce que `clean` a déplacé (copies en trop, fichiers illisibles, fichiers

@@ -17,14 +17,18 @@ from typing import TYPE_CHECKING, Final
 from media_hygiene.actions.journal import journal_file
 from media_hygiene.index.safety_counts import RereadCounts, newer_than, reread_counts
 from media_hygiene.paths.mount_kind import MountKind
+from media_hygiene.services.nas_cover_file import read_cover
 from media_hygiene.services.quarantines import mounted_quarantines
+from media_hygiene.services.restore_note import RestoreTry, last_try
 from media_hygiene.services.run_book import book_of, read_runs
-from media_hygiene.services.safety_cache import SlowAsk, slow_facts
+from media_hygiene.services.safety_cache import slow_facts
+from media_hygiene.services.safety_key import SlowAsk
 from media_hygiene.services.safety_records import (
     LastBackup,
     LastPush,
     last_backup,
     last_push,
+    proven_push,
 )
 
 if TYPE_CHECKING:
@@ -53,13 +57,16 @@ class SafetyFacts:  # pylint: disable=too-many-instance-attributes
 
     now: datetime
     push: LastPush | None
-    newer: int | None  # files of the index changed since the last push
+    newer: int | None  # files of the index changed since the last push, by their date
     backup: LastBackup | None
     way_back: WayBack
     quarantine: QuarantineState
     only: int | None  # files of the quarantine that exist nowhere else
     reread: RereadCounts | None
     nas: int = 0  # files of the quarantine whose only other copy is on the NAS
+    # files of the index not in the listing of the last push (0698); None: no listing
+    missing: int | None = None
+    tried: RestoreTry | None = None  # the last restore tried (0776)
 
 
 def read_safety(runtime: Runtime, quarantine: QuarantineState) -> SafetyFacts:
@@ -76,6 +83,7 @@ def read_safety(runtime: Runtime, quarantine: QuarantineState) -> SafetyFacts:
     journal = runtime.persistent(MountKind.JOURNAL)
     now = datetime.now().astimezone()
     push = last_push(read_runs(book_of(runtime), now).facts) if journal else None
+    push = proven_push(push, read_cover(runtime.locations.cache_dir))
     index = (
         runtime.locations.index_file if runtime.persistent(MountKind.CACHE) else None
     )
@@ -98,4 +106,6 @@ def read_safety(runtime: Runtime, quarantine: QuarantineState) -> SafetyFacts:
         only=slow.only if slow is not None else None,
         reread=reread_counts(index),
         nas=slow.nas if slow is not None else 0,
+        missing=slow.missing if slow is not None else None,
+        tried=last_try(runtime.locations.cache_dir) if index else None,
     )

@@ -56,7 +56,13 @@ def copy_line(facts: SafetyFacts) -> SafetyLine:
     if not push.complete:
         sub = _("{when} It did not finish: run it again.").format(when=when)
         return SafetyLine(Level.WARN, title, sub, "push")
-    if facts.newer:
+    if facts.missing:
+        when += " " + ngettext(
+            "{count} file is not in that copy yet.",
+            "{count} files are not in that copy yet.",
+            facts.missing,
+        ).format(count=human_number(facts.missing))
+    elif facts.missing is None and facts.newer:
         when += " " + ngettext(
             "{count} file changed since.", "{count} files changed since.", facts.newer
         ).format(count=human_number(facts.newer))
@@ -100,7 +106,8 @@ def memory_line(facts: SafetyFacts) -> SafetyLine:
         return SafetyLine(Level.BAD, title, _("mh backup never ran."), "backup")
     sub = _("Last backup: {ago}.").format(ago=ago(backup.made))
     old = (facts.now - backup.made).days >= BACKUP_FRESH_DAYS
-    if off_pc(backup.host):
+    if backup.away:
+        sub += " " + _("Off this PC too, in {folder}.").format(folder=backup.away)
         return SafetyLine(Level.WARN if old else Level.GOOD, title, sub, "backup")
     sub += " " + _("It stays on this PC: copy it to a USB stick or the NAS.")
     return SafetyLine(Level.WARN, title, sub, "backup")

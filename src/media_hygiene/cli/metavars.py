@@ -36,6 +36,7 @@ def option_words() -> dict[str, str]:
                 "--imported",
                 "--destination",
                 "--staging",
+                "--into",
                 "--photos",
                 "--quarantine",
             ),

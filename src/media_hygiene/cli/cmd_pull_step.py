@@ -5,8 +5,8 @@ Plumbing for `mh` only, hidden from `--help`, as `push-step` is. The steps, in o
 them; `plan` prints the copies; once the user agreed, `start` reads them back on stdin
 and journals each one `pending`; Windows copies them into their waiting folders; `prove`
 hashes them and prints which to place; Windows renames those; `done` journals what is at
-its place. Every message goes to stderr; the target and the photos are mounted
-read-only.
+its place. `try` and `tried` are those of `mh pull --try` (0776): nothing journaled.
+Every message goes to stderr; the target and the photos are mounted read-only.
 """
 
 # pylint: disable=import-outside-toplevel  # lazy: a step loads its code when it runs
@@ -38,6 +38,7 @@ class _Call:
     target: str
     folders: tuple[str, ...]
     run: str
+    into: str
 
 
 def pull_step_command(  # pylint: disable=too-many-arguments
@@ -45,7 +46,8 @@ def pull_step_command(  # pylint: disable=too-many-arguments
     step: Annotated[
         PullStep,
         typer.Argument(
-            help=_("folders, plan, start, prove or done."), show_default=False
+            help=_("folders, plan, start, prove, done, try or tried."),
+            show_default=False,
         ),
     ],
     *,
@@ -63,6 +65,14 @@ def pull_step_command(  # pylint: disable=too-many-arguments
             "--run", help=_("The run, for prove and done."), show_default=False
         ),
     ] = "",
+    into: Annotated[
+        str,
+        typer.Option(
+            "--into",
+            help=_("The temporary folder, for try and tried."),
+            show_default=False,
+        ),
+    ] = "",
     backup: Annotated[list[str] | None, folder_options.kept_backup()] = None,
 ) -> None:
     """Run one step of mh pull in the container.
@@ -73,11 +83,12 @@ def pull_step_command(  # pylint: disable=too-many-arguments
         to: `--to`, the target of `mh push`.
         folder: `--folder` values.
         run: `--run`, the run to prove or close.
+        into: `--into`, where a try copies.
         backup: `--backup` folders, never looked into for moved photos.
     """
     runtime = runtime_of(ctx).with_overrides(folder_options.backup_layer(backup))
     with user_errors(runtime.output):
-        _run(runtime, step, _Call(to, tuple(folder or ()), run))
+        _run(runtime, step, _Call(to, tuple(folder or ()), run, into))
 
 
 def _run(runtime: Runtime, step: PullStep, call: _Call) -> None:
@@ -99,6 +110,12 @@ def _run(runtime: Runtime, step: PullStep, call: _Call) -> None:
         _plan(runtime, call)
         return
     target = push_target(runtime, call.target)
+    if step in {PullStep.TRY, PullStep.TRIED}:
+        from media_hygiene.cli.pull_try import run_try
+        from media_hygiene.services.restore_try import TryJob
+
+        run_try(TryJob(runtime, target, call.into), step)
+        return
     folders = pull_folders(runtime, target, call.folders)
     if step is PullStep.FOLDERS:
         write_lines(folder_lines(folders))

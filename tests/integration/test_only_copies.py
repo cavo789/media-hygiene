@@ -46,7 +46,7 @@ def _only(locations: Locations) -> list[str]:
         Their file names, sorted.
     """
     runs = list_run_ids(locations.journal_dir)
-    found = only_copies((locations.quarantine_dir,), locations.journal_dir, runs)
+    found = only_copies((locations.quarantine_dir,), locations, runs)
     assert found.size == sum(file.stat().st_size for file in found.files)
     return sorted(file.name for file in found.files)
 
@@ -109,7 +109,7 @@ def test_a_run_without_journal_counts_every_file(
     assert run(cli, "clean", "--yes").exit_code == 0
     run_id = list_run_ids(locations.journal_dir)[0]
     journal_file(locations.journal_dir, run_id).unlink()
-    found = only_copies((locations.quarantine_dir,), locations.journal_dir, [run_id])
+    found = only_copies((locations.quarantine_dir,), locations, [run_id])
     held = [p for p in (locations.quarantine_dir / run_id).rglob("*") if p.is_file()]
     assert len(found.files) == len(held)
 
@@ -166,9 +166,7 @@ def _only_files(locations: Locations) -> list[Path]:
         Their paths.
     """
     runs = list_run_ids(locations.journal_dir)
-    return list(
-        only_copies((locations.quarantine_dir,), locations.journal_dir, runs).files
-    )
+    return list(only_copies((locations.quarantine_dir,), locations, runs).files)
 
 
 def test_the_purge_page_lists_them(cli: CliRunner, locations: Locations) -> None:

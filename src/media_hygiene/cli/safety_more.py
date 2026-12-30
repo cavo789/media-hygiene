@@ -12,6 +12,7 @@ from media_hygiene.cli.safety_lines import (
     copy_line,
     memory_line,
 )
+from media_hygiene.cli.safety_try import drill_line
 from media_hygiene.cli.status_view import ago
 from media_hygiene.console.formatting import human_number, human_size
 from media_hygiene.i18n import _, ngettext
@@ -128,19 +129,6 @@ def reread_line(facts: SafetyFacts) -> SafetyLine:
     return SafetyLine(Level.GOOD, title, sub, "upkeep")
 
 
-def drill_line() -> SafetyLine:
-    """The restore drill: not offered yet (it needs `mh pull`, 0436).
-
-    Returns:
-        The line, never tried.
-    """
-    return SafetyLine(
-        Level.UNKNOWN,
-        _("A restore tried"),
-        _("Never tried: a restore test from the NAS comes with mh pull."),
-    )
-
-
 def safety_card(facts: SafetyFacts, purge_days: int) -> tuple[SafetyLine, ...]:
     """Every line of the card, in order.
 
@@ -159,5 +147,5 @@ def safety_card(facts: SafetyFacts, purge_days: int) -> tuple[SafetyLine, ...]:
         quarantine_line(facts, purge_days),
         damaged_line(facts),
         reread_line(facts),
-        drill_line(),
+        drill_line(facts),
     )

@@ -67,7 +67,7 @@ def pull_folders(
             overlaps the target.
     """
     folders = [_asked(runtime, target, text) for text in asked] or [
-        _placed(runtime, prefix, _own_place(prefix))
+        _placed(runtime, prefix, own_place(prefix))
         for prefix in held_folders(target.point)
     ]
     if not folders:
@@ -129,7 +129,7 @@ def _asked(runtime: Runtime, target: Target, text: str) -> PullFolder:
             )
         )
     drive, _colon, rest = place.replace("/", "\\").partition(":")
-    own = f"{drive.upper()}:\\{rest.strip('\\')}" if place else _own_place(prefix)
+    own = f"{drive.upper()}:\\{rest.strip('\\')}" if place else own_place(prefix)
     return _placed(runtime, prefix, own)
 
 
@@ -147,7 +147,7 @@ def _placed(runtime: Runtime, prefix: str, host: str) -> PullFolder:
     return PullFolder(prefix, host, runtime.mapper.to_container(host))
 
 
-def _own_place(prefix: str) -> str:
+def own_place(prefix: str) -> str:
     r"""Where a folder of the target was on the PC.
 
     Args:

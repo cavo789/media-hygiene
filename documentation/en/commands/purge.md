@@ -79,8 +79,9 @@ docker run --rm -it --cap-drop ALL --security-opt no-new-privileges `
   (*That includes the 37 files listed above*): no, and nothing is erased. The quarantine's
   page lists them the same way above its *Erase* button. A file pushed to the NAS
   before it was set aside is said apart (*5 files exist only on the NAS*): the last
-  [`push`](push.md) found it there, same path, size and date; the next push moves that copy
-  into `.removed`, which does not count as a copy.
+  [`push`](push.md) found it there, same path, size and date, same first and last 64 KB; the
+  next push moves that copy into `.removed`, which does not count as a copy. `purge` does not open
+  the NAS: it says which folder was read, and when. A folder moved or emptied since is not seen.
 - An empty quarantine says *The quarantine is empty* and does nothing.
 - A run name without a quarantine is refused: *Run … has no quarantine*.
 - The quarantine holds what `clean` moved (extra copies, unreadable files, orphan sidecars, near
