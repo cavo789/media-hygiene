@@ -178,6 +178,9 @@ $opened = @(_mh_lan_page 'home')
     assert (lan["address"], lan["away"]) == ("10.0.0.9", away)
     assert len(kept) == count
     assert "10.0.0.9:8088:48088" in opened
+    # The PC's name, for `<pc>.local` (0735): never the hotel's router, nor a guess.
+    (named,) = (word for word in opened if "LAUNCHER_LAN_NAME=" in str(word))
+    assert str(named).partition("=")[2]
     said = f"MEDIA_HYGIENE_LAUNCHER_LAN_AWAY={away}"
     assert (said in opened) is bool(away)
     assert not any(_HOTEL.replace("-", "") in str(word) for word in opened)

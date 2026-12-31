@@ -178,6 +178,8 @@ function global:_{{ f }}_lan_page($command) {
     if (-not $lan.address) { return $options }
     if ($lan.vpn) { $options += '-e', "{{ l.vpn }}=1" }
     if ($lan.away) { $options += '-e', "{{ l.away }}=$($lan.away)" }
+    # Windows answers for <this PC's name>.local on the home network (0735); the page checks it.
+    $options += '-e', "{{ l.name }}=$([Net.Dns]::GetHostName())"
     $port = {{ script.commands.port }}
     # The home network reaches another port of the container than the PC's loopback: the page
     # tells a phone from the PC by the socket, never by a Host header a device could forge (0384).

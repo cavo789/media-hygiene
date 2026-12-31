@@ -1,5 +1,7 @@
 """The certificate of the home network's page, signed for the PC's address (0430).
 
+With `<pc>.local` beside it when the authority vouches for that name (0735).
+
 Issued again when the address changes, and before it ends (0854): the phones trust the
 authority, which stays the same, so nothing is installed again. It never outlives the
 authority: a new certificate would then end no later, and none is issued.
@@ -19,6 +21,7 @@ from media_hygiene.review.lan_authority import (
     SERVER_KEY,
     Authority,
 )
+from media_hygiene.review.lan_name import vouched_name
 from media_hygiene.review.lan_openssl import NEW_KEY, openssl
 
 if TYPE_CHECKING:
@@ -56,6 +59,8 @@ def issue_server(authority: Authority, address: str) -> None:
     """
     folder = authority.folder
     certificate, key = authority.signer
+    name = vouched_name(authority)
+    names = f"IP:{address},DNS:{name}" if name else f"IP:{address}"
     openssl(
         folder,
         (
@@ -63,7 +68,7 @@ def issue_server(authority: Authority, address: str) -> None:
             *("-keyout", f"{SERVER_KEY}.new", "-out", f"{SERVER_CERT}.new"),
             *("-days", str(_days(authority)), "-subj", f"/CN={SERVER_NAME}"),
             *("-CA", certificate, "-CAkey", key),
-            *("-addext", f"subjectAltName=IP:{address}"),
+            *("-addext", f"subjectAltName={names}"),
             *("-addext", "extendedKeyUsage=serverAuth"),
             *("-addext", "basicConstraints=critical,CA:FALSE"),
             *("-addext", "keyUsage=critical,digitalSignature"),
@@ -75,11 +80,24 @@ def issue_server(authority: Authority, address: str) -> None:
     (folder / f"{SERVER_KEY}.new").chmod(0o600)
     (folder / f"{SERVER_KEY}.new").replace(folder / SERVER_KEY)
     (folder / f"{SERVER_CERT}.new").replace(folder / SERVER_CERT)
-    (folder / SERVER_FOR).write_text(address, encoding="utf-8")
+    (folder / SERVER_FOR).write_text(subject(authority, address), encoding="utf-8")
 
 
-def named_address(folder: Path) -> str:
-    """The address the server certificate was issued for.
+def subject(authority: Authority, address: str) -> str:
+    """What a server certificate signed now names, to tell when to issue it again.
+
+    Args:
+        authority: What signs it.
+        address: The PC's address on the home network.
+
+    Returns:
+        The address, then the name the authority vouches for, if any (0735).
+    """
+    return f"{address} {vouched_name(authority)}".rstrip()
+
+
+def issued_for(folder: Path) -> str:
+    """The address, and the name, the server certificate was issued for.
 
     Args:
         folder: The authority's folder.

@@ -6,7 +6,7 @@ import asyncio
 import dataclasses
 import json
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from media_hygiene.cli.home_pending import home_pending
 from media_hygiene.i18n import _
@@ -19,9 +19,12 @@ from media_hygiene.review.serving import json_response, refused_post
 from media_hygiene.review.step_files import WATCH
 from media_hygiene.services.keyed_albums import keyed_albums
 from media_hygiene.services.page_undo import PageUndo
+from media_hygiene.services.phone_free import read_ticked
+from media_hygiene.services.phone_opening import PhoneReview
 from media_hygiene.services.phone_review import PhoneServed, phone_page
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
     from media_hygiene.review.http import Request
@@ -40,6 +43,36 @@ def not_told() -> str:
         It, translated.
     """
     return _("The page could not tell mh what to delete: try again.")
+
+
+def leaving() -> str:
+    """The sentence of a page whose files ticked are on their way (0729).
+
+    Returns:
+        It, translated.
+    """
+    return _(
+        "The files ticked are leaving the phone, in the window of mh. The page comes "
+        "back from the home page with what is left."
+    )
+
+
+def asked_review(runtime: Runtime, request: Mapping[str, Any]) -> PhoneReview:
+    """The page `mh` asked for, from what it wrote.
+
+    Args:
+        runtime: Turns the destination into a path of the container.
+        request: The content of `WATCH.phone_asked`.
+
+    Returns:
+        The phone, its files, where they go; `KeyError` without a phone.
+    """
+    files, _skipped = read_ticked(request.get("lines", ()))
+    given = str(request.get("destination") or "")
+    destination = runtime.mapper.to_container(given) if given else None
+    # A round after the first (0729): the phone listed again, the ticks kept.
+    after = str(request.get("run") or "") if request.get("again") else None
+    return PhoneReview(str(request["phone"]), files, destination, after=after)
 
 
 def write_ended(folder: Path, lines: tuple[str, ...]) -> bool:

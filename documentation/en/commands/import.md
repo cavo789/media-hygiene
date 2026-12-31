@@ -232,13 +232,14 @@ Every tick is saved at once in `phone-decisions.json` (in your reports folder), 
 disk and shown. **Nothing leaves the phone before you press *Delete N files from the phone***;
 *Leave everything on the phone* ends it with nothing deleted. Opened from the home page (*Make
 room on the phone*), the page has **⌂ Back to the home page** at the top right, as every page:
-it ends the page in the same way, nothing deleted, and the home page comes back in the same tab;
-after *Delete*, the tab says to switch to the PowerShell window and counts the minutes gone by
-against the estimate (*2 min gone by, of about 4*), then shows the home page by itself once `mh`
-brings it back, even when `mh.ps1` was written by an older image; typed in a console, it says that
-the PowerShell window tells when it is done. Started from the home page while it stays open (no
-second server), the tab opens the page by itself, and goes back to the home page after *Delete*
-or *Leave*: its ⏳ chip follows the deletion in the window of `mh`; back home before *Delete* or *Leave all*, a click on that chip reopens the page. If the page stopped meanwhile (ended in another tab,
+it ends the page in the same way, nothing deleted, and the home page comes back in the same tab.
+After *Delete*, the tab says to switch to the PowerShell window and counts the minutes gone by
+against the estimate (*2 min gone by, of about 4*), then **the page comes back by itself, in the same
+tab, with what is left on the phone**: free one folder, then the next ([round after
+round](#round-after-round)). Started from the home page while it stays open (no second server), the
+tab opens the page by itself, and goes back to the home page after *Leave* or *Done*; the ⏳ chip of
+every page follows the deletion in the window of `mh`, and a click on it reopens the page when it
+waits for you. If the page stopped meanwhile (ended in another tab,
 the window of `mh` closed), a tick says so plainly — *The page is not running any more* — and the red
 button is refused: nothing more is saved there. Then, for each file ticked:
 
@@ -261,6 +262,25 @@ happens (a run of kind `phone` in `mh history`).
   PC: that is what was proven.
 - **Unplugged in the middle?** It stops and says what was deleted; the rest is still on the
   phone. Type `mh import --phone --free` again: it starts over from a fresh listing.
+
+#### Round after round
+
+Once the ticked files have left the phone, `mh` **reads the list of the phone again** (nothing is
+deduced from what was deleted) and the page comes back with what is left:
+
+- **What the last round did**, at the top: *19 files deleted from the phone (51 MB), read from the
+  journal*, then how many ticked files are still on it. The PowerShell window named each one, with its
+  reason.
+- **Your ticks are kept**, by the file's place on the phone. A folder you renamed on the phone
+  meanwhile starts again from the usual ticks (a file set aside before: never ticked for you).
+- **Delete** starts another round; **✔ Done: the rest stays on the phone** ends it, and the
+  PowerShell window says the counts of the whole session.
+- It also ends by itself when nothing is left to offer, and when the phone no longer answers
+  (unplugged, or locked: keep its screen on). A locked phone shows Windows an empty list: `mh` never
+  takes it for a photo deleted.
+
+Only the files shown on the page can leave the phone: a photo taken in between waits for the next
+`mh import --phone`. Listing the phone takes about 30 s per 1,000 files, at each round.
 
 ## Options
 

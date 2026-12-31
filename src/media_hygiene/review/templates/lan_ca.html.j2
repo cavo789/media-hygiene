@@ -30,7 +30,7 @@ ol { margin: 0 0 12px; padding-left: 1.3em; }
   {% elif ends %}
   <p>{{ _("What it means: this phone then trusts every certificate this PC signs, until {date}. Made by an earlier version, it is not limited to your home: it can be renewed on the PC, before you install it.").replace("{date}", ends) }}</p>
   {% endif %}
-  <a class="button" href="{{ download }}" download>{{ _("Download the certificate") }}</a>
+  <a class="button" href="{{ download }}" download>{{ _("Download the certificate (Android)") }}</a>
   <p class="warn">{{ _("Downloading it is not enough: install it as a CA certificate, below. Not as a VPN and app certificate, nor as a Wi-Fi one.") }}</p>
   <h2>{{ _("Android") }}</h2>
   <ol>
@@ -42,8 +42,8 @@ ol { margin: 0 0 12px; padding-left: 1.3em; }
   </ol>
   <h2>{{ _("iPhone, iPad") }}</h2>
   <ol>
-    <li>{{ _("Open this page in Safari, download the certificate, allow the profile.") }}</li>
-    <li>{{ _("Settings > General > VPN and device management: install the profile Media Hygiene.") }}</li>
+    <li>{{ _("Open this page in Safari, tap the button below, then Allow.") }}<a class="button" href="{{ profile }}">{{ _("Download the profile (iPhone, iPad)") }}</a></li>
+    <li>{{ _("Settings > General > VPN and device management: install the profile Media Hygiene (this PC). It is said not signed: it comes from your own PC.") }}</li>
     <li>{{ _("Settings > General > About > Certificate trust settings: turn Media Hygiene on.") }}</li>
   </ol>
   <a class="button" href="{{ secure }}">{{ _("Done: open Media Hygiene") }}</a>

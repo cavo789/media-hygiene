@@ -156,6 +156,14 @@ def lan_certificate_texts() -> dict[str, str]:
             "🔒 The phones' certificate vouches for home and Tailscale "
             "addresses only, never a website. Until {date}."
         ),
+        "lanNamed": _(
+            "The same page by this PC's name, even when its address changes: {url} "
+            "(iPhone, Android 12 or later; the code is asked once under that name)."
+        ),
+        "lanNamable": _(
+            "Renewed, the certificate also lets the phones open this page as {name}, "
+            "even when the PC's address changes."
+        ),
         "lanCaEnding": _(
             "⚠ The phones' certificate ends on {date}: after it, no phone opens this "
             "page. Renew it, then install the new one on each phone."

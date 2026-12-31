@@ -15,8 +15,9 @@ from http import HTTPStatus
 from typing import Final
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops, ImageColor
 
+from media_hygiene.review.app_pictures import BACKGROUND, SCREENS, Screen
 from media_hygiene.review.app_shell import (
     ICON_PATH,
     ICON_SIZES,
@@ -76,6 +77,42 @@ def test_each_icon_is_a_square_png_of_its_size(size: int) -> None:
     body = _served(ICON_PATH.format(size=size)).body
     with Image.open(io.BytesIO(body)) as picture:
         assert (picture.format, picture.size) == ("PNG", (size, size))
+
+
+@pytest.mark.parametrize("screen", SCREENS, ids=lambda screen: screen.path)
+def test_each_iphone_has_a_startup_image_of_its_exact_size(screen: Screen) -> None:
+    """IOS ignores any other size; the meerkat centred on the splash's background."""
+    body = _served(screen.path).body
+    with Image.open(io.BytesIO(body)) as picture:
+        assert (picture.format, picture.size) == ("PNG", screen.pixels)
+        drawn = picture.convert("RGB")
+    ground = ImageColor.getrgb(BACKGROUND)
+    outline = ImageChops.difference(drawn, Image.new("RGB", drawn.size, ground))
+    box = outline.point(lambda value: 255 if value > 8 else 0).getbbox()
+    assert box is not None
+    left, top, right, bottom = box
+    width, height = screen.pixels
+    assert abs(left + right - width) <= width // 10
+    assert abs(top + bottom - height) <= height // 10
+    assert right - left <= 200 * screen.ratio
+    assert len(body) < 150_000
+
+
+def test_a_screen_not_known_draws_nothing() -> None:
+    """Only the sizes listed: nobody makes the PC draw another one."""
+    for path in ("/app-startup-1x1.png", "/app-startup-99999x99999.png"):
+        assert shell_response(path) is None
+
+
+def test_the_phone_page_names_one_startup_image_per_screen() -> None:
+    """Each under its own media query, on the phone's page only."""
+    links = re.findall(
+        r'rel="apple-touch-startup-image" media="([^"]+)" href="([^"]+)"',
+        page_text(home_page(remote=True)),
+    )
+    assert links == [(screen.media, screen.path) for screen in SCREENS]
+    assert len({media for media, _path in links}) == len(SCREENS)
+    assert "startup-image" not in page_text(home_page())
 
 
 def test_the_worker_keeps_the_offline_page_and_its_meerkat_only() -> None:

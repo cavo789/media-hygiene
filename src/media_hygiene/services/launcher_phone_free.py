@@ -7,6 +7,8 @@ moved off the phone with `MoveHere` into a PC folder: no dialog (measured, step 
 `mh-measure.ps1`), where `InvokeVerb('delete')` asks in a window behind the console.
 The phone's folder is listed again; a moved copy equal to the proven content is
 dropped, another one is kept; the files gone are journaled `done` (`phone-done`).
+Round after round (0729): the phone is listed again, never remembered, and the page
+comes back in the same tab with what is left, until Done or an unplugged phone.
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ GONE_SECONDS: Final = 10
 # proven equal.
 MOVED_PREFIX: Final = ".mh-moved-"
 FREE_FLAG: Final = "--free"
+AGAIN_FLAG: Final = "--again"  # of `phone-review`: a round after the first (0729)
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +53,9 @@ class PhoneFreeTexts:  # pylint: disable=too-many-instance-attributes  # one per
     kept_count: str  # holds `${count}`
     still: str  # holds `${count}`
     differs: str  # holds `${count}`, `${folder}`
+    left: str  # holds `${folder}`
+    again: str
+    empty: str
     stopped: str
     aside: str  # holds `${count}`
     next: str
@@ -61,6 +67,7 @@ class PhoneFreeCommand:  # pylint: disable=too-many-instance-attributes  # one p
 
     texts: PhoneFreeTexts
     flag: str = FREE_FLAG
+    again: str = AGAIN_FLAG
     review: str = PHONE_REVIEW
     prove: str = PHONE_PROVE
     done: str = PHONE_DONE
@@ -129,6 +136,17 @@ def phone_free_command() -> PhoneFreeCommand:
                 "count",
                 "folder",
             ),
+            left=say(
+                _("A copy moved off the phone is kept in {folder}: look at it first."),
+                "folder",
+            ),
+            again=say(
+                _(
+                    "The phone is listed again, then the page comes back with what "
+                    "is left..."
+                )
+            ),
+            empty=say(_("Nothing left on the phone that the PC holds.")),
             stopped=say(
                 _(
                     "The phone no longer answers (unplugged, or asleep: keep it "

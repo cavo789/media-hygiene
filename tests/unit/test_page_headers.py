@@ -101,10 +101,10 @@ def test_opened_from_home_the_page_offers_the_way_back(template: str) -> None:
 
 @pytest.mark.usefixtures("from_home")
 def test_the_phone_page_offers_the_way_back_and_says_nothing_is_deleted() -> None:
-    """0332: the same link at the same place; it ends the page as Leave everything."""
+    """0332: the same link at the same place; it ends the page as Done does (0729)."""
     assert page_header("phone_review.html.j2").home
     page = render_page("phone_review.html.j2")
-    assert "nothing is deleted from the phone" in page.split('id="homeLink"')[1]
+    assert "nothing more is deleted from the phone" in page.split('id="homeLink"')[1]
     assert "window.mhAwaitHome = awaitHome;" in page
 
 

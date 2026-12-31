@@ -2,8 +2,9 @@ r"""`phone-prove` and `phone-done`: freeing a phone, proven then journaled (0248
 
 Plumbing for `mh` only, hidden from `--help`, like `phone-plan`. `phone-prove` reads
 the plan's lines of the files ticked (stdin, UTF-8), proves each staged copy, writes
-the proven ones `pending` in a journal run of kind `phone`, and prints the run, then
-one line per file (`proven…` or `kept…`). `phone-done --run <run>` reads the paths
+the proven ones `pending` in a journal run of kind `phone`, and prints the run (when
+it holds something: a run without a proof has no journal to go on with), then one line
+per file (`proven…` or `kept…`). `phone-done --run <run>` reads the paths
 gone from the phone and writes them `done`, one line each on stdout. Every message
 goes to stderr. Nothing on the PC is changed but the journal.
 """
@@ -125,7 +126,8 @@ def phone_prove_command(  # pylint: disable=too-many-arguments,too-many-locals
         journal = phone_run(runtime.locations.journal_dir, run, phone)
         proofs = prove_ticked(runtime, query)
         record_pending(journal, proofs)
-    _print([f"{RUN_LINE}\t{journal.run_id}", *(proof_line(proof) for proof in proofs)])
+    named = [f"{RUN_LINE}\t{journal.run_id}"] if journal.journal.is_file() else []
+    _print([*named, *(proof_line(proof) for proof in proofs)])
 
 
 def phone_done_command(

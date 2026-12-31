@@ -339,7 +339,8 @@ the home network too: the phone already paired reloads its page and gets the sli
 
 The PC's card says *First time on this phone? Install the certificate first:*
 `http://192.168.1.20:8089/`. Open it on the phone (the TV's welcome page: tap **📱 Install on my
-phone**), tap **Download the certificate**, then:
+phone**), then on
+Android tap **Download the certificate (Android)**, on an iPhone **Download the profile**:
 
 - **Android**: in the **phone's Settings app** (the gear on the home screen, not Chrome's
   settings). Do not tap *Open* after the download: Android 11 and later refuse it (*cannot
@@ -354,17 +355,37 @@ phone**), tap **Download the certificate**, then:
   Downloading is not enough, and **CA certificate** matters (not *VPN and app*, not *Wi-Fi*).
   Check: *Trusted credentials › User* shows *Media Hygiene (this PC)*, and Chrome shows `https`
   without a red cross; otherwise *Install* fails (*This app cannot be installed*).
-- **iPhone, iPad** (in Safari): allow the profile, install it in *Settings › General › VPN and
-  device management*, then turn **Media Hygiene** on in *Settings › General › About ›
+- **iPhone, iPad** (in Safari): tap **Download the profile (iPhone, iPad)** and allow it, install
+  *Media Hygiene (this PC)* in *Settings › General › VPN and device management* (the iPhone says
+  *Not signed*: it comes from your own PC, and holds its public certificate only), then turn **Media Hygiene** on in *Settings › General › About ›
   Certificate trust settings*.
 
 The page says, above the button, what installing it means and until when it is valid.
 
 Then tap **Done: open Media Hygiene**, and pair with the code as above. When the PC's address
 changes, or in the last 60 days of the page's certificate, `mh` signs a new one with the same
-authority: nothing to install again. Ask your box for a **DHCP reservation** of the PC to keep the same address, and the
-phone's bookmark. The [slideshow](slideshow.md) stays in plain HTTP: a TV cannot install a
+authority: nothing to install again. To keep the phone's
+bookmark too, ask your box for a **DHCP reservation** of the PC, or open the page
+[by the PC's name](#the-same-address-every-day-the-pcs-name). The [slideshow](slideshow.md) stays in plain HTTP: a TV cannot install a
 certificate.
+
+### The same address every day: the PC's name
+
+Your box may give the PC another address one day, and the phone's bookmark then opens nothing.
+The PC's name stays: Windows 10 and 11 answer for it on the home network, so the page also opens at
+`https://<name of the PC>.local:8088`. The card *On your phone* writes it in full (*The same page by
+this PC's name*).
+
+- **The phones' certificate must know the name.** One made before this version does not: the card
+  says so (*Renewed, the certificate also lets the phones open this page as…*). Nothing changes by
+  itself: [renew it](#the-phones-certificate-what-it-vouches-for-renew-it-revoke-it) when you want,
+  then install the new one on each phone.
+- **Pair again under the name**, once: for a browser it is another page than the one at the
+  address. An app already on the home screen keeps the address: remove it, and add it again.
+- **iPhone, or Android 12 and later.** If the name opens nothing (an older Android, a box that
+  separates its devices, *Private DNS* on the phone), the address still does: the QR code gives it.
+- **At home only**: not [through a VPN](#through-your-own-vpn-mh---lan---vpn), where names of this kind do not pass.
+- The PC renamed in Windows: the address keeps working, the name asks to renew the certificate.
 
 ### The phones' certificate: what it vouches for, renew it, revoke it
 
@@ -372,7 +393,7 @@ Installing a certificate authority on a phone is an act of trust: the phone then
 page signed by it. So the one `mh` makes is limited:
 
 - **home and Tailscale addresses only** (`10.x`, `172.16–31.x`, `192.168.x`, and `100.64–127.x`),
-  never a website's name: whoever stole its key could imitate a page of your home network or of
+  and the name of this PC (`<name>.local`), never a website's name: whoever stole its key could imitate a page of your home network or of
   your Tailscale network, not your bank. `mh` opens its page on a Tailscale address
   [only when you ask](#through-your-own-vpn-mh---lan---vpn);
 - **five years**; the PC's card and the phone's page give the date, and the card warns 60 days
@@ -410,7 +431,8 @@ icon: **Android** (Chrome) offers *Install app* (or ⋮ › *Add to Home screen*
 **iPhone**, Safari says how in one line: *Share*, then *Add to Home Screen*. The icon then
 opens the home page directly, no QR code, no code. When Media Hygiene is not running on the
 PC, the app shows the asleep meerkat, *Media Hygiene is asleep*, instead of the browser's
-error, and opens the page again by itself once `mh` runs. The app keeps that page only:
+error, and opens the page again by itself once `mh` runs. While it opens, an iPhone shows the
+meerkat of the startup screen rather than a blank page. The app keeps that page only:
 never a photo. Nothing is published: no store, no account, no internet.
 
 The phone cannot open the page? The card *On your phone* says why: *No home network found*

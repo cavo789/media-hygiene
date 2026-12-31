@@ -5,39 +5,92 @@
 {% set t = phone.free.texts %}
 
 # `{{ f }} phone {{ c.flag }}` (0248), after the import: the files the PC may hold (the plan's, and
-# those just imported) are ticked on a page ({{ c.review }}); then, {{ c.batch }} at a time, each one is
-# copied again into an empty staging folder, proven by its content in the container ({{ c.prove }},
-# journaled pending), and only then moved off the phone with MoveHere into a PC folder: no
-# dialog (measured), where a delete verb asks in a window behind the console. The phone's
-# folder is listed again; the moved copy, equal to the proven content, is dropped; the files
-# gone are journaled done ({{ c.done }}). The final counts are what was seen gone from the phone.
-function global:_{{ f }}_phone_clear($shell, [string]$name, $items, $plan, $result, [string]$destination) {
+# those just imported) are ticked on a page ({{ c.review }}); the ticked ones leave the phone
+# (_{{ f }}_phone_round); then, round after round (0729), the phone is listed again, the plan made
+# again for what is left, and the page comes back in the same tab. It ends on Done (or the page
+# closed), when nothing is left to offer, or when the phone no longer answers: the counts of
+# the whole session are then said.
+function global:_{{ f }}_phone_clear($shell, $device, $items, $plan, $result, [string]$destination) {
+    $name = "$($device.item.Name)"
+    $total = @{ run = ''; deleted = 0; freed = [int64]0; kept = @{}; still = @{}; differs = 0; folders = @(); aside = 0; stopped = $false }
+    $again = $false
+    $closed = $false
+    while ($true) {
+        $offered = _{{ f }}_phone_offered $items $plan $result $destination
+        $total.aside = @($offered | Where-Object { ("$_" -split "`t")[0] -eq '{{ p.aside }}' }).Count
+        if ($offered.Count -eq 0) {
+            if (-not $again) { Write-Host "{{ t.none }}"; return }
+            Write-Host "{{ t.empty }}"
+            break
+        }
+        $ticked = _{{ f }}_phone_page $offered $destination $name $again $total.run
+        if ($null -eq $ticked) {
+            # Its tab closed, opened from the home page: nothing more deleted, the loop of mh ends (0332).
+            $closed = $LASTEXITCODE -eq {{ page_closed }}
+            if (-not $again) { if ($closed) { Write-Host "{{ t.nothing }}" } else { Write-Host "{{ t.failed }}" }; return }
+            if (-not $closed) { Write-Host "{{ t.failed }}" }
+            break
+        }
+        # Only a file this round's page showed: never another one of the phone.
+        $shown = New-Object 'System.Collections.Generic.HashSet[string]'
+        foreach ($line in $offered) { $null = $shown.Add(("$line" -split "`t")[1]) }
+        $chosen = @(foreach ($line in $ticked) {
+            $fields = "$line" -split "`t"
+            if ($fields.Count -ge 4 -and $shown.Contains($fields[1])) { [pscustomobject]@{ Line = "$line"; File = $items[$fields[1]]; Case = $fields[0] } }
+        })
+        if ($chosen.Count -eq 0) {
+            if (-not $again) { Write-Host "{{ t.nothing }}"; return }
+            break
+        }
+        $again = $true
+        $total.aside -= @($chosen | Where-Object { $_.Case -eq '{{ p.aside }}' }).Count
+        _{{ f }}_phone_round $shell $name $items $chosen $destination $total
+        if ($total.stopped) { break }
+        # What is left is read from the phone, never deduced from what was deleted.
+        Write-Host "{{ t.again }}"
+        $list = _{{ f }}_phone_list $shell $device.item $device.dcim $device.only
+        if ($null -eq $list) { $total.stopped = $true; break }
+        $items = $list.Items
+        $plan = @()
+        if ($list.Lines.Count -gt 0) {
+            $plan = _{{ f }}_phone_docker $list.Lines $destination @() @('{{ p.plan }}', '--destination', $destination)
+            if ($null -eq $plan) { Write-Host "{{ t.failed }}"; break }
+        }
+    }
+    _{{ f }}_phone_freed $total
+    if ($closed) { Write-Host "{{ t.next }}"; $global:LASTEXITCODE = {{ page_closed }}; return }
+    if ($result -and $result.Files.Count -gt 0) { _{{ f }}_phone_audit } else { Write-Host "{{ t.next }}" }
+}
+
+# The plan's lines offered on the page: what the PC may hold among the files listed now, those
+# just imported included (each proven against its own copy, named relative to the destination).
+function global:_{{ f }}_phone_offered($items, $plan, $result, [string]$destination) {
     $offered = New-Object 'System.Collections.Generic.List[string]'
-    $aside = 0
+    $known = New-Object 'System.Collections.Generic.HashSet[string]'
     foreach ($line in $plan) {
         $fields = "$line" -split "`t"
-        if ($fields.Count -lt 4 -or $fields[0] -eq '{{ p.new }}' -or -not $items.ContainsKey($fields[1])) { continue }
+        if ($fields.Count -lt 4 -or $fields[0] -notin '{{ p.library }}', '{{ p.here }}', '{{ p.aside }}' -or -not $items.ContainsKey($fields[1])) { continue }
         $offered.Add("$line")
-        if ($fields[0] -eq '{{ p.aside }}') { $aside++ }
+        $null = $known.Add($fields[1])
     }
     if ($result) {
         foreach ($copy in $result.Files) {
-            # Imported now: proven against its own copy, named relative to the destination.
+            $path = $copy.Phone.Path
+            if ($known.Contains($path) -or -not $items.ContainsKey($path) -or $items[$path].Size -ne $copy.Phone.Size) { continue }
             $relative = $copy.Path.Substring($destination.Length).TrimStart('\') -replace '\\', '/'
-            $offered.Add("{{ p.here }}`t$($copy.Phone.Path)`t$($copy.Phone.Size)`t$($copy.Phone.Date)`t$relative")
+            $offered.Add("{{ p.here }}`t$path`t$($copy.Phone.Size)`t$($copy.Phone.Date)`t$relative")
         }
     }
-    if ($offered.Count -eq 0) { Write-Host "{{ t.none }}"; return }
-    $ticked = _{{ f }}_phone_page $offered $destination $name
-    # Its tab closed, opened from the home page: nothing deleted, the loop of mh ends (0332).
-    if ($null -eq $ticked -and $LASTEXITCODE -eq {{ page_closed }}) { Write-Host "{{ t.nothing }}"; return }
-    if ($null -eq $ticked) { Write-Host "{{ t.failed }}"; return }
-    $chosen = @(foreach ($line in $ticked) {
-        $fields = "$line" -split "`t"
-        if ($fields.Count -ge 4 -and $items.ContainsKey($fields[1])) { [pscustomobject]@{ Line = "$line"; File = $items[$fields[1]]; Case = $fields[0] } }
-    })
-    if ($chosen.Count -eq 0) { Write-Host "{{ t.nothing }}"; return }
-    $aside -= @($chosen | Where-Object { $_.Case -eq '{{ p.aside }}' }).Count
+    return ,$offered
+}
+
+# One round: {{ c.batch }} at a time, each file ticked is copied again into an empty staging folder,
+# proven by its content in the container ({{ c.prove }}, journaled pending), and only then moved
+# off the phone with MoveHere into a PC folder: no dialog (measured), where a delete verb asks in
+# a window behind the console. The phone's folder is listed again; the moved copy, equal to the
+# proven content, is dropped; the files gone are journaled done ({{ c.done }}). $total counts what
+# was seen gone from the phone.
+function global:_{{ f }}_phone_round($shell, [string]$name, $items, $chosen, [string]$destination, $total) {
     $bytes = [int64]0
     foreach ($one in $chosen) { $bytes += $one.File.Size }
     # Each file read twice from the phone (the proof's copy, then the move): said before starting.
@@ -48,12 +101,6 @@ function global:_{{ f }}_phone_clear($shell, [string]$name, $items, $plan, $resu
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $staging = Join-Path $destination ('{{ p.staging }}' + $stamp)
     $moved = Join-Path $destination ('{{ c.moved }}' + $stamp)
-    $run = ''
-    $deleted = 0
-    $freed = [int64]0
-    $kept = 0
-    $still = 0
-    $differs = 0
     $stopped = $false
     try {
         for ($start = 0; $start -lt $chosen.Count -and -not $stopped; $start += {{ c.batch }}) {
@@ -69,64 +116,72 @@ function global:_{{ f }}_phone_clear($shell, [string]$name, $items, $plan, $resu
             if ($stopped -or $staged.Count -eq 0) { break }
             # 2. Proven by its content in the container, journaled pending before anything moves.
             $words = @('{{ c.prove }}', '--phone', $name, '--staging', $staging, '--destination', $destination)
-            if ($run) { $words += @('--run', $run) }
+            if ($total.run) { $words += @('--run', $total.run) }
             $proofs = _{{ f }}_phone_docker $staged $destination @() $words
             if ($null -eq $proofs) { Write-Host "{{ t.failed }}"; $stopped = $true; break }
             $gone = New-Object 'System.Collections.Generic.List[string]'
             foreach ($proof in $proofs) {
                 $fields = "$proof" -split "`t"
-                if ($fields[0] -eq 'run' -and $fields.Count -ge 2) { $run = $fields[1]; continue }
+                if ($fields[0] -eq 'run' -and $fields.Count -ge 2) { $total.run = $fields[1]; continue }
                 if ($fields.Count -lt 4 -or -not $items.ContainsKey($fields[1])) { continue }
                 $file = $items[$fields[1]]
                 if ($fields[0] -ne '{{ c.proven }}' -or $fields.Count -lt 5) {
-                    $kept++
                     $path = $file.Path
+                    $total.kept[$path] = $true
                     $reason = $fields[3]
                     Write-Host "    {{ t.kept }}"
                     continue
                 }
                 # 3. Only now, the proof passed: moved off the phone.
                 switch (_{{ f }}_phone_move $shell $name $file $moved $fields[4]) {
-                    'gone' { $gone.Add($file.Path); $deleted++; $freed += $file.Size }
-                    'differs' { $differs++ }
-                    'still' { $still++ }
+                    'gone' { $gone.Add($file.Path); $total.deleted++; $total.freed += $file.Size; $total.kept.Remove($file.Path); $total.still.Remove($file.Path) }
+                    'differs' { $total.differs++ }
+                    'still' { $total.still[$file.Path] = $true }
                     default { $stopped = $true }
                 }
                 if ($stopped) { break }
             }
             # 4. The files seen gone from the phone, journaled done.
-            if ($gone.Count -gt 0 -and $null -eq (_{{ f }}_phone_docker $gone $destination @() @('{{ c.done }}', '--run', $run))) { Write-Host "{{ t.failed }}"; $stopped = $true }
+            if ($gone.Count -gt 0 -and $null -eq (_{{ f }}_phone_docker $gone $destination @() @('{{ c.done }}', '--run', $total.run))) { Write-Host "{{ t.failed }}"; $stopped = $true }
             Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
         }
+        $total.stopped = $stopped
     } finally {
         Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
         # The moved folder goes only when no file is left in it: a copy there may be the only one.
         if ((Test-Path -LiteralPath $moved) -and -not (Get-ChildItem -LiteralPath $moved -Recurse -File -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $moved -Recurse -Force -ErrorAction SilentlyContinue }
+        if (Test-Path -LiteralPath $moved) { $total.folders += $moved }
     }
-    $count = '{0:N0}' -f $deleted
-    $size = '{0:N2}' -f ($freed / 1GB)
+}
+
+# The counts of the whole session: what was seen gone from the phone, and what stayed and why.
+function global:_{{ f }}_phone_freed($total) {
+    $count = '{0:N0}' -f $total.deleted
+    $size = '{0:N2}' -f ($total.freed / 1GB)
     Write-Host "{{ t.freed }}"
-    $count = '{0:N0}' -f $kept
-    if ($kept -gt 0) { Write-Host "{{ t.kept_count }}" }
-    $count = '{0:N0}' -f $still
-    if ($still -gt 0) { Write-Host "{{ t.still }}" }
-    $count = '{0:N0}' -f $differs
-    $folder = $moved
-    if ($differs -gt 0) { Write-Host "{{ t.differs }}" }
-    $count = '{0:N0}' -f $aside
-    if ($aside -gt 0) { Write-Host "{{ t.aside }}" }
-    if ($stopped) { Write-Host "{{ t.stopped }}" }
-    if ($result -and $result.Files.Count -gt 0) { _{{ f }}_phone_audit } else { Write-Host "{{ t.next }}" }
+    $count = '{0:N0}' -f $total.kept.Count
+    if ($total.kept.Count -gt 0) { Write-Host "{{ t.kept_count }}" }
+    $count = '{0:N0}' -f $total.still.Count
+    if ($total.still.Count -gt 0) { Write-Host "{{ t.still }}" }
+    $count = '{0:N0}' -f $total.differs
+    $folder = $total.folders -join ', '
+    if ($total.differs -gt 0) { Write-Host "{{ t.differs }}" }
+    elseif ($folder) { Write-Host "{{ t.left }}" }
+    $count = '{0:N0}' -f $total.aside
+    if ($total.aside -gt 0) { Write-Host "{{ t.aside }}" }
+    if ($total.stopped) { Write-Host "{{ t.stopped }}" }
 }
 
 # The page where the files to delete are ticked ({{ c.review }}): the port published on the loopback
 # only, the browser opened as soon as it answers. The files ticked come back as the container
 # read them from phone-decisions.json; an empty list when none; $null when it failed.
 # From the home page (0332): its way back offered, and no second tab, the home page's tab
-# follows the page as for any step (0280).
-function global:_{{ f }}_phone_page($lines, [string]$destination, [string]$name) {
+# follows the page as for any step (0280). With $again, a round after the first (0729): no second tab
+# either, the one open follows its address; the page keeps the ticks and says, from the journal
+# of $run, what the last round did.
+function global:_{{ f }}_phone_page($lines, [string]$destination, [string]$name, [bool]$again, [string]$run) {
     if ($global:MediaHygieneKept) {
-        $out = _{{ f }}_phone_kept $lines $destination $name $global:MediaHygieneKept
+        $out = _{{ f }}_phone_kept $lines $destination $name $again $run
         if ($null -eq $out) { return $null }
         return ,@($out)
     }
@@ -134,9 +189,12 @@ function global:_{{ f }}_phone_page($lines, [string]$destination, [string]$name)
     $page = @('-p', '127.0.0.1:{{ script.commands.port }}:{{ script.commands.port }}', '--label', "{{ guards.label }}=powershell-$PID")
     if ($global:MediaHygieneRelay) { $page += '-e', '{{ relay }}=1' }
     $browser = $null
-    if (-not $global:MediaHygieneTab) { $browser = _{{ f }}_browse 'http://127.0.0.1:{{ script.commands.port }}/' }
+    if (-not $global:MediaHygieneTab -and -not $again) { $browser = _{{ f }}_browse 'http://127.0.0.1:{{ script.commands.port }}/' }
+    $words = @('{{ c.review }}', '--phone', $name, '--destination', $destination, '--port', '{{ script.commands.port }}')
+    if ($again) { $words += '{{ c.again }}' }
+    if ($again -and $run) { $words += '--run', $run }
     try {
-        $out = _{{ f }}_phone_docker $lines $destination $page @('{{ c.review }}', '--phone', $name, '--destination', $destination, '--port', '{{ script.commands.port }}')
+        $out = _{{ f }}_phone_docker $lines $destination $page $words
         return ,$out
     } finally {
         _{{ f }}_browse_stop $browser
@@ -147,11 +205,12 @@ function global:_{{ f }}_phone_page($lines, [string]$destination, [string]$name)
 # second server. The files to tick go in {{ c.asked }}, the home page's tab follows the step there;
 # the page writes {{ c.ended }} when it ends (the lines ticked, read back from the decisions file
 # by the server; none: nothing leaves). $null when the home server ended first: nothing deleted.
-function global:_{{ f }}_phone_kept($lines, [string]$destination, [string]$name, $kept) {
+function global:_{{ f }}_phone_kept($lines, [string]$destination, [string]$name, [bool]$again, [string]$run) {
+    $kept = $global:MediaHygieneKept
     $asked = Join-Path $kept.folder '{{ c.asked }}'
     $ended = Join-Path $kept.folder '{{ c.ended }}'
     Remove-Item -LiteralPath $ended -Force -ErrorAction SilentlyContinue
-    $request = [pscustomobject]@{ phone = $name; destination = $destination; lines = @($lines) } | ConvertTo-Json -Compress
+    $request = [pscustomobject]@{ phone = $name; destination = $destination; lines = @($lines); again = $again; run = $run } | ConvertTo-Json -Compress
     # Without a byte order mark: the server reads it as JSON.
     [IO.File]::WriteAllText($asked, $request)
     try {
@@ -209,15 +268,16 @@ function global:_{{ f }}_phone_move($shell, [string]$name, $file, [string]$moved
 }
 
 # The phone's folder listed again until the file is not in it (MTP removes it after the copy,
-# 0.4 s measured), at most {{ c.gone }} s: 'gone', 'there', or 'unknown' (the phone unplugged).
+# 0.4 s measured), at most {{ c.gone }} s: 'gone', 'there', or 'unknown' (unplugged, or locked).
 function global:_{{ f }}_phone_gone($shell, [string]$name, $file) {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     while ($true) {
-        if (-not (_{{ f }}_phone_there $shell $name)) { return 'unknown' }
         $there = $false
         try {
             foreach ($entry in $file.Folder.Items()) { if ((_{{ f }}_phone_name $entry) -eq $file.Name) { $there = $true; break } }
         } catch { return 'unknown' }
+        # Asked after the listing: a phone locked or unplugged meanwhile lists nothing at all.
+        if (-not (_{{ f }}_phone_there $shell $name)) { return 'unknown' }
         if (-not $there) { return 'gone' }
         if ($watch.Elapsed.TotalSeconds -ge {{ c.gone }}) { return 'there' }
         Start-Sleep -Milliseconds {{ p.poll }}

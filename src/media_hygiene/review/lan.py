@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.lan_address import lan_address
+from media_hygiene.review.lan_name import reachable_name
 from media_hygiene.review.lan_tls import certificates, lan_folder
 from media_hygiene.services.next_command import LAUNCHER_VARIABLE
 
@@ -45,6 +46,7 @@ class LanAccess:
     port: int
     secret: bytes
     secure: bool = False  # HTTPS, the certificates of `/lan` made (0430)
+    name: str = ""  # `<pc>.local` under HTTPS, accepted beside the address (0735)
     generation: int = 0  # each *Open pairing again* derives a new code (0681)
 
     @property
@@ -64,6 +66,19 @@ class LanAccess:
             E.g. `https://192.168.1.20:8765`.
         """
         return f"{'https' if self.secure else 'http'}://{self.host}"
+
+    def is_mine(self, origin: str) -> bool:
+        """Tell whether an `Origin` is the page's own, by its address or its name.
+
+        Args:
+            origin: The header a phone sent.
+
+        Returns:
+            True for either.
+        """
+        return origin == self.origin or (
+            bool(self.name) and origin == f"https://{self.name}:{self.port}"
+        )
 
     @property
     def code(self) -> str:
@@ -116,10 +131,11 @@ class LanAccess:
             request: The request.
 
         Returns:
-            True when its `Host` is exactly the address and port: another name
-            (DNS rebinding) is refused.
+            True when its `Host` is exactly the address, or the PC's own name (0735),
+            and the port: another name (DNS rebinding) is refused.
         """
-        return request.headers.get("host", "") == self.host
+        scheme = "https" if self.secure else "http"
+        return self.is_mine(f"{scheme}://{request.headers.get('host', '')}")
 
     def code_matches(self, typed: str) -> bool:
         """Compare a typed code, spaces and dashes ignored, in constant time.
@@ -178,4 +194,5 @@ def lan_access(port: int) -> LanAccess | None:
     secret = given.encode() if given else secrets.token_bytes(_SECRET_BYTES)
     folder = lan_folder()  # HTTPS with the certificates of `/lan` (0430)
     secure = folder is not None and certificates(folder, address)
-    return LanAccess(address, port, secret, secure=secure)
+    name = reachable_name() if secure else ""
+    return LanAccess(address, port, secret, secure=secure, name=name)

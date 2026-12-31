@@ -162,7 +162,7 @@ class Door:
         local = f"{HOST_LOOPBACK}:{port}"
         headers = {**request.headers, "host": local, PHONE_MARK: "1"}
         origin = request.headers.get("origin")
-        if self.lan is not None and origin == self.lan.origin:
+        if self.lan is not None and origin is not None and self.lan.is_mine(origin):
             headers["origin"] = f"http://{local}"  # the remote's own: a POST passes
         return Request(request.method, request.path, headers, request.body)
 

@@ -32,6 +32,7 @@ from media_hygiene.review.doors import (
 )
 from media_hygiene.review.lan import LAN_SECRET_VARIABLE
 from media_hygiene.review.lan_address import LAN_ADDRESS_VARIABLE, LAN_VPN_VARIABLE
+from media_hygiene.review.lan_name import LAN_NAME_VARIABLE
 from media_hygiene.review.lan_problem import LAN_PROBLEM_VARIABLE, LanProblem
 from media_hygiene.review.lan_where import LAN_AWAY_VARIABLE, Away
 from media_hygiene.services.launcher_lan_texts import (
@@ -76,6 +77,7 @@ class LanCommand:  # pylint: disable=too-many-instance-attributes  # one per tem
     codes: type[ExitCode]  # the page's answers on another network
     shows: tuple[str, ...]  # `mh <command> --lan`; their page and home's published
     address: str  # the variable naming the PC's address
+    name: str  # the variable naming the PC, for `<pc>.local` (0735)
     secret: str  # the variable holding the run's secret
     door: str  # the variable naming the home network's door in the container (0384)
     door_port: int  # that door: the home network publish reaches it, never the PC's
@@ -109,6 +111,7 @@ def lan_command() -> LanCommand:
         codes=ExitCode,
         shows=LAN_SHOWS,
         address=LAN_ADDRESS_VARIABLE,
+        name=LAN_NAME_VARIABLE,
         secret=LAN_SECRET_VARIABLE,
         door=LAN_DOOR_VARIABLE,
         door_port=LAN_DOOR_PORT,

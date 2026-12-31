@@ -42,6 +42,21 @@ def phone_review_command(  # pylint: disable=too-many-arguments
         ),
     ] = None,
     page_port: Annotated[int | None, port()] = None,
+    again: Annotated[
+        bool,
+        typer.Option(
+            "--again",
+            help=_("A round after the first: the ticks kept, what was done said."),
+        ),
+    ] = False,
+    run: Annotated[
+        str | None,
+        typer.Option(
+            "--run",
+            help=_("With --again: the phone run of the rounds before."),
+            show_default=False,
+        ),
+    ] = None,
 ) -> None:
     """Serve the page of the files the PC may hold; print those ticked to delete.
 
@@ -50,25 +65,29 @@ def phone_review_command(  # pylint: disable=too-many-arguments
         phone: `--phone`, the phone's name.
         destination: `--destination`, the host folder of the import.
         page_port: `--port`, the port of the page.
+        again: `--again`, the phone was listed again after a round (0729).
+        run: `--run`, the journal of the rounds before.
     """
     from media_hygiene.services.phone_free import read_ticked
-    from media_hygiene.services.phone_review import PhoneReview, serve_phone_review
+    from media_hygiene.services.phone_opening import PhoneReview
+    from media_hygiene.services.phone_review import serve_phone_review
 
     runtime = runtime_of(ctx)
     page_port = review_options.page_port(runtime, page_port)
-    text = sys.stdin.buffer.read().decode(_ENCODING, errors="replace")
-    files, _skipped = read_ticked(text.splitlines())  # a new file never leaves
+    given = sys.stdin.buffer.read().decode(_ENCODING, errors="replace").splitlines()
+    files = read_ticked(given)[0]  # a new file never leaves
     if not files:
         runtime.output.info(
             _("Nothing on the phone that the PC holds: nothing to free.")
         )
         return
     folder = runtime.mapper.to_container(destination) if destination else None
+    review = PhoneReview(
+        phone, files, folder, page_port, (run or "") if again else None
+    )
     with user_errors(runtime.output):
-        lines = serve_phone_review(
-            runtime, PhoneReview(phone, files, folder, page_port)
-        )
-    if not lines:
+        lines = serve_phone_review(runtime, review)
+    if not lines and not again:  # else `mh` says the counts of the whole session
         runtime.output.info(_("Nothing was deleted from the phone."))
     sys.stdout.buffer.write("".join(f"{line}\n" for line in lines).encode(_ENCODING))
     sys.stdout.flush()

@@ -10,6 +10,9 @@ function showAuthority(lan) {
   const note = held.ending ? T.lanCaEnding : held.limited ? T.lanCaLimited : T.lanCaFormer;
   $("#lanAuthorityNote").textContent = fill(note, { date: held.ends });
   $("#lanAuthorityNote").classList.toggle("lan-problem", held.ending || !held.limited);
+  // The page by the PC's name (0735): open now, or once the certificate is renewed.
+  $("#lanNamed").hidden = !held.named && !held.namable;
+  $("#lanNamed").textContent = held.named ? fill(T.lanNamed, { url: held.named }) : fill(T.lanNamable, { name: held.namable || "" });
   $("#lanLeftover").hidden = !held.leftover;
   if (lanAuthority.wired) return;
   lanAuthority.wired = true;

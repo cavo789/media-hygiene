@@ -190,7 +190,7 @@
 #   .\mh-measure.ps1 -Only 18 -Count 5
 #   .\mh-measure.ps1 -Only 19 -Count 1   (a phone plugged in over USB; -Count 1: the test folder is not used)
 #                                         (19l-19o write ONE test file to the phone, after a y, then delete it)
-#                                         (19p: mh import --phone --free on 3 test files written to the phone, after a y)
+#                                         (19p: mh import --phone --free on 20 test files written to the phone, two rounds, after a y: 0729)
 #                                         (19q: the phone locked then unlocked: what Windows shows of it, read only)
 #                                         (19r: 20 test files written to the phone, CopyHere vs MoveHere back, after a y)
 #   .\mh-measure.ps1 -Only 20 -Count 1 -Sample 1000 -Cpus 4 -Branch iterate/2026-10-17   (image embeddings)
@@ -1629,12 +1629,14 @@ if (Wanted 19) {
         Log "   19o. the PC's temporary folders of 19l-19o removed"
     }
 
-    # 19p: mh import --phone --free end to end (0248), on THREE synthetic test files only (16x16 grey
-    # JPEGs made here, a tail of bytes making each one unique), written into DCIM\mh-measure-free
-    # on the phone; --only mh-measure-free keeps every other file of the phone out of the import
+    # 19p: mh import --phone --free end to end (0248), on TWENTY synthetic test files only (16x16 grey
+    # JPEGs made here, a tail of bytes making each one unique: a few bytes for A, B and C, 3 MB for
+    # the 17 others), written into DCIM\mh-measure-free on the phone; --only mh-measure-free keeps every other file of the phone out of the import
     # and of the page. A and C are new: imported, then proven and deleted from the phone. B has a
     # twin in the destination with its name and size but another content: kept on the phone.
-    $answer = if ($phone) { Read-Host "19p. Ensuite : mh import --phone --free sur 3 fichiers de test ecrits sur le telephone (DCIM\mh-measure-free) ; aucun autre fichier du telephone n'est touche. Continuer ? (o/n)" } else { 'n' }
+    # Then the page comes back in the same tab with B alone (0729): the time from the page gone
+    # (Delete pressed) to the page back is the round trip of the loop.
+    $answer = if ($phone) { Read-Host "19p. Ensuite : mh import --phone --free sur 20 fichiers de test (50 Mo) ecrits sur le telephone (DCIM\mh-measure-free) ; aucun autre fichier du telephone n'est touche. Continuer ? (o/n)" } else { 'n' }
     $device = $null
     if ($answer -in 'y', 'o') {
         foreach ($entry in $shell.Namespace(17).Items()) {
@@ -1676,9 +1678,21 @@ if (Wanted 19) {
             $testFolder.CopyHere((Join-Path $freeLocal $name), 4 + 16 + 1024)
             $names += $name
         }
+        # 0729: seventeen more, new too: 20 files in the first round.
+        Log "   19p. writing 17 more test files of 3 MB on the phone (about 10 s, nothing to do)"
+        $random = New-Object Random
+        foreach ($number in 1..17) {
+            $name = "mh-free-$stamp-$number.jpg"
+            $tail = New-Object byte[] (3MB)
+            $random.NextBytes($tail)
+            $bytes = [Convert]::FromBase64String($jpeg) + $tail
+            [IO.File]::WriteAllBytes((Join-Path $freeLocal $name), [byte[]]$bytes)
+            $testFolder.CopyHere((Join-Path $freeLocal $name), 4 + 16 + 1024)
+        }
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        while (@($testFolder.Items()).Count -lt 3 -and $watch.Elapsed.TotalSeconds -lt 60) { Start-Sleep -Milliseconds 300 }
-        Log ("   19p. test files on the phone: {0} of 3 after {1:N1} s" -f @($testFolder.Items()).Count, $watch.Elapsed.TotalSeconds)
+        while (@($testFolder.Items()).Count -lt 20 -and $watch.Elapsed.TotalSeconds -lt 120) { Start-Sleep -Milliseconds 300 }
+        Start-Sleep -Seconds 3
+        Log ("   19p. test files on the phone: {0} of 20 after {1:N1} s" -f @($testFolder.Items()).Count, $watch.Elapsed.TotalSeconds)
         # B's twin: the destination already holds its name and size, with another content.
         if (-not (Get-Command mh -ErrorAction SilentlyContinue)) {
             $mhDir = Join-Path $tool "mh19"
@@ -1701,10 +1715,31 @@ if (Wanted 19) {
         $twin[$twin.Length - 1] = [byte](($twin[$twin.Length - 1] + 1) % 256)
         [IO.File]::WriteAllBytes((Join-Path $twinFolder $names[1]), $twin)
         Log "   19p. B's twin written in the destination: same name and size, another content"
-        Read-Host "19p. Ensuite : une page s'ouvre dans votre navigateur ; laissez les cases cochees telles quelles (A, B, C), appuyez sur Delete, confirmez. Appuyez sur Entree pour demarrer" | Out-Null
+        Read-Host "19p. Ensuite : une page s'ouvre dans votre navigateur ; laissez les 20 cases cochees telles quelles, appuyez sur Delete, confirmez. Attendez sans rien toucher : la page revient toute seule dans le meme onglet avec une seule photo (B) ; appuyez alors sur Done. Appuyez sur Entree pour demarrer" | Out-Null
+        # Asked five times a second, outside this window: when the page answers, when it is gone.
+        $asker = Start-Job -ScriptBlock {
+            param($address)
+            $up = $false
+            while ($true) {
+                $now = $false
+                try { $null = Invoke-WebRequest -Uri $address -Method Head -UseBasicParsing -TimeoutSec 2; $now = $true } catch { $now = [bool]$_.Exception.Response }
+                if ($now -ne $up) { $up = $now; "{0}`t{1}" -f $(if ($up) { 'up' } else { 'gone' }), (Get-Date).Ticks }
+                Start-Sleep -Milliseconds 200
+            }
+        } -ArgumentList 'http://127.0.0.1:8088/'
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        $said = @(mh import --phone --to $freeTo --only mh-measure-free --free 6>&1 | ForEach-Object { "$_" })
+        $said = @(mh import --phone --to $freeTo --only mh-measure-free --free 6>&1 | ForEach-Object { '{0,7:N1} s  {1}' -f $watch.Elapsed.TotalSeconds, "$_" })
         $seconds = $watch.Elapsed.TotalSeconds
+        Stop-Job -Job $asker
+        $turns = @(Receive-Job -Job $asker)
+        Remove-Job -Job $asker -Force
+        # up (first page), gone (Delete), up (the page back), gone (Done).
+        if ($turns.Count -ge 3) {
+            $trip = ([int64]("$($turns[2])" -split "`t")[1] - [int64]("$($turns[1])" -split "`t")[1]) / 1e7
+            Log ("   19p. round trip of 20 files (52 MB), the page gone -> the page back: {0:N1} s" -f $trip)
+        } else { Log "   19p. the page did NOT come back after Delete: $($turns -join ', ')" }
+        $tab = Read-Host "19p. La page est-elle revenue dans le MEME onglet, avec B seule et '19 files deleted' (o, ou ce que vous avez vu)"
+        Log "   19p. the page back in the same tab, B alone, 19 files said deleted: $tab"
         foreach ($line in $said) { Log ("   19p. mh import --phone --free: " + $line) }
         Log ("   19p. mh import --phone --free: {0:N1} s wall time (the page included)" -f $seconds)
         $dialog = Read-Host "19p. Windows a-t-il affiche une fenetre ou une question (regardez avec Alt+Tab) ? (n ou ce qu'il a dit)"

@@ -72,9 +72,14 @@ class _Phone:
         self.shown.append(files)
         return Response(HTTPStatus.OK)
 
-    def ask_mh(self, plan: tuple[str, ...] = _PLAN) -> None:
+    def ask_mh(self, plan: tuple[str, ...] = _PLAN, *, again: bool = False) -> None:
         """Write the request as `mh` does (a byte order mark, as PowerShell may)."""
-        body = {"phone": "Galaxy", "destination": "", "lines": list(plan)}
+        body: dict[str, object] = {
+            "phone": "Galaxy",
+            "destination": "",
+            "lines": list(plan),
+        }
+        body |= {"again": again, "run": ""}
         (self.reports / WATCH.phone_asked).write_text(
             "\ufeff" + json.dumps(body), encoding="utf-8"
         )
@@ -168,6 +173,34 @@ def test_delete_hands_mh_the_lines_read_back(tmp_path: Path) -> None:
         assert phone.call("POST", "/api/free", {}).status is HTTPStatus.OK
         assert phone.ended() == {"lines": [_PLAN[1]]}
         assert "page" not in read_state(phone.reports)
+
+
+def test_the_page_of_the_next_round_replaces_the_one_that_deleted(
+    tmp_path: Path,
+) -> None:
+    """0729: once Delete was pressed that page orders nothing more, the next does."""
+    for phone in _phone(tmp_path):
+        (phone.reports / WATCH.running).write_text('{"id": "a1"}')
+        phone.ask_mh()
+        phone.call("GET", "/")
+        phone.call("POST", "/api/phone", {"choices": [{"file": 1, "ticked": False}]})
+        first = read_state(phone.reports)["page_asked"]
+        assert phone.call("POST", "/api/free", {}).status is HTTPStatus.OK
+        # Another tab of the same round, or a reload before `mh` read the answer.
+        assert phone.call("POST", "/api/free", {}).status is HTTPStatus.NOT_FOUND
+        reloaded = phone.call("GET", "/")
+        assert reloaded.status is HTTPStatus.CONFLICT
+        assert b"are leaving the phone" in reloaded.body
+        assert phone.ended() == {"lines": [_PLAN[0]]}
+        # `mh` deleted it, listed the phone again and asks for what is left.
+        (phone.reports / WATCH.phone_asked).unlink()
+        (phone.reports / WATCH.phone_ended).unlink()
+        phone.ask_mh(_PLAN[1:], again=True)
+        assert read_state(phone.reports)["page_asked"] != first
+        assert phone.call("GET", "/").status is HTTPStatus.OK
+        state = json.loads(phone.call("GET", "/api/state").body)
+        assert [tile["ticked"] for tile in state["tiles"]] == [False]  # kept
+        assert state["round"] == {"deleted": 0, "freed": 0, "stay": 0, "elsewhere": 1}
 
 
 def test_leave_tells_mh_nothing_leaves(tmp_path: Path) -> None:

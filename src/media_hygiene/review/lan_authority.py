@@ -10,7 +10,8 @@ and Android's do (read in the sources of Chromium `trust_store_android.cc` and C
   is forgotten: it is never on a disk, nobody can steal it;
 - `issuer.crt`, whose key `issuer.key` stays on the PC and signs the page's certificate.
   Its name constraints (home and Tailscale addresses, `lan_address.VOUCHED_NETWORKS`,
-  no DNS name) are below the root, where every validator must apply them.
+  no DNS name but the PC's own `<pc>.local`, 0735) are below the root, where every
+  validator must apply them.
 
 Each authority is a folder, `authority-<n>`, written whole in a draft then renamed: the
 highest number is the one in use, a crash leaves the previous one. An authority of
@@ -37,7 +38,8 @@ ISSUER_CERT: Final = "issuer.crt"
 ISSUER_KEY: Final = "issuer.key"  # never served
 SERVER_CERT: Final = "server.crt"  # the page's, then the issuer's
 SERVER_KEY: Final = "server.key"
-SERVER_FOR: Final = "server.address"  # the address the server certificate names
+SERVER_FOR: Final = "server.address"  # the address (and name) it was issued for
+NAMED: Final = "authority.name"  # the one DNS name it vouches for (0735)
 REPLACES: Final = "replaces"  # the SHA-256 of the former `ca.crt`, top of the folder
 _FOLDER: Final = re.compile(r"authority-(\d+)")
 _PARTS: Final = (CA_CERT, ISSUER_CERT, ISSUER_KEY)  # a folder without one is not used
@@ -77,6 +79,19 @@ class Authority:
             64 hexadecimal digits.
         """
         return hashlib.sha256(self.ca_cert.read_bytes()).hexdigest()
+
+    @property
+    def name(self) -> str:
+        """The one DNS name it vouches for, `<pc>.local` (0735).
+
+        Returns:
+            It; empty for an authority made without one.
+        """
+        if not self.limited:
+            return ""
+        with contextlib.suppress(OSError):
+            return (self.folder / NAMED).read_text(encoding="utf-8").strip()
+        return ""
 
     def ends(self) -> datetime:
         """When the phones stop trusting it.

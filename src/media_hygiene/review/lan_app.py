@@ -186,7 +186,7 @@ class LanApp:  # pylint: disable=too-many-instance-attributes  # one per door
         passed = Request(
             request.method, path, headers, request.body, query=request.query
         )
-        same_site = origin in {None, self.lan.origin}
+        same_site = origin is None or self.lan.is_mine(origin)
         if same_site and request.method == _POST and path == STEP_PATH:
             return await phone_step(self.home, passed)  # an album on the TV (0444)
         if not phone_may(request, originals=self.originals) or not same_site:

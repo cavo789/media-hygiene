@@ -43,6 +43,7 @@ MORE_PATHS: Final = {
     "samples": SAMPLES_PATH,
     "tiles": TILES_PATH,
     "safety": SAFETY_PATH,
+    "scope": SCOPE_PATH,
 }
 _POST: Final = "POST"
 

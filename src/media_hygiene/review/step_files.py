@@ -58,8 +58,10 @@ def read_state(folder: Path) -> dict[str, object]:
             progress = read_progress(folder)  # a step that writes says how far (0361)
             if state == StepState.RUNNING and step_lost(folder):
                 found["lost"] = True  # its window closed: no more pulse (0632)
-            if state == StepState.RUNNING and _phone_waits(folder):
+            asked_at = _phone_waits(folder) if state == StepState.RUNNING else ""
+            if asked_at:
                 found["page"] = PHONE_PAGE  # the tab opens the page to tick (0694)
+                found["page_asked"] = asked_at  # another round, another one (0729)
             return found if progress is None else found | {"progress": progress}
     return {"state": StepState.IDLE, "id": None, "code": None}
 
@@ -82,14 +84,18 @@ def _asked(folder: Path, said: dict[str, object]) -> dict[str, object]:
     return kept | ({"asks": True} if said.get("asks") else {})
 
 
-def _phone_waits(folder: Path) -> bool:
-    """Tell whether `mh` waits for the phone's files to be ticked on the page.
+def _phone_waits(folder: Path) -> str:
+    """Tell when `mh` asked for the phone's files to be ticked, while it waits.
 
     Args:
         folder: The reports folder.
 
     Returns:
-        True while it asked and the page has not ended.
+        When it asked, in nanoseconds (text: too long for a number of the page);
+        empty when it asked nothing, or once the page has ended.
     """
-    asked = (folder / WATCH.phone_asked).is_file()
-    return asked and not (folder / WATCH.phone_ended).exists()
+    try:
+        asked = (folder / WATCH.phone_asked).stat().st_mtime_ns
+    except OSError:
+        return ""
+    return "" if (folder / WATCH.phone_ended).exists() else str(asked)

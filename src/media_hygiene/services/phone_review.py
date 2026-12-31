@@ -6,7 +6,9 @@ file is saved in `/reports` at once and after every choice. The page ends on "De
 from the phone" (the files ticked, read back from the disk, are then printed for `mh`)
 or on "Leave everything", "Back to the home page" and Ctrl+C (nothing printed:
 nothing deleted, 0332). Started from the home page, the home server serves the same
-page instead (`phone_here`, 0694); its paths are relative to it for that.
+page instead (`phone_here`, 0694); its paths are relative to it for that. After the
+files ticked left the phone, `mh` lists it again and serves the page again on the same
+port with what is left (0729), until it ends with nothing printed.
 """
 
 from __future__ import annotations
@@ -43,24 +45,12 @@ from media_hygiene.share.album_api import ALBUMS_PATH
 from media_hygiene.share.album_page import TV_PAIRED_PATH
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from media_hygiene.review.place import DecisionsPlace
-    from media_hygiene.services.phone_proof import Ticked
+    from media_hygiene.services.phone_opening import PhoneReview
     from media_hygiene.services.runtime import Runtime
 
 _TEMPLATES: Final = "media_hygiene.review"
 _TEMPLATE: Final = "phone_review.html.j2"
-
-
-@dataclass(frozen=True, slots=True)
-class PhoneReview:
-    """The phone, the files the PC may hold, the import's folder, the page's port."""
-
-    phone: str
-    files: tuple[Ticked, ...]
-    destination: Path | None = None  # in the container
-    port: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,9 +76,7 @@ def serve_phone_review(runtime: Runtime, review: PhoneReview) -> tuple[str, ...]
         PageClosed: Opened from the home page, its tab was closed (0332): the loop of
             `mh` ends, as after any page; from the console, nothing is printed.
     """
-    opened = open_phone_session(
-        runtime, review.phone, (review.files, review.destination)
-    )
+    opened = open_phone_session(runtime, review)
     session = opened.session
     place = session.place
 

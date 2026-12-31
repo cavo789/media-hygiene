@@ -44,6 +44,7 @@ class ContentType(StrEnum):
     THREE_GPP2 = "video/3gpp2"
     WEBM = "video/webm"
     CA_CERT = "application/x-x509-ca-cert"  # a phone offers to install it (0430)
+    CA_PROFILE = "application/x-apple-aspen-config"  # the same on an iPhone (0735)
     MANIFEST = "application/manifest+json"  # the home page as an app (0432)
 
 

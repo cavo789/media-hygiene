@@ -122,11 +122,10 @@ def _prove(runner: CliRunner, ticked: str, *options: str) -> Result:
 
 
 def _proofs(result: Result) -> tuple[str, dict[str, list[str]]]:
-    """The run, and each file's line by its path: its verdict, then the rest."""
+    """The run (none when nothing was proven), and each file's verdict by its path."""
     assert result.exit_code == 0, result.output
-    run, *lines = result.stdout.splitlines()
-    kind, run_id = run.split("\t")
-    assert kind == "run"
+    lines = result.stdout.splitlines()
+    run_id = lines.pop(0).split("\t")[1] if lines[0].startswith("run\t") else ""
     proofs: dict[str, list[str]] = {}
     for line in lines:
         verdict, path, _size, *rest = line.split("\t")
@@ -185,7 +184,9 @@ def test_the_same_name_and_size_with_another_content_stays_on_the_phone(
         "kept",
         "Not the same content as C:\\Photos\\IMG_1.jpg: kept on the phone.",
     ]
-    assert not journal_file(locations.journal_dir, run_id).exists()
+    # No run to go on with (0729): the next files start one, never "Unknown run".
+    assert run_id == ""
+    assert not list(locations.journal_dir.glob("*.jsonl"))
 
 
 def test_a_library_file_gone_since_the_audit_proves_nothing(

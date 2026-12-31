@@ -39,7 +39,6 @@ from media_hygiene.review.lan_authority import (
 from media_hygiene.review.lan_authority_make import (
     CA_DAYS,
     DRAFT,
-    LIMITS,
     draft_authority,
     put_in_use,
 )
@@ -48,6 +47,7 @@ from media_hygiene.review.lan_openssl import NEW_KEY, openssl
 from media_hygiene.review.lan_paths import LAN_PATH
 from media_hygiene.review.lan_renew import RENEW_PATH
 from media_hygiene.review.lan_tls import certificates, renew_authority, server_context
+from tests.support.lan_certificates import unlimited_root, vouches
 
 _ADDRESS: Final = "192.168.1.20"
 _PORT: Final = 8088
@@ -74,54 +74,6 @@ def _former(folder: Path) -> Authority:
     )
     assert certificates(folder, _ADDRESS)
     return _made(folder)
-
-
-def _verified(root: Path, names: str, subject: str) -> bool:
-    """Sign a certificate with the PC's key, then ask `openssl verify`."""
-    folder = root.parent
-    san = ("-addext", f"subjectAltName={names}") if names else ()
-    openssl(
-        folder,
-        (
-            *("req", "-x509", *NEW_KEY, "-keyout", "t.key", "-out", "t.crt"),
-            *("-subj", f"/CN={subject}", "-CA", ISSUER_CERT, "-CAkey", ISSUER_KEY),
-            *(*san, "-addext", "basicConstraints=critical,CA:FALSE"),
-        ),
-    )
-    chain = ("-CAfile", str(root), "-untrusted", ISSUER_CERT, "t.crt")
-    tool = shutil.which("openssl")
-    assert tool is not None
-    judged = subprocess.run(  # noqa: S603  # a fixed tool on throwaway certificates
-        (tool, "verify", *chain), cwd=folder, capture_output=True, check=False
-    )
-    refused = b"permitted subtree violation" in judged.stderr
-    assert refused is (judged.returncode != 0), judged.stderr  # no other reason
-    return not refused
-
-
-def _unlimited_root(authority: Authority) -> Path:
-    """A root without limits, having signed the issuer's key with the issuer's own.
-
-    What a validator that ignores the limits of an installed certificate sees.
-    """
-    folder = authority.folder
-    openssl(
-        folder,
-        (
-            *("req", "-x509", *NEW_KEY, "-keyout", "bare.key", "-out", "bare.crt"),
-            *("-subj", "/CN=Bare", "-addext", "basicConstraints=critical,CA:TRUE"),
-        ),
-    )
-    openssl(
-        folder,
-        (
-            *("req", "-x509", "-new", "-key", ISSUER_KEY, "-out", "issuer.bare"),
-            *("-subj", "/CN=Issuer", "-CA", "bare.crt", "-CAkey", "bare.key"),
-            *("-addext", LIMITS, "-addext", "basicConstraints=critical,CA:TRUE"),
-        ),
-    )
-    (folder / "issuer.bare").replace(folder / ISSUER_CERT)
-    return folder / "bare.crt"
 
 
 def test_the_authority_carries_the_limits_and_five_years(tmp_path: Path) -> None:
@@ -169,9 +121,9 @@ def test_a_stolen_key_vouches_for_home_and_tailscale_only(
     """A public name or address is refused, also when the root's limits are ignored."""
     assert certificates(tmp_path, _ADDRESS)
     authority = _made(tmp_path)
-    root = _unlimited_root(authority) if bare else authority.ca_cert
+    root = unlimited_root(authority) if bare else authority.ca_cert
     for names, subject, accepted in _JUDGED:
-        found = _verified(root, names, subject)
+        found = vouches(root, names, subject)
         assert found is accepted, (names, subject)
 
 

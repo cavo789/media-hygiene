@@ -81,6 +81,10 @@ _FUNCTIONS: Final = (
     "phone_free",
     "phone_clear",
     "phone_page",
+    "phone_list",
+    "phone_offered",
+    "phone_round",
+    "phone_freed",
     "phone_stage",
     "phone_move",
     "phone_gone",
@@ -254,8 +258,11 @@ def test_the_plan_cases_are_the_containers() -> None:
 
 def test_an_unplugged_phone_after_listing_stops_before_anything() -> None:
     """A short listing is never decided on: the phone looked for again first."""
+    listing = _body(_script(), "phone_list(")
+    asked = listing.index('if (-not (_mh_phone_there $shell "$($phone.Name)"))')
+    assert listing.index("_mh_phone_files $dcim.GetFolder") < asked
     main = _body(_script(), "phone {")
-    there = main.index("if (-not (_mh_phone_there $shell $name))")
+    there = main.index("if ($null -eq $list) {")
     assert there < main.index("_mh_phone_docker $lines $destination")
     assert "Type mh import --phone again: what is already copied is skipped." in main
 
@@ -336,15 +343,16 @@ def _free_part(text: str) -> str:
 def test_only_one_folder_of_dcim_is_copied_and_offered() -> None:
     """`--only Camera`: the other files are neither copied nor offered (0248)."""
     main = _body(_script(), "phone {")
+    listing = _body(_script(), "phone_list(")
     assert (
         "elseif ($word -eq '--only' -and $i + 1 -lt $words.Count) { $i++; $only = "
         "(\"$($words[$i])\" -replace '\\\\', '/').Trim('/') }"
     ) in main
-    skipped = main.index(
+    skipped = listing.index(
         "if ($only -and -not $entry.Path.StartsWith($only + '/', "
         "[StringComparison]::OrdinalIgnoreCase)) { continue }"
     )
-    assert skipped < main.index("$lines.Add(")
+    assert skipped < listing.index("$lines.Add(")
     assert 'else { Write-Host "mh import --phone copies only' in main
 
 
@@ -357,20 +365,23 @@ def test_free_is_asked_for_and_said_before_anything() -> None:
         "page and press Delete; each file is first proven on the PC by its content."
         '" } else { Write-Host "🔒 The phone is only read'
     ) in main
-    cleared = main.index("if ($free) { _mh_phone_clear $shell $name $items $plan")
+    cleared = main.index("if ($free) { _mh_phone_clear $shell @{ item = $phone;")
     assert main.index("$copies = _mh_phone_said") < cleared
 
 
 def test_a_file_leaves_the_phone_only_after_the_page_and_its_proof() -> None:
     """Page, staged copy, proof (pending), then the move, then done: in that order."""
-    clear = _body(_script(), "phone_clear")
-    page = clear.index("$ticked = _mh_phone_page $offered $destination $name")
+    text = _script()
+    loop = _body(text, "phone_clear")
+    page = loop.index("$ticked = _mh_phone_page $offered $destination $name")
+    assert page < loop.index("_mh_phone_round $shell $name $items $chosen")
+    clear = _body(text, "phone_round")
     staged = clear.index("_mh_phone_stage $shell $one.File $staging")
     proven = clear.index(f"$words = @('{PHONE_PROVE}', '--phone', $name")
     kept = clear.index(f"if ($fields[0] -ne '{PROVEN}' -or $fields.Count -lt 5) {{")
     moved = clear.index("switch (_mh_phone_move $shell $name $file $moved $fields[4])")
-    done = clear.index(f"@('{PHONE_DONE}', '--run', $run)")
-    assert page < staged < proven < kept < moved < done
+    done = clear.index(f"@('{PHONE_DONE}', '--run', $total.run)")
+    assert staged < proven < kept < moved < done
     # A file not proven goes on to the next one before any move.
     assert "continue" in clear[kept:moved]
     # A copy that stalled: nothing of its batch is proven nor moved.
@@ -414,7 +425,7 @@ def test_the_moved_copy_is_dropped_only_once_gone_and_equal() -> None:
 
 def test_the_moved_folder_goes_only_when_empty() -> None:
     """A copy left there may be the only one: the folder stays then."""
-    clear = _body(_script(), "phone_clear")
+    clear = _body(_script(), "phone_round")
     assert f"$moved = Join-Path $destination ('{MOVED_PREFIX}' + $stamp)" in clear
     assert (
         "if ((Test-Path -LiteralPath $moved) -and -not (Get-ChildItem -LiteralPath "
@@ -439,7 +450,7 @@ def test_the_page_is_served_on_the_loopback_after_the_port_check() -> None:
 
 def test_the_estimate_counts_two_reads_from_the_phone() -> None:
     """Said before starting, at the speed measured."""
-    clear = _body(_script(), "phone_clear")
+    clear = _body(_script(), "phone_round")
     assert f"[Math]::Ceiling(2 * $bytes / 1MB / {PHONE_MB_PER_SECOND} / 60)" in clear
     assert clear.index('Write-Host "Checking then deleting') < clear.index(
         "_mh_phone_stage"
@@ -468,18 +479,23 @@ def test_from_home_the_page_offers_its_way_back_in_the_home_tab() -> None:
         "if ($global:MediaHygieneRelay) "
         "{ $page += '-e', 'MEDIA_HYGIENE_LAUNCHER_STEPS=1' }"
     ) in page
-    assert "if (-not $global:MediaHygieneTab) { $browser = _mh_browse '" in page
+    assert (
+        "if (-not $global:MediaHygieneTab -and -not $again) { $browser = _mh_browse '"
+        in page
+    )
     assert "_mh_browse_stop $browser" in page
 
 
 def test_from_home_a_closed_tab_deletes_nothing_and_ends_the_loop() -> None:
     """0332: the page's exit code kept for the loop of `mh`, nothing deleted said."""
     clear = _body(_script(), "phone_clear")
-    closed = clear.index(
-        "if ($null -eq $ticked -and $LASTEXITCODE -eq 3) "
-        '{ Write-Host "Nothing was deleted from the phone."; return }'
-    )
-    assert closed < clear.index('if ($null -eq $ticked) { Write-Host "The check')
+    assert "$closed = $LASTEXITCODE -eq 3" in clear
+    assert (
+        'if (-not $again) { if ($closed) { Write-Host "Nothing was deleted from the '
+        'phone." } else { Write-Host "The check'
+    ) in clear
+    # A later round (0729): the counts said, then the same code for the loop.
+    assert "$global:LASTEXITCODE = 3; return }" in clear
 
 
 def test_a_phone_with_no_storage_is_waited_for_not_said_without_dcim() -> None:

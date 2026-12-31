@@ -49,18 +49,10 @@ function global:_{{ f }}_phone {
     if ($name -match '{{ p.naming.pattern }}') { Write-Host "{{ p.naming.tip }}" }
     # Over MTP, about 31 ms a file (measured): a line every {{ p.every }} files.
     Write-Host "{{ t.listing }}"
-    $items = New-Object 'System.Collections.Generic.Dictionary[string,object]'
-    $lines = New-Object 'System.Collections.Generic.List[string]'
-    foreach ($entry in @(_{{ f }}_phone_files $dcim.GetFolder '' 0)) {
-        if ($items.ContainsKey($entry.Path)) { continue }
-        # --only <folder of DCIM>: the other files are neither copied nor offered.
-        if ($only -and -not $entry.Path.StartsWith($only + '/', [StringComparison]::OrdinalIgnoreCase)) { continue }
-        $items[$entry.Path] = $entry
-        $lines.Add("$($entry.Path)`t$($entry.Size)`t$($entry.Date)")
-        if ($lines.Count % {{ p.every }} -eq 0) { $count = '{0:N0}' -f $lines.Count; Write-Host "    {{ t.listed }}" }
-    }
-    # A cable pulled during the listing leaves it short: nothing is decided on it.
-    if (-not (_{{ f }}_phone_there $shell $name)) { $count = 0; Write-Host "{{ t.unplugged }}"; return }
+    $list = _{{ f }}_phone_list $shell $phone $dcim $only
+    if ($null -eq $list) { $count = 0; Write-Host "{{ t.unplugged }}"; return }
+    $items = $list.Items
+    $lines = $list.Lines
     if ($lines.Count -eq 0) { Write-Host "{{ t.nothing }}"; return }
     $null = New-Item -ItemType Directory -Force -Path $destination
     $plan = _{{ f }}_phone_docker $lines $destination @() (@('{{ p.plan }}', '--destination', $destination) + @(if ($since) { '{{ s.flag }}', $since }))
@@ -110,8 +102,26 @@ function global:_{{ f }}_phone {
     if ($copies -gt 0 -and -not $result.Stopped) {
         Set-Content -LiteralPath $last -Value (Get-Date -Format 'yyyy-MM-dd') -Encoding ASCII -ErrorAction SilentlyContinue
     }
-    if ($free) { _{{ f }}_phone_clear $shell $name $items $plan $result $destination; return }
+    if ($free) { _{{ f }}_phone_clear $shell @{ item = $phone; dcim = $dcim; only = $only } $items $plan $result $destination; return }
     if ($copies -gt 0) { _{{ f }}_phone_then $chain $destination $period }
+}
+
+# DCIM listed now, never remembered (0729: again after each round of {{ c.flag }}): the files by their
+# path there, and their lines for {{ p.plan }}. $null when the phone is unplugged or locked at the
+# end: a cable pulled during the listing leaves it short, nothing is decided on it.
+function global:_{{ f }}_phone_list($shell, $phone, $dcim, [string]$only) {
+    $items = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+    $lines = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($entry in @(_{{ f }}_phone_files $dcim.GetFolder '' 0)) {
+        if ($items.ContainsKey($entry.Path)) { continue }
+        # --only <folder of DCIM>: the other files are neither copied nor offered.
+        if ($only -and -not $entry.Path.StartsWith($only + '/', [StringComparison]::OrdinalIgnoreCase)) { continue }
+        $items[$entry.Path] = $entry
+        $lines.Add("$($entry.Path)`t$($entry.Size)`t$($entry.Date)")
+        if ($lines.Count % {{ p.every }} -eq 0) { $count = '{0:N0}' -f $lines.Count; Write-Host "    {{ t.listed }}" }
+    }
+    if (-not (_{{ f }}_phone_there $shell "$($phone.Name)")) { return $null }
+    return [pscustomobject]@{ Items = $items; Lines = $lines }
 }
 
 # What was copied, read back from the destination: each copy there with the phone's size.
@@ -148,10 +158,11 @@ function global:_{{ f }}_phone_pick($shell) {
     return $devices[$number - 1]
 }
 
-# Still plugged in: an item of This PC of that name, without a file system.
+# Still plugged in and unlocked: an item of This PC of that name, without a file system, showing
+# a storage (locked, Windows still lists its name but nothing inside: 0336).
 function global:_{{ f }}_phone_there($shell, [string]$name) {
     foreach ($entry in $shell.Namespace(17).Items()) {
-        if ("$($entry.Name)" -eq $name -and -not $entry.IsFileSystem) { return $true }
+        if ("$($entry.Name)" -eq $name -and -not $entry.IsFileSystem) { return (@($entry.GetFolder.Items()).Count -gt 0) }
     }
     return $false
 }

@@ -14,6 +14,7 @@ from media_hygiene.i18n.templates import translated_environment
 from media_hygiene.person.door import person_on_tv, with_person
 from media_hygiene.review.ai_state_api import AI_STATE_PATH
 from media_hygiene.review.album_show import TV_CHOICES, TV_CHOOSE
+from media_hygiene.review.app_pictures import SCREENS
 from media_hygiene.review.ending import STOP_PATH, Ending, EndingDoor, serve_until_ended
 from media_hygiene.review.going_home import STOPPED
 from media_hygiene.review.home_app import FAVOURITES_PATH, HomeApp
@@ -31,7 +32,6 @@ from media_hygiene.review.lan_problem import with_problem
 from media_hygiene.review.lan_switch_api import LAN_SWITCH_PATH
 from media_hygiene.review.local_app import STATE_PATH
 from media_hygiene.review.presence import ALIVE_SECONDS, PRESENCE_PATH, Presence
-from media_hygiene.review.scan_scope_api import SCOPE_PATH
 from media_hygiene.review.step_watch import STEP_PATH, keeps_server
 from media_hygiene.search.late_desk import LATE_PATH
 from media_hygiene.services.album_pages import album_pages
@@ -82,7 +82,6 @@ def home_page(
             "audit": AUDIT_PATH,
             "favourites": FAVOURITES_PATH,
             **MORE_PATHS,
-            "scope": SCOPE_PATH,
             "aiState": AI_STATE_PATH,  # [classify.ai] model on the tags dialog (0608)
             "lanSwitch": LAN_SWITCH_PATH,  # [review] lan on the page (0605)
             "importSteps": IMPORT_STEPS_PATH,  # [imports] then (0481)
@@ -103,6 +102,7 @@ def home_page(
         alive_ms=ALIVE_SECONDS * 1000,
         relays_steps=relays_steps,
         remote=remote,
+        screens=SCREENS if remote else (),  # an iPhone's startup images (0736)
         phone_pages=PHONE_PAGES if remote else {},
         window=mh_window(),
         thousands=separators()[0],

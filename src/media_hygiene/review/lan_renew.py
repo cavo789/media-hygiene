@@ -13,6 +13,7 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING, Final
 
 from media_hygiene.review.lan_authority import active_authority, remove_replaced
+from media_hygiene.review.lan_name import reachable_name, vouched_name
 from media_hygiene.review.lan_paths import LAN_PATH
 from media_hygiene.review.lan_tls import lan_folder, renew_authority
 from media_hygiene.review.serving import json_response, refused_post
@@ -35,8 +36,10 @@ def authority_shown(lan: LanAccess) -> dict[str, object]:
 
     Returns:
         `authority`: its `id`, `limited` (home and Tailscale only), `ends` (a date),
-        `ending` (soon, or over: to renew, 0854) and `leftover` (a former key could
-        not be deleted); `renew`: where to ask. Nothing without HTTPS.
+        `ending` (soon, or over: to renew, 0854), `named` (the page by the PC's name)
+        or `namable` (that name, once the authority is renewed: 0735) and `leftover`
+        (a former key could not be deleted); `renew`: where to ask. Nothing without
+        HTTPS.
     """
     folder = lan_folder() if lan.secure else None
     authority = None if folder is None else active_authority(folder)
@@ -50,6 +53,11 @@ def authority_shown(lan: LanAccess) -> dict[str, object]:
         "ending": ends - datetime.now(UTC) < WARN_BEFORE,
         "leftover": not remove_replaced(folder),
     }
+    name = reachable_name()
+    if name and vouched_name(authority):
+        shown["named"] = f"https://{name}:{lan.port}/"
+    elif name:
+        shown["namable"] = name
     return {"authority": shown, "renew": RENEW_PATH}
 
 

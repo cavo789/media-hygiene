@@ -7,7 +7,8 @@ tab follows the step there (`GET /api/step` says `page`), and the page writes
 `.mh-phone-ended.json` when it ends: the files ticked, read back from the decisions
 file, on "Delete from the phone"; none on "Leave everything". The file is read back
 before the page says so; `mh` deletes only the lines it holds. The session is opened
-again only when `mh` wrote another request: a reload keeps the ticks. The typed
+again only when `mh` wrote another request: a reload keeps the ticks, and once the
+files ticked left the phone, `mh` asks again with what is left (0729). The typed
 `mh import --phone --free` keeps its own server (`phone_review`).
 """
 
@@ -27,10 +28,11 @@ from media_hygiene.review.local_app import PAGE_PATH
 from media_hygiene.review.phone_app import FREE_PATH
 from media_hygiene.review.serving import json_response
 from media_hygiene.review.step_files import PHONE_PAGE, WATCH
-from media_hygiene.services.phone_free import read_ticked
 from media_hygiene.services.phone_here_parts import (
     ENCODING,
+    asked_review,
     leave,
+    leaving,
     not_told,
     phone_here_app,
     write_ended,
@@ -103,8 +105,9 @@ class PhoneHere:
             return answer
         return await self._freed(answer, self._opened, self._folder)
 
-    @staticmethod
-    async def _freed(answer: Response, opened: PhoneOpened, folder: Path) -> Response:
+    async def _freed(
+        self, answer: Response, opened: PhoneOpened, folder: Path
+    ) -> Response:
         """After "Delete from the phone": the lines ticked written for `mh`, read back.
 
         Args:
@@ -119,6 +122,8 @@ class PhoneHere:
         lines = session.ticked_lines() if session.freeing else ()
         if lines and not await asyncio.to_thread(write_ended, folder, lines):
             return json_response(HTTPStatus.CONFLICT, {"error": not_told()})
+        if lines:  # this round is over: another tab of it can order nothing more
+            self._app = None
         return answer
 
     async def _opening(self) -> str:
@@ -151,18 +156,14 @@ class PhoneHere:
                 "or type mh import --phone --free."
             )
         seen = (stat.st_mtime_ns, stat.st_size)
-        if seen == self._asked and self._app is not None:
-            return ""
+        if seen == self._asked:  # a round over is never opened again (0729)
+            return "" if self._app is not None else leaving()
         try:
-            request = json.loads(text)
-            phone = str(request["phone"])
+            review = asked_review(runtime, json.loads(text))
         except ValueError, KeyError, TypeError:
             self._app = None
             return not_told()
-        files, _skipped = read_ticked(request.get("lines", ()))
-        given = str(request.get("destination") or "")
-        destination = runtime.mapper.to_container(given) if given else None
-        opened = open_phone_session(runtime, phone, (files, destination))
+        opened = open_phone_session(runtime, review)
         (folder / WATCH.phone_ended).unlink(missing_ok=True)
         self._app = phone_here_app(runtime, opened, self._server)
         self._opened, self._asked, self._folder = opened, seen, folder

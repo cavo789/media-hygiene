@@ -16,6 +16,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict
 
 from media_hygiene.i18n import _
+from media_hygiene.review.phone_round import PhoneRound
 from media_hygiene.services.dealt_with import waiting_warning
 from media_hygiene.services.phone_plan import AsideState, PhoneCase
 from media_hygiene.services.phone_proof import AsideWhen, aside_warning
@@ -76,6 +77,7 @@ class PhoneReviewState(BaseModel):
     tiles: tuple[PhoneTile, ...]
     groups: tuple[PhoneGroup, ...]
     reasons: tuple[PhoneReason, ...]
+    round: PhoneRound | None = None  # what the last round did (0729)
 
 
 def set_aside_warning(reason: tuple[str, ...]) -> str:

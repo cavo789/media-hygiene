@@ -6,7 +6,8 @@
    A page of photos to pick like `browse` (`pick_*` in review/templates, skill
    photo-picking-pages): the same gestures pick files, the bar ticks or unticks them
    (ticked = leaves the phone, 0314); one group per folder of the phone, each with its box
-   (0312). No Delete key: the only deletion is the page's red button. Opened from the home page,
+   (0312). Once the ticked files left the phone, `mh` lists it again and the page comes back in this
+   tab with what is left, saying what the last round did (0729). No Delete key: the only deletion is the page's red button. Opened from the home page,
    "Back to the home page" ends it as Leave everything (home_link.html.j2, whose pings keep its
    server alive, 0332); a choice its server no longer answers says so, never a bare status (0331). #}
 {% set texts = {
@@ -28,8 +29,13 @@
   "goneHome": _("The page is not running any more: nothing more is saved here. Go back to the home page, then choose Make room on the phone again."),
   "freed": _("Switch to the PowerShell window: the files leave the phone one by one, each one copied again and compared with the PC's copy first. Keep the phone unlocked, screen on."),
   "elapsed": _("{elapsed} min gone by, of about {minutes}."),
-  "console": _("This tab shows the home page by itself when mh brings it back; otherwise, the PowerShell window says when it is done."),
-  "left": _("Nothing was deleted from the phone. You can close this page."),
+  "console": _("This page then comes back here by itself with what is left on the phone. When nothing is left, or the phone no longer answers, the PowerShell window says so."),
+  "over": _("It is over: the PowerShell window says what left the phone, and what stayed on it."),
+  "left": _("Nothing more is deleted from the phone. You can close this page."),
+  "done": "✔ " ~ _("Done: the rest stays on the phone"),
+  "roundDeleted": ["✔ " ~ ngettext("{n} file deleted from the phone ({size}), read from the journal.", "{n} files deleted from the phone ({size}), read from the journal.", 1), "✔ " ~ ngettext("{n} file deleted from the phone ({size}), read from the journal.", "{n} files deleted from the phone ({size}), read from the journal.", 2)],
+  "roundStay": [ngettext("{n} ticked file is still on the phone: the PC does not hold its content, or the phone did not let it go. The PowerShell window says why.", "{n} ticked files are still on the phone: the PC does not hold their content, or the phone did not let them go. The PowerShell window says why for each one.", 1), ngettext("{n} ticked file is still on the phone: the PC does not hold its content, or the phone did not let it go. The PowerShell window says why.", "{n} ticked files are still on the phone: the PC does not hold their content, or the phone did not let them go. The PowerShell window says why for each one.", 2)],
+  "roundElsewhere": [ngettext("{n} ticked file is no longer in this list, without being counted as deleted: the PowerShell window says where it is.", "{n} ticked files are no longer in this list, without being counted as deleted: the PowerShell window says where they are.", 1), ngettext("{n} ticked file is no longer in this list, without being counted as deleted: the PowerShell window says where it is.", "{n} ticked files are no longer in this list, without being counted as deleted: the PowerShell window says where they are.", 2)],
   "noCopy": _("No copy of it is left on the PC to show."),
   "pc": _("On the PC:"),
   "picked": [ngettext("{n} file picked", "{n} files picked", 1), ngettext("{n} file picked", "{n} files picked", 2)],
@@ -39,7 +45,7 @@
   "fold": _("Fold or unfold this folder"),
 } %}
 {% set page_name = _("Free the phone") %}
-{% set home_title = _("Close this page and go back to the home page: nothing is deleted from the phone.") %}
+{% set home_title = _("Close this page and go back to the home page: nothing more is deleted from the phone.") %}
 {% set pick_all = _("every file of the page") %}
 {% set pick_marks = false %}
 {% set pick_space_opened = _("opened: tick or untick it") %}
@@ -60,6 +66,8 @@
   #folders li { display: flex; justify-content: space-between; gap: 8px; }
   #folders a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
   #toc .notice { margin: 0 0 8px; padding: 6px 8px; border: 2px solid var(--warn); border-radius: 8px; }
+  #round { margin: 0 0 10px; padding: 8px 12px; border: 2px solid var(--ok); border-radius: 8px; }
+  #round.warn { border-color: var(--warn); }
   #ending { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
   button.danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
   #closed { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
@@ -90,6 +98,7 @@
     </p>
 {% endblock %}
 {% block content %}
+  <p id="round" role="status" hidden></p>
   <main id="grid"></main>
 {% endblock %}
 {% block after %}

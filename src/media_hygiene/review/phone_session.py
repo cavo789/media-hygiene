@@ -19,9 +19,10 @@ from media_hygiene.review.phone_file import (
     read_ticked_back,
     write_phone_decisions,
 )
+from media_hygiene.review.phone_round import FIRST_ROUND, RoundBefore
 from media_hygiene.review.phone_tiles import TileSource, preview_key
 from media_hygiene.review.phone_views import phone_state
-from media_hygiene.services.phone_plan import PhoneCase, Verdict
+from media_hygiene.services.phone_plan import Verdict
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -41,21 +42,20 @@ class PhonePages:
     files: tuple[Ticked, ...]
     tiles: TileSource
     place: tuple[Path, DecisionsPlace]  # the decisions file: in the container, named
+    before: RoundBefore = FIRST_ROUND  # the ticks kept, what the last round did (0729)
 
 
 class PhoneSession:
     """The files of the phone under review and the ticks, in memory and on disk."""
 
     def __init__(self, source: PhonePages) -> None:
-        """Tick the files of the library and of the import; never a set-aside.
+        """Tick the files as the last round did, else those the PC holds by default.
 
         Args:
             source: The phone's files and the decisions file.
         """
         self._source = source
-        self._ticked = [
-            ticked.case is not PhoneCase.SET_ASIDE for ticked in source.files
-        ]
+        self._ticked = [source.before.tick(ticked) for ticked in source.files]
         self._ranks = {
             (ticked.file.path.as_posix(), ticked.file.size): rank
             for rank, ticked in enumerate(source.files)
@@ -100,7 +100,8 @@ class PhoneSession:
                 zip(self._source.files, self._ticked, strict=True)
             )
         )
-        return phone_state(self._source.phone, self.place.host, tiles)
+        state = phone_state(self._source.phone, self.place.host, tiles)
+        return state.model_copy(update={"round": self._source.before.said})
 
     def preview_source(self, key: str) -> Path | None:
         """Find the PC file a tile shows.

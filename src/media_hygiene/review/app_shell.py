@@ -11,17 +11,20 @@ browser's error.
 
 from __future__ import annotations
 
-import io
 import json
 from functools import cache
 from http import HTTPStatus
-from importlib import resources
 from typing import Final
-
-from PIL import Image
 
 from media_hygiene.i18n import _, active_locale
 from media_hygiene.i18n.templates import translated_environment
+from media_hygiene.review.app_pictures import (
+    BACKGROUND,
+    STARTUP_IMAGES,
+    icon,
+    packaged_image,
+    startup_image,
+)
 from media_hygiene.review.http import ContentType, Response
 
 MANIFEST_PATH: Final = "/manifest.webmanifest"
@@ -30,46 +33,13 @@ OFFLINE_PATH: Final = "/offline"
 OFFLINE_IMAGE: Final = "/offline-meerkat.webp"
 ICON_PATH: Final = "/app-icon-{size}.png"
 ICON_SIZES: Final = (192, 512)  # what Chrome asks of an installable app
-SPLASH_IMAGE: Final = "meerkat-splash.webp"
 ASLEEP_IMAGE: Final = "meerkat-asleep.webp"
-BACKGROUND: Final = "#f3f6fa"  # the splash's background, as the page's light theme
 RETRY_SECONDS: Final = 5
 _ICONS: Final = {ICON_PATH.format(size=size): size for size in ICON_SIZES}
 SHELL_PATHS: Final = frozenset(
-    {MANIFEST_PATH, WORKER_PATH, OFFLINE_PATH, OFFLINE_IMAGE, *_ICONS}
+    {MANIFEST_PATH, WORKER_PATH, OFFLINE_PATH, OFFLINE_IMAGE, *_ICONS, *STARTUP_IMAGES}
 )
-_IMAGES: Final = "media_hygiene.assets.images"
 _PACKAGE: Final = "media_hygiene.review"
-
-
-@cache
-def _image(name: str) -> bytes:
-    """A picture of the package's assets.
-
-    Args:
-        name: Its file name.
-
-    Returns:
-        Its bytes.
-    """
-    return resources.files(_IMAGES).joinpath(name).read_bytes()
-
-
-@cache
-def icon(size: int) -> bytes:
-    """The app's icon: the splash meerkat, square, as PNG.
-
-    Args:
-        size: Its side, in pixels.
-
-    Returns:
-        The PNG.
-    """
-    with Image.open(io.BytesIO(_image(SPLASH_IMAGE))) as picture:
-        square = picture.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
-    buffer = io.BytesIO()
-    square.save(buffer, "PNG", optimize=True)
-    return buffer.getvalue()
 
 
 def manifest() -> bytes:
@@ -140,7 +110,10 @@ def shell_response(path: str) -> Response | None:
             ContentType.HTML,
         )
     if path == OFFLINE_IMAGE:
-        return Response(HTTPStatus.OK, _image(ASLEEP_IMAGE), ContentType.WEBP)
+        return Response(HTTPStatus.OK, packaged_image(ASLEEP_IMAGE), ContentType.WEBP)
+    screen = STARTUP_IMAGES.get(path)  # an iPhone's (0736)
+    if screen is not None:
+        return Response(HTTPStatus.OK, startup_image(screen), ContentType.PNG)
     size = _ICONS.get(path)
     return (
         None if size is None else Response(HTTPStatus.OK, icon(size), ContentType.PNG)

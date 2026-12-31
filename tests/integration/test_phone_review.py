@@ -32,8 +32,11 @@ from media_hygiene.review.place import DecisionsPlace
 from media_hygiene.services import phone_review
 from media_hygiene.services.next_command import LAUNCHER_STEPS_VARIABLE
 from media_hygiene.services.phone_free import read_ticked
+from media_hygiene.services.phone_journal import phone_run, record_done, record_pending
+from media_hygiene.services.phone_opening import PhoneReview, open_phone_session
 from media_hygiene.services.phone_plan import PHONE_REVIEW, PhoneCase
-from media_hygiene.services.phone_review import PhoneReview, serve_phone_review
+from media_hygiene.services.phone_proof import Proof, Proven
+from media_hygiene.services.phone_review import serve_phone_review
 from tests.support.asset_pages import page_text
 from tests.support.cli import point_mounts
 from tests.support.pick_pages import PICK_PARTS
@@ -490,10 +493,114 @@ def test_after_delete_the_tab_follows_the_address_whatever_mh(
     asyncio.run(send_call(port, Call("POST", STOP_PATH, b"{}", JSON_HEADERS)))
     thread.join(timeout=10)
     assert 'id="homeLink"' not in page
-    follow = page[page.index("function follow(") :]
+    follow = page[page.index("function waiting(") :]
     assert "follow(run, text, minutes);" in page
     assert 'window.location.replace("/")' in follow
     assert "seenGone = true" in follow
     assert "TEXTS.elapsed" in follow
     assert "TEXTS.console" in follow
     assert "min gone by, of about" in page
+
+
+def _state(app_session: PhoneSession) -> dict[str, object]:
+    """`GET /api/state`, as the page reads it."""
+    (state,) = serve_app_and_call(
+        lambda pool: PhoneApp(app_session, PAGE, pool), [Call("GET", "/api/state")]
+    )
+    read: dict[str, object] = json.loads(state.body)
+    return read
+
+
+def _deleted(locations: Locations, *lines: str, done: int) -> str:
+    """The journal of a round: every file proven, the first `done` seen gone."""
+    files, _skipped = read_ticked(lines)
+    run = phone_run(locations.journal_dir, None, _PHONE)
+    proofs = [Proof(each.file, "0" * 64, Proven.LIBRARY, "x") for each in files]
+    record_pending(run, proofs)
+    record_done(run, [each.file.path.as_posix() for each in files[:done]])
+    return run.run_id
+
+
+def _round(
+    locations: Locations, plan: tuple[str, ...], run: str | None
+) -> PhoneSession:
+    """The page on what the phone lists now, after the round of `run`."""
+    files, _skipped = read_ticked(plan)
+    review = PhoneReview(_PHONE, files, after=run)
+    return open_phone_session(make_runtime(locations), review).session
+
+
+_ROUNDS: Final = (
+    _line(PhoneCase.LIBRARY, "Camera/a.jpg", "C:\\a.jpg"),
+    _line(PhoneCase.LIBRARY, "Camera/b.jpg", "C:\\b.jpg"),
+    _line(PhoneCase.LIBRARY, "Camera/c.jpg", "C:\\c.jpg"),
+    _line(PhoneCase.SET_ASIDE, "Camera/d.jpg", "20260101-120000", "purged"),
+)
+
+
+def test_the_second_round_holds_what_is_left_its_ticks_kept(
+    locations: Locations,
+) -> None:
+    """0729: a deleted, b kept by its proof; c stays unticked, d stays ticked."""
+    first = _round(locations, _ROUNDS, None)
+    assert _state(first)["round"] is None
+    first.decide({2: False, 3: True})
+    run = _deleted(locations, _ROUNDS[0], _ROUNDS[3], done=1)
+    second = _round(locations, _ROUNDS[1:], run)
+    state = second.state()
+    assert [(tile.name, tile.ticked) for tile in state.tiles] == [
+        ("b.jpg", True),
+        ("c.jpg", False),
+        ("d.jpg", True),
+    ]
+    assert _state(second)["round"] == {
+        "deleted": 1,
+        "freed": 100,
+        "stay": 2,
+        "elsewhere": 0,
+    }
+    # Saved at once, read back: what Delete would hand to `mh` now.
+    assert second.ticked_lines() == (_ROUNDS[1], _ROUNDS[3])
+
+
+def test_a_folder_renamed_on_the_phone_falls_back_to_the_defaults(
+    locations: Locations,
+) -> None:
+    """Ticks are kept by the phone's path: another path, the case decides again."""
+    first = _round(locations, _ROUNDS, None)
+    first.decide({2: False, 3: True})
+    renamed = tuple(line.replace("Camera/", "Beach/") for line in _ROUNDS)
+    ticked = [tile.ticked for tile in _round(locations, renamed, "").state().tiles]
+    assert ticked == [True, True, True, False]
+
+
+def test_a_file_set_aside_since_is_never_ticked_by_the_last_round(
+    locations: Locations,
+) -> None:
+    """Ticked as a library file, then set aside: its warning must be read first."""
+    _round(locations, _ROUNDS, None)
+    aside = _line(PhoneCase.SET_ASIDE, "Camera/a.jpg", "20260101-120000", "purged")
+    assert not _round(locations, (aside,), "").state().tiles[0].ticked
+
+
+def test_what_the_phone_still_lists_is_never_said_deleted(
+    locations: Locations,
+) -> None:
+    """The journal says gone, the listing says there: there; one in neither: said."""
+    _round(locations, _ROUNDS[:3], None)
+    run = _deleted(locations, *_ROUNDS[:2], done=2)
+    said = _round(locations, _ROUNDS[:1], run).state().round
+    assert said is not None
+    assert (said.deleted, said.stay, said.elsewhere) == (1, 1, 1)
+
+
+def test_another_phone_s_decisions_say_nothing_of_this_one(
+    locations: Locations,
+) -> None:
+    """Neither its ticks nor its counts."""
+    _round(locations, _ROUNDS, None).decide({0: False})
+    target = locations.reports_dir / PHONE_DECISIONS
+    target.write_text(target.read_text("utf-8").replace(_PHONE, "iPhone"), "utf-8")
+    state = _round(locations, _ROUNDS, "").state()
+    assert state.round is None
+    assert state.tiles[0].ticked

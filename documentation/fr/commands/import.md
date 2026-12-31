@@ -257,13 +257,14 @@ rapports), relue depuis le disque et affichée. **Rien ne quitte le téléphone 
 appuyiez sur *Supprimer N fichiers du téléphone*** ; *Tout laisser sur le téléphone* la termine
 sans rien supprimer. Ouverte depuis l'accueil (*Faire de la place sur le téléphone*), la page a
 **⌂ Retour à l'accueil** en haut à droite, comme toutes les pages : il la termine de la même
-façon, sans rien supprimer, et l'accueil revient dans le même onglet ; après *Supprimer*,
+façon, sans rien supprimer, et l'accueil revient dans le même onglet. Après *Supprimer*,
 l'onglet dit de passer à la fenêtre PowerShell et compte les minutes écoulées face à
-l'estimation (*2 min écoulées, sur environ 4*), puis montre l'accueil tout seul quand `mh` le
-rouvre, même si `mh.ps1` a été écrit par une image plus ancienne ; tapé dans une console, il dit
-que la fenêtre PowerShell indique quand c'est fini. Lancée depuis l'accueil qui reste ouvert
-(pas de second serveur), l'onglet ouvre la page tout seul, puis revient à l'accueil après
-*Supprimer* ou *Tout laisser* : sa pastille ⏳ suit la suppression dans la fenêtre de `mh` ; revenu à l'accueil avant *Supprimer* ou *Tout laisser*, un clic sur cette pastille rouvre la page. Si la page s'est arrêtée entre-temps (terminée dans un autre onglet, la
+l'estimation (*2 min écoulées, sur environ 4*), puis **la page revient toute seule, dans le même
+onglet, avec ce qui reste sur le téléphone** : libérez un dossier, puis le suivant ([un tour après
+l'autre](#un-tour-après-lautre)). Lancée depuis l'accueil qui reste ouvert (pas de second serveur),
+l'onglet ouvre la page tout seul, puis revient à l'accueil après *Tout laisser* ou *Terminé* ; la
+pastille ⏳ de chaque page suit la suppression dans la fenêtre de `mh`, et un clic dessus rouvre la
+page quand elle vous attend. Si la page s'est arrêtée entre-temps (terminée dans un autre onglet, la
 fenêtre de `mh` fermée), une coche le dit clairement — *La page ne tourne plus* — et le bouton
 rouge est refusé : plus rien n'y est enregistré. Ensuite, pour chaque fichier coché :
 
@@ -286,6 +287,27 @@ suppression est écrite au journal avant et après (un passage de type `phone` d
   dit). Son contenu est sur le PC : c'est ce qui a été prouvé.
 - **Débranché en cours de route ?** Il s'arrête et dit ce qui a été supprimé ; le reste est encore
   sur le téléphone. Tapez de nouveau `mh import --phone --free` : il repart d'une liste fraîche.
+
+#### Un tour après l'autre
+
+Une fois les fichiers cochés partis du téléphone, `mh` **relit la liste du téléphone** (rien n'est
+déduit de ce qui a été supprimé) et la page revient avec ce qui reste :
+
+- **Ce que le dernier tour a fait**, en haut : *19 fichiers supprimés du téléphone (51 Mo), lu dans
+  le journal*, puis combien de fichiers cochés y sont encore. La fenêtre PowerShell a nommé chacun,
+  avec sa raison.
+- **Vos coches sont gardées**, d'après la place du fichier sur le téléphone. Un dossier renommé
+  entre-temps sur le téléphone repart des coches habituelles (un fichier mis de côté avant : jamais
+  coché pour vous).
+- **Supprimer** lance un autre tour ; **✔ Terminé : le reste demeure sur le téléphone** l'arrête, et
+  la fenêtre PowerShell donne les comptes de toute la session.
+- Il s'arrête aussi de lui-même quand il n'y a plus rien à proposer, et quand le téléphone ne répond
+  plus (débranché, ou verrouillé : gardez son écran allumé). Un téléphone verrouillé montre à Windows
+  une liste vide : `mh` ne la prend jamais pour des photos supprimées.
+
+Seuls les fichiers affichés sur la page peuvent quitter le téléphone : une photo prise entre-temps
+attend le prochain `mh import --phone`. Lister le téléphone prend environ 30 s par 1 000 fichiers, à
+chaque tour.
 
 ## Options
 

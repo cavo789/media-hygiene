@@ -237,32 +237,70 @@ VIEWER_KEYS[" "] = async () => {
 
 // The page ends; opened from the home page, this tab shows it once mh opens it again (0332).
 function end(path, text, minutes) {
+  const mine = ((window.mhStep && window.mhStep.last()) || {}).page_asked; // before Delete: this round's
   ask(path, {}).then(async (answer) => {
     if (!answer || GONE.has(answer.status)) { gone(); return; }
     const reply = await answer.json().catch(() => ({}));
     if (!answer.ok) { say(reply.error || fill(TEXTS.failed, { status: answer.status }), "error"); return; }
     $("closed").style.display = "flex";
+    if (SERVED && minutes && window.mhStep) { waitRound(text, minutes, mine); return; }
     if (SERVED) { // the home server stays: its chip follows the step in the window of mh
       $("closedText").textContent = text;
       window.setTimeout(() => window.location.replace("/"), FOLLOW_MS);
       return;
     }
+    window.mhEnded(); // on purpose: never "Media Hygiene has stopped" while mh works (0729)
     const run = answer.headers.get(RUN_HEADER);
     if (window.mhAwaitHome) window.mhAwaitHome(run); // keeps the home page's section
     follow(run, text, minutes);
   });
 }
 
+// What the tab says while the files leave the phone, the minutes gone by against the estimate.
+function waiting(text, minutes, started) {
+  return text + " " + fill(TEXTS.elapsed, { elapsed: number(Math.floor((Date.now() - started) / 60000)), minutes: number(minutes) });
+}
+
+// Served by the home server (0729): the step of mh goes on in its window. It asks for this page
+// again once the phone is listed again (another `page_asked` than `mine`): shown then; the step
+// over without asking: said, with the way home.
+function waitRound(text, minutes, mine) {
+  const started = Date.now();
+  $("closedHome").hidden = false;
+  $("closedText").textContent = [waiting(text, minutes, started), TEXTS.console].join(" ");
+  const stop = window.mhStep.watch((step) => {
+    if (step && step.state === "running") {
+      if (step.page && step.page_asked !== mine) { stop(); window.location.reload(); return; }
+      $("closedText").textContent = [waiting(text, minutes, started), TEXTS.console].join(" ");
+    } else if (step && step.state !== "waiting") {
+      stop();
+      $("closedText").textContent = TEXTS.over;
+    }
+  });
+}
+
+// What the last round did, read by the server from the journal and the phone's new listing (0729).
+function sayRound(round) {
+  $("leave").textContent = round ? TEXTS.done : $("leave").textContent;
+  $("round").hidden = !round;
+  if (!round) return;
+  const parts = [fill(counted(TEXTS.roundDeleted, round.deleted), { size: size(round.freed) })];
+  if (round.stay) parts.push(counted(TEXTS.roundStay, round.stay));
+  if (round.elsewhere) parts.push(counted(TEXTS.roundElsewhere, round.elsewhere));
+  $("round").textContent = parts.join(" ");
+  $("round").classList.toggle("warn", round.stay + round.elsewhere > 0);
+}
+
 // After Delete or Leave (0338), whatever mh started the page (an old mh passes no relay, so no
 // `mhAwaitHome`): the tab watches the address, says the minutes gone by, and shows whatever
-// answers there again (seen gone, or another run id): the home page when mh brings it back.
+// answers there again (seen gone, or another run id): this page with what is left (0729), or the
+// home page when mh brings it back.
 function follow(run, text, minutes) {
   const started = Date.now();
   let seenGone = false;
   const show = () => {
-    const parts = [text];
-    if (minutes) parts.push(fill(TEXTS.elapsed, { elapsed: number(Math.floor((Date.now() - started) / 60000)), minutes: number(minutes) }));
-    if (seenGone) parts.push(TEXTS.console);
+    const parts = [minutes ? waiting(text, minutes, started) : text];
+    if (minutes && seenGone) parts.push(TEXTS.console);
     $("closedText").textContent = parts.join(" ");
   };
   const again = () => { show(); window.setTimeout(poll, FOLLOW_MS); };
@@ -295,6 +333,7 @@ Promise.all([ask(STATE_PATH), ask(FILE_PATH)])
     tiles = listed.tiles;
     groups = listed.groups;
     phone = listed.phone;
+    sayRound(listed.round);
     badges = Object.fromEntries(listed.reasons.map((reason) => [reason.case, reason.badge]));
     $("legend").replaceChildren(...listed.reasons.flatMap((reason) => [element("dt", "", reason.badge), element("dd", "", reason.help)]));
     if (read.error) say(read.error, "error");

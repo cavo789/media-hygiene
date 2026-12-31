@@ -31,7 +31,12 @@ from media_hygiene.review.lan_authority import (
     remove_replaced,
 )
 from media_hygiene.review.lan_authority_make import draft_authority, put_in_use
-from media_hygiene.review.lan_server_cert import is_due, issue_server, named_address
+from media_hygiene.review.lan_server_cert import (
+    is_due,
+    issue_server,
+    issued_for,
+    subject,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -55,11 +60,26 @@ def certificates(folder: Path, address: str) -> bool:
             return False
         if authority is None:
             _new_authority(folder, address)
-        elif named_address(authority.folder) != address or is_due(authority):
+        elif _is_stale(authority, address):
             issue_server(authority, address)
     except OSError, subprocess.SubprocessError:
         return False
     return True
+
+
+def _is_stale(authority: Authority, address: str) -> bool:
+    """Tell whether the server certificate is to be issued again.
+
+    Args:
+        authority: What signed it.
+        address: The PC's address now.
+
+    Returns:
+        True when it names another address or name, or nears its end.
+    """
+    return issued_for(authority.folder) != subject(authority, address) or is_due(
+        authority
+    )
 
 
 def _new_authority(folder: Path, address: str) -> None:

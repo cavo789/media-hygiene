@@ -370,8 +370,8 @@ diaporama.
 
 La carte du PC dit *Première fois sur ce téléphone ? Installez d'abord le certificat :*
 `http://192.168.1.20:8089/`. Ouvrez-la sur le téléphone (la page d'accueil de la télé : touchez
-**📱 Installer sur mon téléphone**), touchez **Télécharger le certificat**,
-puis :
+**📱 Installer sur mon téléphone**), puis touchez **Télécharger le
+certificat (Android)** sur Android, **Télécharger le profil** sur un iPhone :
 
 - **Android** : dans l'appli **Paramètres du téléphone** (la roue dentée de l'écran d'accueil,
   pas les paramètres de Chrome). N'appuyez pas sur *Ouvrir* après le téléchargement : Android 11
@@ -386,17 +386,42 @@ puis :
   ne suffit pas, et **Certificat CA** compte (ni *VPN et appli*, ni *Wi-Fi*). Vérifiez : *Identifiants de confiance › Utilisateur* montre
   *Media Hygiene (this PC)*, et Chrome affiche `https` sans croix rouge ; sinon *Installer*
   échoue (*Impossible d'installer cette appli*).
-- **iPhone, iPad** (dans Safari) : autorisez le profil, installez-le dans *Réglages › Général ›
-  VPN et gestion de l'appareil*, puis activez **Media Hygiene** dans *Réglages › Général ›
+- **iPhone, iPad** (dans Safari) : touchez **Télécharger le profil (iPhone, iPad)** et
+  autorisez-le, installez *Media Hygiene (this PC)* dans *Réglages › Général › VPN et gestion de
+  l'appareil* (l'iPhone dit *Non signé* : il vient de votre propre PC, et ne contient que son
+  certificat public), puis activez **Media Hygiene** dans *Réglages › Général ›
   Informations › Réglages des certificats*.
 
 La page dit, au-dessus du bouton, ce que signifie l'installer et jusqu'à quand il est valable.
 
 Touchez ensuite **C'est fait : ouvrir Média Hygiène**, et appairez avec le code comme plus haut.
 Quand l'adresse du PC change, ou dans les 60 derniers jours du certificat de la page, `mh` en signe
-un nouveau avec la même autorité : rien à réinstaller. Demandez à votre box une **réservation DHCP** du PC pour garder la même
-adresse, et le favori du téléphone. Le [diaporama](slideshow.md) reste en HTTP simple : une
+un nouveau avec la même autorité : rien à réinstaller. Pour garder aussi le favori du
+téléphone, demandez à votre box une **réservation DHCP** du PC, ou ouvrez la page
+[par le nom du PC](#la-même-adresse-chaque-jour--le-nom-du-pc). Le [diaporama](slideshow.md) reste en HTTP simple : une
 télé ne peut pas installer de certificat.
+
+### La même adresse chaque jour : le nom du PC
+
+Votre box peut donner un jour une autre adresse au PC, et le favori du téléphone n'ouvre plus rien.
+Le nom du PC, lui, reste : Windows 10 et 11 y répondent sur le réseau de la maison, donc la page
+s'ouvre aussi à `https://<nom du PC>.local:8088`. La carte *Sur votre téléphone* l'écrit en entier
+(*La même page par le nom de ce PC*).
+
+- **Le certificat des téléphones doit connaître ce nom.** Créé avant cette version, il ne le connaît
+  pas : la carte le dit (*Renouvelé, le certificat permet aussi aux téléphones d'ouvrir cette page
+  par…*). Rien ne change tout seul :
+  [renouvelez-le](#le-certificat-des-téléphones--ce-dont-il-répond-le-renouveler-le-révoquer) quand
+  vous voulez, puis installez le nouveau sur chaque téléphone.
+- **Appairez à nouveau sous ce nom**, une fois : pour un navigateur, c'est une autre page que celle
+  à l'adresse. Une app déjà sur l'écran d'accueil garde l'adresse : retirez-la, puis ajoutez-la à
+  nouveau.
+- **iPhone, ou Android 12 et plus récent.** Si le nom n'ouvre rien (un Android plus ancien, une box
+  qui isole ses appareils, *DNS privé* sur le téléphone), l'adresse marche toujours : le QR code la
+  donne.
+- **À la maison seulement** : pas [par un VPN](#par-votre-propre-vpn--mh---lan---vpn), où ce genre de nom ne passe pas.
+- Le PC renommé dans Windows : l'adresse continue de marcher, le nom demande de renouveler le
+  certificat.
 
 ### Le certificat des téléphones : ce dont il répond, le renouveler, le révoquer
 
@@ -404,7 +429,7 @@ Installer une autorité de certification sur un téléphone est un acte de confi
 accepte alors toute page signée par elle. Celle que `mh` crée est donc limitée :
 
 - **des adresses du domicile et de Tailscale seulement** (`10.x`, `172.16–31.x`, `192.168.x`, et
-  `100.64–127.x`), jamais le nom d'un site web : qui volerait sa clé pourrait imiter une page de
+  `100.64–127.x`) et le nom de ce PC (`<nom>.local`), jamais le nom d'un site web : qui volerait sa clé pourrait imiter une page de
   votre réseau domestique ou de votre réseau Tailscale, pas votre banque. `mh` n'ouvre
   sa page sur une adresse de Tailscale
   [que si vous le demandez](#par-votre-propre-vpn--mh---lan---vpn) ;
@@ -448,6 +473,7 @@ l'écran d'accueil*) ; sur un **iPhone**, Safari le dit en une ligne : *Partager
 l'écran d'accueil*. L'icône ouvre alors directement la page d'accueil, sans QR code ni code.
 Quand Média Hygiène ne tourne pas sur le PC, l'app montre le suricate endormi, *Média Hygiène
 dort*, au lieu de l'erreur du navigateur, et rouvre la page d'elle-même dès que `mh` tourne.
+Pendant qu'elle s'ouvre, un iPhone montre le suricate de l'écran de démarrage, pas une page blanche.
 L'app ne garde que cette page : jamais une photo. Rien n'est publié : ni magasin, ni compte, ni
 Internet.
 

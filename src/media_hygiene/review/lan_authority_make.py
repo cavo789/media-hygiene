@@ -13,11 +13,13 @@ from media_hygiene.review.lan_authority import (
     CA_CERT,
     ISSUER_CERT,
     ISSUER_KEY,
+    NAMED,
     REPLACES,
     Authority,
     active_authority,
     numbered,
 )
+from media_hygiene.review.lan_name import pc_name
 from media_hygiene.review.lan_openssl import NEW_KEY, STDIN, key_in_memory, openssl
 
 if TYPE_CHECKING:
@@ -30,11 +32,23 @@ DRAFT: Final = ".authority.new"
 # One DNS name that never exists (RFC 2606) is permitted: every other one is refused.
 # With addresses alone, RFC 5280 would leave the DNS names free.
 _NO_NAME: Final = "media-hygiene.invalid"
-LIMITS: Final = "nameConstraints=critical," + ",".join(
-    [f"permitted;IP:{n.network_address}/{n.netmask}" for n in VOUCHED_NETWORKS]
-    + [f"permitted;DNS:{_NO_NAME}"]
-)
 _SIGNS: Final = ("-addext", "keyUsage=critical,keyCertSign,cRLSign")
+
+
+def limits(name: str) -> str:
+    """What an authority may vouch for: the private networks, and one name at most.
+
+    Args:
+        name: The PC's own `<pc>.local` (0735), or empty.
+
+    Returns:
+        The extension, as openssl reads it.
+    """
+    networks = [
+        f"permitted;IP:{n.network_address}/{n.netmask}" for n in VOUCHED_NETWORKS
+    ]
+    names = [f"permitted;DNS:{one}" for one in (_NO_NAME, name) if one]
+    return "nameConstraints=critical," + ",".join(networks + names)
 
 
 def draft_authority(folder: Path) -> Authority:
@@ -50,7 +64,9 @@ def draft_authority(folder: Path) -> Authority:
     if draft.exists():  # left by a crash: no phone ever saw it
         shutil.rmtree(draft)
     draft.mkdir(mode=0o700)
-    days = ("-days", str(CA_DAYS), *_SIGNS, "-addext", LIMITS)
+    name = pc_name()
+    (draft / NAMED).write_text(name, encoding="utf-8")
+    days = ("-days", str(CA_DAYS), *_SIGNS, "-addext", limits(name))
     root = key_in_memory(folder)  # signs the issuer below, then is forgotten
     openssl(
         draft,

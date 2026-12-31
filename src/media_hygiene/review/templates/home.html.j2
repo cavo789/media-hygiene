@@ -18,7 +18,9 @@
 {# The phone's app (0432): Chrome's install from the manifest, iOS from these tags (review/app_shell.py). #}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/app-icon-192.png">
-<link rel="apple-touch-startup-image" href="/app-icon-512.png">
+{% for screen in screens %}
+<link rel="apple-touch-startup-image" media="{{ screen.media }}" href="{{ screen.path }}">
+{% endfor %}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{{ _('Media Hygiene') }}">
@@ -116,6 +118,7 @@
         <p class="lan-line" id="lanCaLine" hidden>{{ texts.lanCa }} <strong class="lan-url" id="lanCa"></strong> <a id="lanCaHow" href="#" target="_blank" rel="noopener">{{ texts.lanCaHow }}</a></p>
         <div id="lanAuthority" hidden>
           <p class="lan-note" id="lanAuthorityNote"></p>
+          <p class="lan-note" id="lanNamed" hidden></p>
           <p class="lan-note lan-problem" id="lanLeftover" hidden>{{ texts.lanCaLeftover }}</p>
           <button type="button" id="lanRenew">{{ texts.lanRenew }}</button>
         </div>

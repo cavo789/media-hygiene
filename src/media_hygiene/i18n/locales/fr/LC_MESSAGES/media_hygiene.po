@@ -732,6 +732,12 @@ msgstr "Un clic : le nommer ici."
 msgid "A commented configuration file was created: {path}."
 msgstr "Un fichier de configuration commenté a été créé : {path}."
 
+#, python-brace-format
+msgid "A copy moved off the phone is kept in {folder}: look at it first."
+msgstr ""
+"Une copie retirée du téléphone est gardée dans {folder} : regardez-la "
+"d'abord."
+
 msgid ""
 "A date rule takes a whole event when at least half of its photos fall on "
 "its days: a trip over Christmas stays a trip if its date range is listed "
@@ -1066,6 +1072,9 @@ msgstr ""
 "Retoucher une photo du dossier modifie aussi l'original : c'est le même "
 "fichier. Le dossier doit être sur le même disque et dans le même dossier "
 "monté (-v) que les photos ; exFAT refuse les liens physiques."
+
+msgid "A round after the first: the ticks kept, what was done said."
+msgstr "Un tour après le premier : les coches gardées, ce qui a été fait dit."
 
 #, python-brace-format
 msgid "A rule is already named '{name}' in config.toml."
@@ -2529,11 +2538,11 @@ msgid "Close this page and go back to the home page: mh opens it again."
 msgstr "Fermer cette page et revenir à l'accueil : mh le rouvre."
 
 msgid ""
-"Close this page and go back to the home page: nothing is deleted from the"
-" phone."
+"Close this page and go back to the home page: nothing more is deleted "
+"from the phone."
 msgstr ""
-"Fermer cette page et revenir à l'accueil : rien n'est supprimé du "
-"téléphone."
+"Ferme cette page et revient à la page d'accueil : plus rien n'est "
+"supprimé du téléphone."
 
 #, python-brace-format
 msgid ""
@@ -3382,6 +3391,9 @@ msgstr "Terminé. Ce qu'elle a écrit :"
 msgid "Done: open Media Hygiene"
 msgstr "C'est fait : ouvrir Média Hygiène"
 
+msgid "Done: the rest stays on the phone"
+msgstr "Terminé : le reste demeure sur le téléphone"
+
 #, python-brace-format
 msgid "Done: {command}."
 msgstr "Terminé : {command}."
@@ -3426,8 +3438,11 @@ msgstr ""
 "Téléchargez-le à nouveau depuis le rapport, et placez-le à côté de lui "
 "sur /reports."
 
-msgid "Download the certificate"
-msgstr "Télécharger le certificat"
+msgid "Download the certificate (Android)"
+msgstr "Télécharger le certificat (Android)"
+
+msgid "Download the profile (iPhone, iPad)"
+msgstr "Télécharger le profil (iPhone, iPad)"
 
 msgid ""
 "Downloading it is not enough: install it as a CA certificate, below. Not "
@@ -5536,6 +5551,13 @@ msgstr ""
 "Il ne tourne pas sur le PC. Sur le PC, lancez Média Hygiène (tapez mh "
 "dans Windows PowerShell) : cette page se rouvre d'elle-même."
 
+msgid ""
+"It is over: the PowerShell window says what left the phone, and what "
+"stayed on it."
+msgstr ""
+"C'est fini : la fenêtre PowerShell dit ce qui a quitté le téléphone, et "
+"ce qui y est resté."
+
 #, python-brace-format
 msgid "It is {name}? ({score})"
 msgstr "C'est {name} ? ({score})"
@@ -5966,6 +5988,13 @@ msgstr "Objectif"
 #, python-brace-format
 msgid "Lens: {lens}"
 msgstr "Objectif : {lens}"
+
+msgid ""
+"Lets this device trust the page Media Hygiene opens on your PC, at home. "
+"Nothing else is changed."
+msgstr ""
+"Permet à cet appareil de faire confiance à la page que Média Hygiène "
+"ouvre sur votre PC, à la maison. Rien d'autre n'est changé."
 
 msgid "Library"
 msgstr "Photothèque"
@@ -8093,6 +8122,9 @@ msgstr ""
 "bon du téléphone : il n'a pas de corbeille, et undo ne peut pas l'y "
 "remettre."
 
+msgid "Nothing left on the phone that the PC holds."
+msgstr "Il ne reste rien sur le téléphone que le PC possède."
+
 #, python-brace-format
 msgid ""
 "Nothing left to apply: your decisions were applied by the clean {run_id} "
@@ -8130,6 +8162,9 @@ msgstr ""
 
 msgid "Nothing matches. Try duplicates, phone, NAS or undo."
 msgstr "Rien ne correspond. Essayez doublons, téléphone, NAS ou annuler."
+
+msgid "Nothing more is deleted from the phone. You can close this page."
+msgstr "Plus rien n'est supprimé du téléphone. Vous pouvez fermer cette page."
 
 msgid "Nothing moved: every file is already in its place, or stays where it is."
 msgstr "Rien n'a bougé : chaque fichier est déjà à sa place, ou reste où il est."
@@ -8276,9 +8311,6 @@ msgstr "Rien n'a été changé : {error}"
 
 msgid "Nothing was deleted from the phone."
 msgstr "Rien n'a été supprimé du téléphone."
-
-msgid "Nothing was deleted from the phone. You can close this page."
-msgstr "Rien n'a été supprimé du téléphone. Vous pouvez fermer cette page."
 
 msgid ""
 "Nothing was moved. Edit classify.xlsx next to this page; this report is "
@@ -8943,10 +8975,10 @@ msgstr "Ouvrez le diaporama sur 127.0.0.1, ou depuis la télé avec mh --lan."
 msgid "Open this page from the home page to show it on the TV."
 msgstr "Ouvrez cette page depuis la page d'accueil pour la montrer sur la télé."
 
-msgid "Open this page in Safari, download the certificate, allow the profile."
+msgid "Open this page in Safari, tap the button below, then Allow."
 msgstr ""
-"Ouvrez cette page dans Safari, téléchargez le certificat, autorisez le "
-"profil."
+"Ouvrez cette page dans Safari, touchez le bouton ci-dessous, puis "
+"Autoriser."
 
 msgid "Open this page to phones"
 msgstr "Ouvrir cette page aux téléphones"
@@ -10108,6 +10140,14 @@ msgstr "Renommages non constatés : {count}. Tapez mh push à nouveau."
 
 msgid "Renew the certificate"
 msgstr "Renouveler le certificat"
+
+#, python-brace-format
+msgid ""
+"Renewed, the certificate also lets the phones open this page as {name}, "
+"even when the PC's address changes."
+msgstr ""
+"Renouvelé, le certificat permet aussi aux téléphones d'ouvrir cette page "
+"par {name}, même quand l'adresse du PC change."
 
 #, python-brace-format
 msgid "Replacing a duplicate copy by a link to the kept file: {path}"
@@ -11317,10 +11357,11 @@ msgstr ""
 
 msgid ""
 "Settings > General > VPN and device management: install the profile Media"
-" Hygiene."
+" Hygiene (this PC). It is said not signed: it comes from your own PC."
 msgstr ""
 "Réglages > Général > VPN et gestion de l'appareil : installez le profil "
-"Media Hygiene."
+"Media Hygiene (this PC). Il est dit non signé : il vient de votre propre "
+"PC."
 
 msgid "Settle the near duplicates"
 msgstr "Trancher les quasi-doublons"
@@ -12720,6 +12761,13 @@ msgid "The files the sort is less sure of"
 msgstr "Les fichiers dont le tri est moins sûr"
 
 msgid ""
+"The files ticked are leaving the phone, in the window of mh. The page "
+"comes back from the home page with what is left."
+msgstr ""
+"Les fichiers cochés quittent le téléphone, dans la fenêtre de mh. La page"
+" revient depuis la page d'accueil avec ce qui reste."
+
+msgid ""
 "The first folder is protected, or both copies lie in one folder: W is not"
 " possible."
 msgstr ""
@@ -13333,6 +13381,9 @@ msgstr ""
 "La période de l'import : today, week, month, all ou un jour ; par défaut "
 ": depuis le dernier import."
 
+msgid "The phone is listed again, then the page comes back with what is left..."
+msgstr "Le téléphone est relu, puis la page revient avec ce qui reste..."
+
 msgid "The phone is read-only: change this on the PC."
 msgstr "Le téléphone est en lecture seule : changez cela sur le PC."
 
@@ -13711,6 +13762,15 @@ msgid ""
 msgstr ""
 "Le même dossier est monté deux fois : {folders}. Chacun de ses fichiers "
 "passerait pour un doublon de lui-même."
+
+#, python-brace-format
+msgid ""
+"The same page by this PC's name, even when its address changes: {url} "
+"(iPhone, Android 12 or later; the code is asked once under that name)."
+msgstr ""
+"La même page par le nom de ce PC, même quand son adresse change : {url} "
+"(iPhone, Android 12 ou plus récent ; le code est demandé une fois sous ce"
+" nom)."
 
 msgid ""
 "The same picture saved again: resized, recompressed or without its date. "
@@ -14495,6 +14555,15 @@ msgstr "Cette page est fermée. L'accueil revient ici quand mh l'ouvre."
 msgid "This page is not in the documentation of this version."
 msgstr "Cette page n'est pas dans la documentation de cette version."
 
+msgid ""
+"This page then comes back here by itself with what is left on the phone. "
+"When nothing is left, or the phone no longer answers, the PowerShell "
+"window says so."
+msgstr ""
+"Cette page revient ensuite ici d'elle-même avec ce qui reste sur le "
+"téléphone. Quand il ne reste rien, ou que le téléphone ne répond plus, la"
+" fenêtre PowerShell le dit."
+
 msgid "This photo cannot be read."
 msgstr "Cette photo est illisible."
 
@@ -14550,13 +14619,6 @@ msgstr ""
 
 msgid "This step takes no words."
 msgstr "Cette étape ne prend pas de mots."
-
-msgid ""
-"This tab shows the home page by itself when mh brings it back; otherwise,"
-" the PowerShell window says when it is done."
-msgstr ""
-"Cet onglet affiche l'accueil tout seul quand mh le rouvre ; sinon, la "
-"fenêtre PowerShell dit quand c'est fini."
 
 msgid ""
 "This version is not kept any more (trimmed meanwhile): nothing was "
@@ -15737,6 +15799,9 @@ msgid "Windows paths must use 'single quotes' in TOML, e.g. 'C:\\Photos'."
 msgstr ""
 "En TOML, les chemins Windows s'écrivent entre 'apostrophes', p. ex. "
 "'C:\\Photos'."
+
+msgid "With --again: the phone run of the rounds before."
+msgstr "Avec --again : le lancement phone des tours précédents."
 
 msgid ""
 "With --forget: delete the names of config.toml and the faces ignored too,"
@@ -21680,6 +21745,12 @@ msgstr[0] "{n} fichier"
 msgstr[1] "{n} fichiers"
 
 #, python-brace-format
+msgid "{n} file deleted from the phone ({size}), read from the journal."
+msgid_plural "{n} files deleted from the phone ({size}), read from the journal."
+msgstr[0] "{n} fichier supprimé du téléphone ({size}), lu dans le journal."
+msgstr[1] "{n} fichiers supprimés du téléphone ({size}), lu dans le journal."
+
+#, python-brace-format
 msgid "{n} file found."
 msgid_plural "{n} files found."
 msgstr[0] "{n} fichier trouvé."
@@ -22147,6 +22218,37 @@ msgid "{n} source folder unticked: its files stay where they are."
 msgid_plural "{n} source folders unticked: their files stay where they are."
 msgstr[0] "{n} dossier source décoché : ses fichiers restent où ils sont."
 msgstr[1] "{n} dossiers sources décochés : leurs fichiers restent où ils sont."
+
+#, python-brace-format
+msgid ""
+"{n} ticked file is no longer in this list, without being counted as "
+"deleted: the PowerShell window says where it is."
+msgid_plural ""
+"{n} ticked files are no longer in this list, without being counted as "
+"deleted: the PowerShell window says where they are."
+msgstr[0] ""
+"{n} fichier coché n'est plus dans cette liste, sans être compté comme "
+"supprimé : la fenêtre PowerShell dit où il est."
+msgstr[1] ""
+"{n} fichiers cochés ne sont plus dans cette liste, sans être comptés "
+"comme supprimés : la fenêtre PowerShell dit où ils sont."
+
+#, python-brace-format
+msgid ""
+"{n} ticked file is still on the phone: the PC does not hold its content, "
+"or the phone did not let it go. The PowerShell window says why."
+msgid_plural ""
+"{n} ticked files are still on the phone: the PC does not hold their "
+"content, or the phone did not let them go. The PowerShell window says why"
+" for each one."
+msgstr[0] ""
+"{n} fichier coché est encore sur le téléphone : le PC n'en a pas le "
+"contenu, ou le téléphone ne l'a pas laissé partir. La fenêtre PowerShell "
+"dit pourquoi."
+msgstr[1] ""
+"{n} fichiers cochés sont encore sur le téléphone : le PC n'en a pas le "
+"contenu, ou le téléphone ne les a pas laissés partir. La fenêtre "
+"PowerShell dit pourquoi."
 
 #, python-brace-format
 msgid "{n} to confirm"
